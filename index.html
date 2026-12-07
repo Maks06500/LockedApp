@@ -235,12 +235,14 @@
       border: 1px solid var(--border);
       background: var(--bg-surface);
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+      touch-action: pan-y;
     }
 
     .carousel-track {
       display: flex;
       height: 100%;
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
 
     .carousel-slide {
@@ -262,8 +264,45 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(9, 11, 16, 0.06) 45%, rgba(9, 11, 16, 0.72) 100%);
+      background: linear-gradient(180deg, rgba(9, 11, 16, 0.04) 55%, rgba(9, 11, 16, 0.55) 100%);
       pointer-events: none;
+    }
+
+    .carousel-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(9, 11, 16, 0.58);
+      backdrop-filter: blur(6px);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 5;
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+
+    .carousel-nav:hover {
+      background: rgba(91, 108, 255, 0.85);
+    }
+
+    .carousel-nav:active {
+      transform: translateY(-50%) scale(0.94);
+    }
+
+    .carousel-nav.prev {
+      left: 10px;
+    }
+
+    .carousel-nav.next {
+      right: 10px;
     }
 
     .carousel-dots {
@@ -914,7 +953,7 @@
 
     .founder-manage-controls {
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: 1fr;
       gap: 8px;
       align-items: center;
     }
@@ -1062,7 +1101,9 @@
 
     <section class="carousel-section" aria-label="Bannières IPA">
       <div class="carousel-viewport" id="carouselViewport">
+        <button class="carousel-nav prev" id="carouselPrevBtn" type="button" aria-label="Image précédente">&#8249;</button>
         <div class="carousel-track" id="carouselTrack"></div>
+        <button class="carousel-nav next" id="carouselNextBtn" type="button" aria-label="Image suivante">&#8250;</button>
       </div>
       <div class="carousel-dots" id="carouselDots"></div>
     </section>
@@ -1310,8 +1351,8 @@
           </div>
 
           <div>
-            <label class="auth-label" for="newAppIpaUrl">Install / IPA / Manifest URL</label>
-            <input class="auth-input" type="text" id="newAppIpaUrl" required placeholder="itms-services://... ou https://..." />
+            <label class="auth-label" for="newAppIpaUrl">Direct IPA URL (Cloudflare R2 / HTTPS)</label>
+            <input class="auth-input" type="text" id="newAppIpaUrl" required placeholder="https://.../fichier.ipa" />
           </div>
 
           <p class="auth-feedback" id="founderFeedback"></p>
@@ -1393,20 +1434,21 @@
       autoCheckEveryMs: 60000
     };
 
+    // Place ces 3 images traduites dans ton dossier ./assets/ (ou remplace par leurs URLs publiques)
     const CAROUSEL_SLIDES = [
       {
-        image: './assets/install-ipa-amaazloader.jpg',
-        alt: 'Install IPA Files with AmaazLoader',
+        image: './assets/banner-iphone-apps-jeux-fr.jpg',
+        alt: 'iPhone Apps & Jeux — Tous les apps et jeux au même endroit',
         link: null
       },
       {
-        image: './assets/best-iphone-app-store-alternatives.jpg',
-        alt: 'Best iPhone App Store Alternatives iOS 27 2026',
+        image: './assets/banner-esign-fr.jpg',
+        alt: 'E-Sign — Installation d’apps et jeux iPhone en version gratuite et Pro',
         link: null
       },
       {
-        image: './assets/top-trending-ipas-2026.jpg',
-        alt: 'Top 6 Trending IPAs for iPhone and iPad in 2026',
+        image: './assets/banner-serveur-gratuit-fr.jpg',
+        alt: 'Serveur — De retour gratuitement !',
         link: null
       }
     ];
@@ -1419,7 +1461,7 @@
     const APP_STATUS_META = {
       available: {
         label: 'Disponible',
-        buttonText: '↓ Install',
+        buttonText: '↓ Télécharger',
         canDownload: true
       },
       update_required: {
@@ -1509,10 +1551,12 @@
 
     let slideIndex = 0;
     let carouselTimer = null;
+    let touchStartX = 0;
 
     function initCarousel() {
       const track = document.getElementById('carouselTrack');
       const dots = document.getElementById('carouselDots');
+      const viewport = document.getElementById('carouselViewport');
       if (!CAROUSEL_SLIDES.length) return;
 
       track.innerHTML = CAROUSEL_SLIDES.map(
@@ -1520,15 +1564,14 @@
           <div class="carousel-slide" onclick="${s.link ? `window.open('${escapeAttr(s.link)}','_blank')` : ''}">
             <img
               src="${escapeAttr(s.image)}"
-              alt="${escapeAttr(s.alt || 'Aperçu IPA')}"
-              onerror="this.style.display='none';"
+              alt="${escapeAttr(s.alt || 'Bannière LockedApps')}"
             />
           </div>
         `
       ).join('');
 
       dots.innerHTML = CAROUSEL_SLIDES.map(
-        (_, i) => `<button class="carousel-dot ${i === 0 ? 'active' : ''}" data-idx="${i}" type="button"></button>`
+        (_, i) => `<button class="carousel-dot ${i === 0 ? 'active' : ''}" data-idx="${i}" type="button" aria-label="Bannière ${i + 1}"></button>`
       ).join('');
 
       dots.querySelectorAll('.carousel-dot').forEach((dot) => {
@@ -1537,6 +1580,30 @@
           restartCarouselTimer();
         });
       });
+
+      document.getElementById('carouselPrevBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        goToSlide(slideIndex - 1);
+        restartCarouselTimer();
+      });
+
+      document.getElementById('carouselNextBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        goToSlide(slideIndex + 1);
+        restartCarouselTimer();
+      });
+
+      viewport.addEventListener('touchstart', (e) => {
+        touchStartX = e.touches[0].clientX;
+      }, { passive: true });
+
+      viewport.addEventListener('touchend', (e) => {
+        const deltaX = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(deltaX) > 40) {
+          goToSlide(deltaX < 0 ? slideIndex + 1 : slideIndex - 1);
+          restartCarouselTimer();
+        }
+      }, { passive: true });
 
       restartCarouselTimer();
     }
@@ -2003,20 +2070,31 @@
       if (!stMeta.canDownload) {
         alert(
           st === 'update_required'
-            ? `"${app.name}" nécessite une mise à jour : le téléchargement est désactivé.`
-            : `"${app.name}" est actuellement indisponible : le téléchargement est désactivé.`
+            ? `"${app.name}" nécessite une mise à jour : le téléchargement est bloqué.`
+            : `"${app.name}" est actuellement indisponible : le téléchargement est bloqué.`
         );
         return;
       }
 
-      if (app.ipa_url) {
-        window.location.href = app.ipa_url;
+      if (!app.ipa_url) {
+        alert('Aucun lien IPA direct configuré pour cette application.');
+        return;
       }
 
       await supabaseClient
         .from('applications')
         .update({ downloads: Number(app.downloads || 0) + 1 })
         .eq('id', app.id);
+
+      // Téléchargement direct du .ipa dans Safari sans page intermédiaire
+      const a = document.createElement('a');
+      a.href = app.ipa_url;
+      const cleanName = (app.name || 'app').replace(/[^a-zA-Z0-9_-]/g, '_');
+      a.setAttribute('download', `${cleanName}.ipa`);
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
     }
 
     function renderAppsList() {
