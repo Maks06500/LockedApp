@@ -1,1 +1,89 @@
 
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Karbin Store</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101116;color:white;font-family:Arial,sans-serif}
+header{padding:22px;background:#191b24;text-align:center}
+h1{margin:0;color:#7c8cff}
+main{padding:18px;max-width:750px;margin:auto}
+input{width:100%;padding:14px;border:0;border-radius:10px;margin-bottom:18px;background:#252833;color:white}
+#apps{display:grid;gap:12px}
+.app{background:#1d202a;padding:15px;border-radius:13px;display:flex;align-items:center;gap:14px}
+.app img{width:55px;height:55px;border-radius:12px;object-fit:cover}
+.app h3{margin:0 0 6px}
+.app p{margin:0;color:#aaa;font-size:13px}
+.vip{color:#f5c65b;font-size:12px}
+.error{text-align:center;color:#ff7777}
+</style>
+</head>
+<body>
+<header><h1>KARBIN STORE</h1><p>Applications iOS</p></header>
+<main>
+<input id="search" placeholder="Rechercher une application...">
+<div id="apps">Chargement des applications...</div>
+</main>
+
+<script>
+const URL="https://sjazanczqeewrwixgskz.supabase.co";
+const KEY="sb_publishable_smmeWKyx6zjcFLI4i8Cm-w_VbkQ8L6l";
+let applications=[];
+
+async function loadApps(){
+ const box=document.getElementById("apps");
+ try{
+  const response=await fetch(
+   URL+"/rest/v1/applications?select=id,name,description,version,category,icon_url,is_vip&is_published=eq.true&order=created_at.desc",
+   {headers:{apikey:KEY,Authorization:"Bearer "+KEY}}
+  );
+  if(!response.ok) throw new Error("Erreur "+response.status);
+  applications=await response.json();
+  displayApps(applications);
+ }catch(e){
+  box.innerHTML='<p class="error">Impossible de charger les applications. Vérifie la connexion Supabase et les autorisations.</p>';
+ }
+}
+
+function displayApps(list){
+ const box=document.getElementById("apps");
+ box.innerHTML="";
+ if(!list.length){box.textContent="Aucune application disponible.";return}
+ list.forEach(app=>{
+  const card=document.createElement("div");
+  card.className="app";
+  const img=document.createElement("img");
+  img.src=app.icon_url||"";
+  img.alt="";
+  const info=document.createElement("div");
+  const title=document.createElement("h3");
+  title.textContent=app.name||"Application";
+  const desc=document.createElement("p");
+  desc.textContent=app.description||"";
+  const version=document.createElement("p");
+  version.textContent="Version : "+(app.version||"Non précisée");
+  info.append(title,desc,version);
+  if(app.is_vip){
+   const vip=document.createElement("span");
+   vip.className="vip";
+   vip.textContent="★ VIP";
+   info.append(vip);
+  }
+  card.append(img,info);
+  box.append(card);
+ });
+}
+
+document.getElementById("search").addEventListener("input",e=>{
+ const q=e.target.value.toLowerCase();
+ displayApps(applications.filter(a=>(a.name||"").toLowerCase().includes(q)));
+});
+
+loadApps();
+</script>
+</body>
+</html>
+
