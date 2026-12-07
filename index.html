@@ -857,6 +857,8 @@
     <div class="pills-row" id="pillsRow">
       <button class="pill-btn active" data-filter="all" type="button">All</button>
       <button class="pill-btn" data-filter="favorites" type="button">&#9733; Favorites</button>
+      <button class="pill-btn" data-filter="App" type="button">App</button>
+      <button class="pill-btn" data-filter="Jeux" type="button">Jeux</button>
     </div>
 
     <!-- Liste des Apps -->
@@ -1236,17 +1238,18 @@
       }
 
       appsData = data || [];
-      buildCategoryButtons(appsData);
+      buildCategoryButtons();
       renderAppsList();
     }
 
-    function buildCategoryButtons(apps) {
-      const categories = [...new Set(apps.map((a) => a.category).filter(Boolean))];
+    function buildCategoryButtons() {
+      const fixedCategories = ['App', 'Jeux'];
       const pillsRow = document.getElementById('pillsRow');
+
       pillsRow.innerHTML = `
         <button class="pill-btn ${currentFilter === 'all' ? 'active' : ''}" data-filter="all" type="button">All</button>
         <button class="pill-btn ${currentFilter === 'favorites' ? 'active' : ''}" data-filter="favorites" type="button">&#9733; Favorites</button>
-        ${categories
+        ${fixedCategories
           .map(
             (cat) => `
               <button class="pill-btn ${currentFilter.toLowerCase() === cat.toLowerCase() ? 'active' : ''}" data-filter="${escapeAttr(cat)}" type="button">
