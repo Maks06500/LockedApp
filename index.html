@@ -1237,7 +1237,7 @@
         return;
       }
 
-      appsData = data || [];
+      appsData = (data || []).filter((app) => (app.name || '').trim().toLowerCase() !== 'test app');
       buildCategoryButtons();
       renderAppsList();
     }
@@ -1312,13 +1312,21 @@
     function renderAppsList() {
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
       const filtered = appsData.filter((app) => {
+        const appName = (app.name || '').trim().toLowerCase();
+        if (appName === 'test app') return false;
+
+        const appCat = (app.category || '').trim().toLowerCase();
+        if (appName === 'spotify' && currentFilter.toLowerCase() === 'jeux') {
+          return false;
+        }
+
         const isFav = favorites.includes(String(app.id));
         const matchFilter =
           currentFilter === 'all'
             ? true
             : currentFilter === 'favorites'
             ? isFav
-            : (app.category || '').toLowerCase() === currentFilter.toLowerCase();
+            : appCat === currentFilter.toLowerCase();
 
         const matchSearch =
           !q ||
