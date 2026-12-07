@@ -108,11 +108,11 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      max-width: 115px;
+      max-width: 125px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      transition: border-color 0.2s ease, background 0.2s ease;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
 
     .account-pill:hover {
@@ -123,6 +123,21 @@
       border-color: rgba(251, 191, 36, 0.55);
       color: #fbbf24;
       background: rgba(251, 191, 36, 0.12);
+    }
+
+    .account-pill.founder {
+      border: 1px solid rgba(192, 132, 252, 0.65);
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.24), rgba(236, 72, 153, 0.22), rgba(251, 191, 36, 0.18));
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.28);
+      color: #ffffff;
+    }
+
+    .founder-gradient-text {
+      background: linear-gradient(90deg, #c084fc 0%, #f472b6 50%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 800;
     }
 
     /* Server Pill Button */
@@ -651,6 +666,11 @@
       background: rgba(20, 66, 40, 0.35);
     }
 
+    .status-option.founder-card {
+      border-color: rgba(236, 72, 153, 0.55);
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.18), rgba(236, 72, 153, 0.14), rgba(251, 191, 36, 0.1));
+    }
+
     .status-dot {
       width: 10px;
       height: 10px;
@@ -1099,7 +1119,7 @@
     }
 
     // =========================================================================
-    // 5. AUTHENTIFICATION SUPABASE & PROFIL VIP
+    // 5. AUTHENTIFICATION SUPABASE, PROFIL VIP & STATUT FONDATEUR
     // =========================================================================
     let currentUser = null;
     let currentProfile = null;
@@ -1112,13 +1132,15 @@
       if (currentUser) {
         const { data: profile } = await supabaseClient
           .from('profiles')
-          .select('id, email, username, is_vip')
+          .select('id, email, username, is_vip, is_founder')
           .eq('id', currentUser.id)
           .single();
+
         currentProfile = profile || {
           email: currentUser.email,
           username: currentUser.email,
-          is_vip: false
+          is_vip: false,
+          is_founder: false
         };
       } else {
         currentProfile = null;
@@ -1132,11 +1154,16 @@
       const btnLabel = document.getElementById('accountBtnLabel');
       const loggedOutView = document.getElementById('authLoggedOutView');
       const loggedInView = document.getElementById('authLoggedInView');
+      const statusBox = loggedInView.querySelector('.status-option');
+
+      btn.classList.remove('vip', 'founder');
+      btnLabel.classList.remove('founder-gradient-text');
+      statusBox.classList.remove('founder-card');
 
       if (currentUser && currentProfile) {
+        const isFounder = Boolean(currentProfile.is_founder);
+        const isVip = Boolean(currentProfile.is_vip) || isFounder;
         const name = currentProfile.username || currentUser.email;
-        btnLabel.textContent = currentProfile.is_vip ? `★ ${name}` : name;
-        btn.classList.toggle('vip', Boolean(currentProfile.is_vip));
 
         loggedOutView.style.display = 'none';
         loggedInView.style.display = 'block';
@@ -1144,13 +1171,27 @@
         document.getElementById('authModalSub').textContent = 'Session active sur Karbin Store';
         document.getElementById('profileDisplayName').textContent = name;
         document.getElementById('profileEmailText').textContent = currentUser.email;
-        document.getElementById('profileVipBadgeText').textContent = currentProfile.is_vip
-          ? 'Statut : VIP actif'
-          : 'Statut : Membre standard';
+
+        const vipTextEl = document.getElementById('profileVipBadgeText');
+        vipTextEl.classList.remove('founder-gradient-text');
+
+        if (isFounder) {
+          btnLabel.textContent = '♛ Founder';
+          btn.classList.add('founder');
+          btnLabel.classList.add('founder-gradient-text');
+          statusBox.classList.add('founder-card');
+          vipTextEl.textContent = 'Statut : ♛ Fondateur (Accès VIP illimité)';
+          vipTextEl.classList.add('founder-gradient-text');
+        } else if (isVip) {
+          btnLabel.textContent = `★ ${name}`;
+          btn.classList.add('vip');
+          vipTextEl.textContent = 'Statut : VIP actif';
+        } else {
+          btnLabel.textContent = name;
+          vipTextEl.textContent = 'Statut : Membre standard';
+        }
       } else {
         btnLabel.textContent = 'Account';
-        btn.classList.remove('vip');
-
         loggedOutView.style.display = 'block';
         loggedInView.style.display = 'none';
         document.getElementById('authModalTitle').textContent =
@@ -1243,7 +1284,9 @@
       const app = appsData.find((a) => String(a.id) === String(id));
       if (!app) return;
 
-      if (app.is_vip && (!currentUser || !currentProfile?.is_vip)) {
+      const hasVipAccess = Boolean(currentProfile?.is_vip || currentProfile?.is_founder);
+
+      if (app.is_vip && (!currentUser || !hasVipAccess)) {
         document.getElementById('authFeedback').classList.remove('ok');
         document.getElementById('authFeedback').textContent =
           !currentUser
