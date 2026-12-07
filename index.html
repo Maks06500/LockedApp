@@ -724,7 +724,7 @@
       margin-top: 12px;
     }
 
-    /* Auth Modal */
+    /* Auth & Founder Modal */
     .auth-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -762,7 +762,8 @@
       margin-bottom: 5px;
     }
 
-    .auth-input {
+    .auth-input,
+    .founder-select {
       width: 100%;
       padding: 12px 14px;
       border-radius: 12px;
@@ -774,8 +775,63 @@
       outline: none;
     }
 
-    .auth-input:focus {
+    .auth-input:focus,
+    .founder-select:focus {
       border-color: var(--primary);
+    }
+
+    .founder-checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    .founder-manage-list {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .founder-manage-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #0d111b;
+      border: 1px solid var(--border);
+    }
+
+    .founder-manage-info strong {
+      display: block;
+      font-size: 13.5px;
+    }
+
+    .founder-manage-info span {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .btn-remove-app {
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-remove-app:hover {
+      background: rgba(239, 68, 68, 0.3);
     }
 
     .auth-feedback {
@@ -920,9 +976,96 @@
           </div>
         </div>
 
+        <div id="founderActionWrap" style="display: none; margin-top: 12px;">
+          <button
+            class="sheet-btn primary"
+            id="openFounderModalBtn"
+            type="button"
+            style="width: 100%; background: linear-gradient(90deg, #a855f7, #ec4899);"
+          >♛ Founder Panel (Apps &amp; Jeux)</button>
+        </div>
+
         <div class="sheet-footer">
           <button class="sheet-btn secondary" id="closeAuthModalBtn2" type="button">Close</button>
           <button class="sheet-btn primary" id="logoutBtn" type="button">Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale Fondateur (Ajout & Retrait d'applications par catalogue) -->
+  <div class="sheet-backdrop" id="founderModal">
+    <div class="sheet" onclick="event.stopPropagation()" style="max-height: 88vh; overflow-y: auto;">
+      <div class="sheet-handle"></div>
+      <h3 class="founder-gradient-text">♛ Founder Manager</h3>
+      <div class="sheet-subtitle">Ajoute ou retire des applications dans les catalogues App et Jeux.</div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabFounderAdd" type="button">Add App</button>
+        <button class="auth-tab" id="tabFounderRemove" type="button">Remove Apps</button>
+      </div>
+
+      <!-- Onglet Ajout -->
+      <div id="founderAddView">
+        <form id="addAppForm" class="auth-form">
+          <div>
+            <label class="auth-label" for="newAppName">App Name</label>
+            <input class="auth-input" type="text" id="newAppName" required placeholder="Ex: YouTube Reborn" />
+          </div>
+
+          <div>
+            <label class="auth-label" for="newAppDesc">Short Description</label>
+            <input class="auth-input" type="text" id="newAppDesc" required placeholder="Ex: No ads, background play" />
+          </div>
+
+          <div>
+            <label class="auth-label" for="newAppCategory">Catalog</label>
+            <select class="founder-select" id="newAppCategory" required>
+              <option value="App">App</option>
+              <option value="Jeux">Jeux</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="auth-label" for="newAppIcon">Icon URL</label>
+            <input class="auth-input" type="url" id="newAppIcon" placeholder="https://..." />
+          </div>
+
+          <div>
+            <label class="auth-label" for="newAppIpaUrl">Install / IPA / Manifest URL</label>
+            <input class="auth-input" type="text" id="newAppIpaUrl" required placeholder="itms-services://... ou https://..." />
+          </div>
+
+          <label class="founder-checkbox-row">
+            <input type="checkbox" id="newAppIsVip" />
+            <span>VIP Only</span>
+          </label>
+
+          <p class="auth-feedback" id="founderFeedback"></p>
+
+          <div class="sheet-footer">
+            <button class="sheet-btn secondary" id="closeFounderModalBtn" type="button">Close</button>
+            <button class="sheet-btn primary" id="submitNewAppBtn" type="submit">Publish App</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Onglet Retrait -->
+      <div id="founderRemoveView" style="display: none;">
+        <div>
+          <label class="auth-label" for="manageCatalogFilter">Filter by Catalog</label>
+          <select class="founder-select" id="manageCatalogFilter">
+            <option value="all">All Catalogs</option>
+            <option value="App">App</option>
+            <option value="Jeux">Jeux</option>
+          </select>
+        </div>
+
+        <div class="founder-manage-list" id="founderAppsList"></div>
+        <p class="auth-feedback" id="founderRemoveFeedback"></p>
+
+        <div class="sheet-footer" style="grid-template-columns: 1fr;">
+          <button class="sheet-btn secondary" id="closeFounderModalBtn2" type="button">Close</button>
         </div>
       </div>
     </div>
@@ -1127,6 +1270,10 @@
     let currentProfile = null;
     let authMode = 'login';
 
+    function isCurrentUserFounder() {
+      return Boolean(currentUser && currentProfile?.is_founder);
+    }
+
     async function loadUserSession() {
       const { data: { session } } = await supabaseClient.auth.getSession();
       currentUser = session?.user || null;
@@ -1157,10 +1304,12 @@
       const loggedOutView = document.getElementById('authLoggedOutView');
       const loggedInView = document.getElementById('authLoggedInView');
       const statusBox = loggedInView.querySelector('.status-option');
+      const founderWrap = document.getElementById('founderActionWrap');
 
       btn.classList.remove('vip', 'founder');
       btnLabel.classList.remove('founder-gradient-text');
       statusBox.classList.remove('founder-card');
+      founderWrap.style.display = 'none';
 
       if (currentUser && currentProfile) {
         const isFounder = Boolean(currentProfile.is_founder);
@@ -1184,6 +1333,7 @@
           statusBox.classList.add('founder-card');
           vipTextEl.textContent = 'Statut : ♛ Fondateur (Accès VIP illimité)';
           vipTextEl.classList.add('founder-gradient-text');
+          founderWrap.style.display = 'block';
         } else if (isVip) {
           btnLabel.textContent = `★ ${name}`;
           btn.classList.add('vip');
@@ -1217,7 +1367,78 @@
     }
 
     // =========================================================================
-    // 6. CATALOGUE APPS SUPABASE + FAVORIS + RECHERCHE + INSTALLATION
+    // 6. ESPACE FONDATEUR (AJOUT & RETRAIT PAR CATALOGUE)
+    // =========================================================================
+    function setFounderTab(mode) {
+      if (!isCurrentUserFounder()) return;
+      const isAdd = mode === 'add';
+      document.getElementById('tabFounderAdd').classList.toggle('active', isAdd);
+      document.getElementById('tabFounderRemove').classList.toggle('active', !isAdd);
+      document.getElementById('founderAddView').style.display = isAdd ? 'block' : 'none';
+      document.getElementById('founderRemoveView').style.display = isAdd ? 'none' : 'block';
+      document.getElementById('founderFeedback').textContent = '';
+      document.getElementById('founderRemoveFeedback').textContent = '';
+      if (!isAdd) renderFounderManageList();
+    }
+
+    function renderFounderManageList() {
+      if (!isCurrentUserFounder()) return;
+      const catalogFilter = document.getElementById('manageCatalogFilter').value;
+      const listEl = document.getElementById('founderAppsList');
+
+      const items = appsData.filter((app) => {
+        if (catalogFilter === 'all') return true;
+        return (app.category || '').toLowerCase() === catalogFilter.toLowerCase();
+      });
+
+      if (!items.length) {
+        listEl.innerHTML = `<div class="empty-card">Aucune application dans ce catalogue.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items
+        .map(
+          (app) => `
+            <div class="founder-manage-item">
+              <div class="founder-manage-info">
+                <strong>${escapeHtml(app.name)} ${app.is_vip ? '• VIP' : ''}</strong>
+                <span>Catalogue : ${escapeHtml(app.category || 'App')}</span>
+              </div>
+              <button
+                class="btn-remove-app"
+                type="button"
+                onclick="removeAppAsFounder('${escapeAttr(app.id)}')"
+              >Remove</button>
+            </div>
+          `
+        )
+        .join('');
+    }
+
+    async function removeAppAsFounder(appId) {
+      if (!isCurrentUserFounder()) return;
+      const feedback = document.getElementById('founderRemoveFeedback');
+      feedback.classList.remove('ok');
+      feedback.textContent = 'Suppression...';
+
+      const { error } = await supabaseClient
+        .from('applications')
+        .delete()
+        .eq('id', appId);
+
+      if (error) {
+        feedback.textContent = error.message;
+        return;
+      }
+
+      feedback.classList.add('ok');
+      feedback.textContent = 'Application retirée.';
+      await fetchApps();
+      renderFounderManageList();
+    }
+
+    // =========================================================================
+    // 7. CATALOGUE APPS SUPABASE + FAVORIS + RECHERCHE + INSTALLATION
     // =========================================================================
     const fallbackIcon = 'https://placehold.co/120x120/1e2538/8ea0ff?text=IPA';
     let appsData = [];
@@ -1393,7 +1614,7 @@
       return escapeHtml(v).replace(/'/g, '&#39;');
     }
 
-    // Événements Compte
+    // Événements Compte & Fondateur
     document.getElementById('accountBtn').addEventListener('click', () => {
       document.getElementById('authFeedback').textContent = '';
       document.getElementById('authModal').classList.add('open');
@@ -1409,6 +1630,55 @@
     });
     document.getElementById('tabLogin').addEventListener('click', () => setAuthMode('login'));
     document.getElementById('tabRegister').addEventListener('click', () => setAuthMode('register'));
+
+    document.getElementById('openFounderModalBtn').addEventListener('click', () => {
+      if (!isCurrentUserFounder()) return;
+      document.getElementById('authModal').classList.remove('open');
+      setFounderTab('add');
+      document.getElementById('founderModal').classList.add('open');
+    });
+    document.getElementById('closeFounderModalBtn').addEventListener('click', () => {
+      document.getElementById('founderModal').classList.remove('open');
+    });
+    document.getElementById('closeFounderModalBtn2').addEventListener('click', () => {
+      document.getElementById('founderModal').classList.remove('open');
+    });
+    document.getElementById('founderModal').addEventListener('click', () => {
+      document.getElementById('founderModal').classList.remove('open');
+    });
+    document.getElementById('tabFounderAdd').addEventListener('click', () => setFounderTab('add'));
+    document.getElementById('tabFounderRemove').addEventListener('click', () => setFounderTab('remove'));
+    document.getElementById('manageCatalogFilter').addEventListener('change', renderFounderManageList);
+
+    document.getElementById('addAppForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isCurrentUserFounder()) return;
+
+      const feedback = document.getElementById('founderFeedback');
+      feedback.classList.remove('ok');
+      feedback.textContent = 'Ajout en cours...';
+
+      const payload = {
+        name: document.getElementById('newAppName').value.trim(),
+        description: document.getElementById('newAppDesc').value.trim(),
+        category: document.getElementById('newAppCategory').value,
+        icon_url: document.getElementById('newAppIcon').value.trim() || null,
+        ipa_url: document.getElementById('newAppIpaUrl').value.trim(),
+        is_vip: document.getElementById('newAppIsVip').checked,
+        is_published: true
+      };
+
+      const { error } = await supabaseClient.from('applications').insert([payload]);
+      if (error) {
+        feedback.textContent = error.message;
+        return;
+      }
+
+      feedback.classList.add('ok');
+      feedback.textContent = `Ajoutée dans ${payload.category} !`;
+      document.getElementById('addAppForm').reset();
+      await fetchApps();
+    });
 
     document.getElementById('authForm').addEventListener('submit', async (e) => {
       e.preventDefault();
