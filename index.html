@@ -1220,7 +1220,7 @@
         <form id="contactStaffForm" class="auth-form">
           <div>
             <label class="auth-label" for="ticketSubject">Sujet</label>
-            <input class="auth-input" type="text" id="ticketSubject" required placeholder="Ex: Problème d'installation / Demande d'app" />
+            <input class="auth-input" type="text" id="ticketSubject" required placeholder="Ex: Problème de téléchargement / Demande d'app" />
           </div>
 
           <div>
@@ -1336,7 +1336,7 @@
     <div class="sheet" onclick="event.stopPropagation()" style="max-height: 88vh; overflow-y: auto;">
       <div class="sheet-handle"></div>
       <h3 class="founder-gradient-text">♛ Founder Manager</h3>
-      <div class="sheet-subtitle">Ajoute des apps, change leur statut d'installation ou retire-les du catalogue.</div>
+      <div class="sheet-subtitle">Ajoute des apps, change leur statut de téléchargement ou retire-les du catalogue.</div>
 
       <div class="auth-tabs">
         <button class="auth-tab active" id="tabFounderAdd" type="button">Add App</button>
@@ -1364,11 +1364,11 @@
           </div>
 
           <div>
-            <label class="auth-label" for="newAppStatus">Install Status</label>
+            <label class="auth-label" for="newAppStatus">Download Status</label>
             <select class="founder-select" id="newAppStatus" required>
-              <option value="available">Disponible (Installation Safari active)</option>
-              <option value="update_required">Mise à jour requise (Installation bloquée)</option>
-              <option value="unavailable">Indisponible (Installation bloquée)</option>
+              <option value="available">Disponible (Téléchargement Safari actif)</option>
+              <option value="update_required">Mise à jour requise (Téléchargement bloqué)</option>
+              <option value="unavailable">Indisponible (Téléchargement bloqué)</option>
             </select>
           </div>
 
@@ -1378,7 +1378,7 @@
           </div>
 
           <div>
-            <label class="auth-label" for="newAppIpaUrl">Direct IPA URL (.ipa) ou Manifest (.plist)</label>
+            <label class="auth-label" for="newAppIpaUrl">Direct IPA URL (.ipa)</label>
             <input class="auth-input" type="text" id="newAppIpaUrl" required placeholder="https://.../fichier.ipa" />
           </div>
 
@@ -1415,7 +1415,7 @@
     <div class="sheet" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
       <h3>Server status</h3>
-      <div class="sheet-subtitle" id="serverCertificateName">LockedApps Signing Server</div>
+      <div class="sheet-subtitle" id="serverCertificateName">LockedApps Download Server</div>
 
       <div class="status-options" id="statusOptionsList"></div>
 
@@ -1457,7 +1457,7 @@
   <script>
     const SERVER_CONFIG = {
       status: 'online',
-      certificateName: 'LockedApps Signing Server',
+      certificateName: 'LockedApps Download Server',
       autoCheckEveryMs: 60000
     };
 
@@ -1471,7 +1471,7 @@
       {
         image: 'https://sjazanczqeewrwixgskz.supabase.co/storage/v1/object/public/Banners/IMG_4183.jpeg',
         title: 'E-Sign',
-        subtitle: "Installation d'apps et jeux iPhone",
+        subtitle: "Téléchargement d'apps et jeux iPhone",
         link: null
       },
       {
@@ -1483,9 +1483,9 @@
     ];
     const CAROUSEL_INTERVAL_MS = 3800;
 
-    // Remplacez ici tout lien GitHub éventuel par votre lien direct ou manifeste HTTPS
+    // Remplacez ici tout lien GitHub éventuel par votre lien direct HTTPS (.ipa)
     const DIRECT_INSTALL_OVERRIDES = {
-      // Exemple : 'spotify': 'https://votre-domaine.com/spotify.plist'
+      // Exemple : 'spotify': 'https://pub-1b4661a3ed3246b3a984d7858a0aed09.r2.dev/Eevee%20Spotify%20No%20Jailbreak%20Cheats%209.1.94%20Hacked%20IPA%20by%20Lockedmax.ipa'
     };
 
     const SUPABASE_URL = 'https://sjazanczqeewrwixgskz.supabase.co';
@@ -1497,19 +1497,19 @@
         label: 'Disponible',
         buttonText: 'Installer',
         canDownload: true,
-        blockMessage: "Installation désactivée : cette application n'est pas disponible pour le moment."
+        blockMessage: "Téléchargement désactivé : cette application n'est pas disponible pour le moment."
       },
       update_required: {
         label: 'Mise à jour requise',
         buttonText: 'MAJ requise',
         canDownload: false,
-        blockMessage: 'Installation désactivée : une mise à jour de cette application est requise.'
+        blockMessage: 'Téléchargement désactivé : une mise à jour de cette application est requise.'
       },
       unavailable: {
         label: 'Indisponible',
         buttonText: 'Indisponible',
         canDownload: false,
-        blockMessage: 'Installation désactivée : cette application est actuellement indisponible.'
+        blockMessage: 'Téléchargement désactivé : cette application est actuellement indisponible.'
       }
     };
 
@@ -1523,21 +1523,21 @@
         label: 'Online',
         badgeIcon: '✓',
         color: '#22c55e',
-        desc: 'Everything works. Installs are available for everyone.'
+        desc: 'Everything works. Direct IPA downloads are available for everyone.'
       },
       {
         key: 'partial',
         label: 'Partial',
         badgeIcon: '!',
         color: '#f59e0b',
-        desc: 'Works for some users, down for others. If an install fails, try again later or on another network.'
+        desc: 'Works for some users, down for others. If a download fails, try again later or on another network.'
       },
       {
         key: 'revoked',
         label: 'Revoked',
         badgeIcon: '✕',
         color: '#ef4444',
-        desc: 'The certificate was revoked. Installs will not work for anyone until it is renewed.'
+        desc: 'Downloads are temporarily paused.'
       },
       {
         key: 'offline',
@@ -2016,9 +2016,9 @@
                 class="founder-select"
                 onchange="updateAppStatusAsFounder('${escapeAttr(app.id)}', this.value)"
               >
-                <option value="available" ${st === 'available' ? 'selected' : ''}>Disponible (Installation Safari active)</option>
-                <option value="update_required" ${st === 'update_required' ? 'selected' : ''}>Mise à jour requise (Installation bloquée)</option>
-                <option value="unavailable" ${st === 'unavailable' ? 'selected' : ''}>Indisponible (Installation bloquée)</option>
+                <option value="available" ${st === 'available' ? 'selected' : ''}>Disponible (Téléchargement Safari actif)</option>
+                <option value="update_required" ${st === 'update_required' ? 'selected' : ''}>Mise à jour requise (Téléchargement bloqué)</option>
+                <option value="unavailable" ${st === 'unavailable' ? 'selected' : ''}>Indisponible (Téléchargement bloqué)</option>
               </select>
             </div>
           `;
@@ -2148,73 +2148,48 @@
       return (app.ipa_url || '').trim();
     }
 
-    function buildSafariInstallUrl(app, sourceUrl) {
+    function buildDirectDownloadUrl(sourceUrl) {
       const rawUrl = (sourceUrl || '').trim();
       if (!rawUrl) return '';
 
-      if (rawUrl.startsWith('itms-services://')) {
+      // Si un lien itms-services:// est encore présent, on extrait le paramètre url= si possible
+      if (/^itms-services:/i.test(rawUrl)) {
+        try {
+          const parsed = new URL(rawUrl);
+          const embeddedUrl = parsed.searchParams.get('url');
+          if (embeddedUrl && /^https?:\/\//i.test(embeddedUrl) && !/\.plist(\?.*)?$/i.test(embeddedUrl)) {
+            return embeddedUrl.trim();
+          }
+        } catch (_) {
+          // Ignore malformed URL and fall back
+        }
+        return '';
+      }
+
+      if (/^https?:\/\//i.test(rawUrl)) {
         return rawUrl;
       }
 
-      if (/\.plist(\?.*)?$/i.test(rawUrl) && /^https:\/\//i.test(rawUrl)) {
-        return `itms-services://?action=download-manifest&url=${encodeURIComponent(rawUrl)}`;
+      return '';
+    }
+
+    function startBrowserFileDownload(downloadUrl, appName) {
+      const safeFileBase = String(appName || 'application')
+        .trim()
+        .replace(/[^a-zA-Z0-9._-]/g, '_') || 'application';
+      const fileName = /\.ipa(\?.*)?$/i.test(downloadUrl) ? '' : `${safeFileBase}.ipa`;
+
+      const anchor = document.createElement('a');
+      anchor.href = downloadUrl;
+      if (fileName) {
+        anchor.setAttribute('download', fileName);
+      } else {
+        anchor.setAttribute('download', '');
       }
-
-      if (/^https:\/\//i.test(rawUrl)) {
-        const bundleId = `com.lockedapps.${String(app.id || app.name || 'app')
-          .toLowerCase()
-          .replace(/[^a-z0-9]/g, '') || 'ipa'}`;
-        const title = escapeHtml(app.name || 'LockedApp');
-        const iconUrl = escapeHtml(app.icon_url || fallbackIcon);
-        const ipaUrlEscaped = escapeHtml(rawUrl);
-
-        const plistXml = `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>items</key>
-  <array>
-    <dict>
-      <key>assets</key>
-      <array>
-        <dict>
-          <key>kind</key>
-          <string>software-package</string>
-          <key>url</key>
-          <string>${ipaUrlEscaped}</string>
-        </dict>
-        <dict>
-          <key>kind</key>
-          <string>display-image</string>
-          <key>needs-shine</key>
-          <false/>
-          <key>url</key>
-          <string>${iconUrl}</string>
-        </dict>
-      </array>
-      <key>metadata</key>
-      <dict>
-        <key>bundle-identifier</key>
-        <string>${escapeHtml(bundleId)}</string>
-        <key>bundle-version</key>
-        <string>1.0</string>
-        <key>kind</key>
-        <string>software</string>
-        <key>title</key>
-        <string>${title}</string>
-      </dict>
-    </dict>
-  </array>
-</dict>
-</plist>`;
-
-        const blob = new Blob([plistXml], { type: 'application/x-plist' });
-        const blobUrl = URL.createObjectURL(blob);
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 30000);
-        return `itms-services://?action=download-manifest&url=${encodeURIComponent(blobUrl)}`;
-      }
-
-      return rawUrl;
+      anchor.rel = 'noopener noreferrer';
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
     }
 
     async function triggerAppInstall(id, event) {
@@ -2232,13 +2207,21 @@
 
       const sourceUrl = resolveAppSourceUrl(app);
       if (!sourceUrl) {
-        alert("Aucun lien d'installation direct n'est défini pour cette application.");
+        alert("Aucun lien de téléchargement direct n'est défini pour cette application.");
         return;
       }
 
       if (isGithubUrl(sourceUrl)) {
         alert(
-          `Le lien enregistré pour ${app.name || 'cette application'} pointe encore vers GitHub. Remplace son URL dans Supabase (colonne ipa_url) ou dans DIRECT_INSTALL_OVERRIDES par un lien direct/manifeste HTTPS.`
+          `Le lien enregistré pour ${app.name || 'cette application'} pointe encore vers GitHub. Remplace son URL dans Supabase (colonne ipa_url) ou dans DIRECT_INSTALL_OVERRIDES par un lien direct HTTPS (.ipa).`
+        );
+        return;
+      }
+
+      const directDownloadUrl = buildDirectDownloadUrl(sourceUrl);
+      if (!directDownloadUrl) {
+        alert(
+          `Le lien de ${app.name || 'cette application'} doit être une URL directe HTTPS vers le fichier .ipa (sans itms-services:// ni .plist).`
         );
         return;
       }
@@ -2248,8 +2231,7 @@
         .update({ downloads: Number(app.downloads || 0) + 1 })
         .eq('id', app.id);
 
-      const installUrl = buildSafariInstallUrl(app, sourceUrl);
-      window.location.href = installUrl;
+      startBrowserFileDownload(directDownloadUrl, app.name);
     }
 
     function renderAppsList() {
