@@ -1767,18 +1767,18 @@
 
       <div id="founderAdminsView" style="display: none;">
         <div class="admin-scope-note">
-          Les admins ajoutés ici peuvent uniquement modifier les statuts des applications et répondre aux messages dans la Staff Inbox.
+          Les admins ajoutés par adresse e-mail peuvent uniquement modifier les statuts des applications et répondre aux messages dans la Staff Inbox.
         </div>
 
-        <form id="addAdminByUsernameForm" class="auth-form">
+        <form id="addAdminByEmailForm" class="auth-form">
           <div>
-            <label class="auth-label" for="adminTargetUsername">Nom du compte (Username)</label>
+            <label class="auth-label" for="adminTargetEmail">Adresse e-mail du compte</label>
             <input
               class="auth-input"
-              type="text"
-              id="adminTargetUsername"
+              type="email"
+              id="adminTargetEmail"
               required
-              placeholder="Ex: locked_user"
+              placeholder="Ex: membre@exemple.com"
             />
           </div>
 
@@ -2533,7 +2533,7 @@
         .from('profiles')
         .select('id, username, email, is_admin, is_founder')
         .eq('is_admin', true)
-        .order('username', { ascending: true });
+        .order('email', { ascending: true });
 
       if (error) {
         listEl.innerHTML = `<div class="empty-card">Erreur : ${escapeHtml(error.message)}</div>`;
@@ -2548,14 +2548,15 @@
 
       listEl.innerHTML = admins
         .map((adm) => {
-          const displayName = adm.username || adm.email || 'Compte';
+          const emailLabel = adm.email || 'Email non renseigné';
+          const pseudoLabel = adm.username ? ` · ${adm.username}` : '';
           const canDemote = !adm.is_founder;
           return `
             <div class="founder-manage-item">
               <div class="founder-manage-top">
                 <div class="founder-manage-info">
-                  <strong>🛡 ${escapeHtml(displayName)}</strong>
-                  <span>${adm.is_founder ? 'Fondateur' : 'Admin (Statuts & Messages)'}</span>
+                  <strong>🛡 ${escapeHtml(emailLabel)}</strong>
+                  <span>${adm.is_founder ? 'Fondateur' : 'Admin (Statuts & Messages)'}${escapeHtml(pseudoLabel)}</span>
                 </div>
                 ${
                   canDemote
@@ -2573,23 +2574,23 @@
         .join('');
     }
 
-    async function promoteUserToAdminByUsername(rawUsername) {
+    async function promoteUserToAdminByEmail(rawEmail) {
       if (!isCurrentUserFounder()) return;
       const feedback = document.getElementById('founderAdminsFeedback');
       feedback.classList.remove('ok');
 
-      const cleanUsername = String(rawUsername || '').trim();
-      if (!cleanUsername) {
-        feedback.textContent = 'Entre un nom de compte valide.';
+      const cleanEmail = String(rawEmail || '').trim().toLowerCase();
+      if (!cleanEmail) {
+        feedback.textContent = 'Entre une adresse e-mail valide.';
         return;
       }
 
-      feedback.textContent = 'Recherche du compte...';
+      feedback.textContent = 'Recherche du compte par adresse e-mail...';
 
       const { data: matches, error: findError } = await supabaseClient
         .from('profiles')
-        .select('id, username, is_admin, is_founder')
-        .ilike('username', cleanUsername);
+        .select('id, username, email, is_admin, is_founder')
+        .ilike('email', cleanEmail);
 
       if (findError) {
         feedback.textContent = findError.message;
@@ -2598,13 +2599,13 @@
 
       const targetProfile = (matches || [])[0];
       if (!targetProfile) {
-        feedback.textContent = `Aucun compte trouvé avec le nom "${cleanUsername}".`;
+        feedback.textContent = `Aucun compte trouvé avec l'adresse e-mail "${cleanEmail}".`;
         return;
       }
 
       if (targetProfile.is_admin) {
         feedback.classList.add('ok');
-        feedback.textContent = `${targetProfile.username || cleanUsername} est déjà admin.`;
+        feedback.textContent = `${targetProfile.email || cleanEmail} est déjà admin.`;
         await fetchFounderAdminsList();
         return;
       }
@@ -2620,8 +2621,8 @@
       }
 
       feedback.classList.add('ok');
-      feedback.textContent = `${targetProfile.username || cleanUsername} est maintenant admin !`;
-      document.getElementById('addAdminByUsernameForm').reset();
+      feedback.textContent = `${targetProfile.email || cleanEmail} est maintenant admin !`;
+      document.getElementById('addAdminByEmailForm').reset();
       await fetchFounderAdminsList();
     }
 
@@ -3224,11 +3225,11 @@
     document.getElementById('tabFounderAdmins').addEventListener('click', () => setFounderTab('admins'));
     document.getElementById('manageCatalogFilter').addEventListener('change', renderFounderManageList);
 
-    document.getElementById('addAdminByUsernameForm').addEventListener('submit', async (e) => {
+    document.getElementById('addAdminByEmailForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!isCurrentUserFounder()) return;
-      const targetName = document.getElementById('adminTargetUsername').value;
-      await promoteUserToAdminByUsername(targetName);
+      const targetEmail = document.getElementById('adminTargetEmail').value;
+      await promoteUserToAdminByEmail(targetEmail);
     });
 
     document.getElementById('addAppForm').addEventListener('submit', async (e) => {
