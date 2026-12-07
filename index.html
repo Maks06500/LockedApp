@@ -454,7 +454,7 @@
       border-radius: 18px;
       background: linear-gradient(135deg, rgba(91, 108, 255, 0.14), rgba(19, 24, 38, 0.96));
       border: 1px solid rgba(91, 108, 255, 0.32);
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
 
     .signing-guide-copy strong {
@@ -487,6 +487,57 @@
 
     .btn-guide-open:hover {
       background: var(--primary);
+    }
+
+    .cert-shop-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(236, 72, 153, 0.1), rgba(19, 24, 38, 0.96));
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      margin-bottom: 16px;
+    }
+
+    .cert-shop-copy strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .cert-shop-copy span {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn-buy-cert {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(236, 72, 153, 0.45);
+      background: linear-gradient(90deg, #9333ea, #db2777);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.15s ease, filter 0.18s ease;
+    }
+
+    .btn-buy-cert:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-buy-cert:active {
+      transform: scale(0.97);
     }
 
     .guide-signer-tabs {
@@ -1369,6 +1420,19 @@
         <span>Esign, Scarlet ou autre signer après téléchargement Safari.</span>
       </div>
       <button class="btn-guide-open" id="openSigningGuideBtn" type="button">Voir le guide</button>
+    </div>
+
+    <div class="cert-shop-card">
+      <div class="cert-shop-copy">
+        <strong>Besoin d'un certificat iOS ?</strong>
+        <span>Achète un certificat sur FlareStore pour signer tes IPA.</span>
+      </div>
+      <a
+        class="btn-buy-cert"
+        href="https://flarestore.vip/fr/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >Acheter un certificat</a>
     </div>
 
     <div class="search-box">
