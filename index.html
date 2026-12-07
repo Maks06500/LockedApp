@@ -233,23 +233,30 @@
       border-radius: 20px;
       overflow: hidden;
       border: 1px solid var(--border);
-      background: var(--bg-surface);
+      background: linear-gradient(135deg, #13192c, #0c101b);
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
       touch-action: pan-y;
     }
 
     .carousel-track {
       display: flex;
+      width: 100%;
       height: 100%;
-      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
 
     .carousel-slide {
-      min-width: 100%;
+      flex: 0 0 100%;
+      width: 100%;
       height: 100%;
       position: relative;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(91, 108, 255, 0.16), rgba(17, 21, 33, 0.95));
+      user-select: none;
     }
 
     .carousel-slide img {
@@ -258,50 +265,60 @@
       object-fit: cover;
       object-position: center;
       display: block;
+      position: relative;
+      z-index: 2;
+      -webkit-user-drag: none;
     }
 
-    .carousel-slide::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(9, 11, 16, 0.04) 55%, rgba(9, 11, 16, 0.55) 100%);
-      pointer-events: none;
+    .carousel-slide.img-missing img {
+      display: none;
     }
 
-    .carousel-nav {
+    .carousel-fallback-box {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 20px 44px;
+    }
+
+    .carousel-fallback-box strong {
+      display: block;
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .carousel-fallback-box span {
+      display: block;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .carousel-nav-btn {
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
+      z-index: 4;
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(9, 11, 16, 0.58);
-      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(15, 20, 34, 0.72);
       color: #ffffff;
-      font-size: 16px;
-      font-weight: 800;
+      font-size: 18px;
+      line-height: 1;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      z-index: 5;
-      transition: background 0.18s ease, transform 0.15s ease;
     }
 
-    .carousel-nav:hover {
-      background: rgba(91, 108, 255, 0.85);
-    }
-
-    .carousel-nav:active {
-      transform: translateY(-50%) scale(0.94);
-    }
-
-    .carousel-nav.prev {
+    .carousel-nav-btn.prev {
       left: 10px;
     }
 
-    .carousel-nav.next {
+    .carousel-nav-btn.next {
       right: 10px;
     }
 
@@ -505,10 +522,6 @@
       transition: background 0.18s ease, border-color 0.18s ease;
     }
 
-    .app-row.blocked-row {
-      border-color: rgba(245, 158, 11, 0.25);
-    }
-
     .app-row:hover {
       background: var(--bg-card-hover);
       border-color: rgba(91, 108, 255, 0.35);
@@ -533,7 +546,6 @@
       display: flex;
       align-items: center;
       gap: 7px;
-      flex-wrap: wrap;
       font-size: 15.5px;
       font-weight: 700;
       color: var(--text-main);
@@ -548,10 +560,10 @@
     .app-status-badge {
       display: inline-flex;
       align-items: center;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 700;
+      font-size: 10px;
+      font-weight: 800;
       flex-shrink: 0;
     }
 
@@ -610,7 +622,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 9px 15px;
+      padding: 9px 14px;
       border-radius: 12px;
       border: none;
       background: #242d57;
@@ -622,16 +634,21 @@
       transition: background 0.18s ease, color 0.18s ease;
     }
 
-    .install-pill:hover:not(.disabled) {
+    .install-pill:hover {
       background: var(--primary);
       color: #ffffff;
     }
 
-    .install-pill.disabled {
-      background: rgba(245, 158, 11, 0.14);
+    .install-pill.blocked {
+      background: rgba(245, 158, 11, 0.16);
       color: #fbbf24;
       border: 1px solid rgba(245, 158, 11, 0.35);
-      cursor: not-allowed;
+    }
+
+    .install-pill.unavailable {
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.35);
     }
 
     .empty-card {
@@ -926,22 +943,16 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 10px;
       margin-top: 12px;
     }
 
     .founder-manage-item,
     .ticket-card {
-      padding: 11px 12px;
+      padding: 12px;
       border-radius: 13px;
       background: #0d111b;
       border: 1px solid var(--border);
-    }
-
-    .founder-manage-item {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
     }
 
     .founder-manage-top {
@@ -949,18 +960,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-    }
-
-    .founder-manage-controls {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-      align-items: center;
+      margin-bottom: 8px;
     }
 
     .founder-manage-info strong {
       display: block;
-      font-size: 13.5px;
+      font-size: 14px;
     }
 
     .founder-manage-info span {
@@ -1101,9 +1106,9 @@
 
     <section class="carousel-section" aria-label="Bannières IPA">
       <div class="carousel-viewport" id="carouselViewport">
-        <button class="carousel-nav prev" id="carouselPrevBtn" type="button" aria-label="Image précédente">&#8249;</button>
         <div class="carousel-track" id="carouselTrack"></div>
-        <button class="carousel-nav next" id="carouselNextBtn" type="button" aria-label="Image suivante">&#8250;</button>
+        <button class="carousel-nav-btn prev" id="carouselPrevBtn" type="button" aria-label="Bannière précédente">&lsaquo;</button>
+        <button class="carousel-nav-btn next" id="carouselNextBtn" type="button" aria-label="Bannière suivante">&rsaquo;</button>
       </div>
       <div class="carousel-dots" id="carouselDots"></div>
     </section>
@@ -1309,7 +1314,7 @@
     <div class="sheet" onclick="event.stopPropagation()" style="max-height: 88vh; overflow-y: auto;">
       <div class="sheet-handle"></div>
       <h3 class="founder-gradient-text">♛ Founder Manager</h3>
-      <div class="sheet-subtitle">Ajoute des apps, change leur statut ou retire-les du catalogue.</div>
+      <div class="sheet-subtitle">Ajoute des apps, change leur statut de téléchargement ou retire-les du catalogue.</div>
 
       <div class="auth-tabs">
         <button class="auth-tab active" id="tabFounderAdd" type="button">Add App</button>
@@ -1337,7 +1342,7 @@
           </div>
 
           <div>
-            <label class="auth-label" for="newAppStatus">Availability Status</label>
+            <label class="auth-label" for="newAppStatus">Download Status</label>
             <select class="founder-select" id="newAppStatus" required>
               <option value="available">Disponible (Téléchargement actif)</option>
               <option value="update_required">Mise à jour requise (Téléchargement bloqué)</option>
@@ -1351,7 +1356,7 @@
           </div>
 
           <div>
-            <label class="auth-label" for="newAppIpaUrl">Direct IPA URL (Cloudflare R2 / HTTPS)</label>
+            <label class="auth-label" for="newAppIpaUrl">Direct IPA URL (.ipa)</label>
             <input class="auth-input" type="text" id="newAppIpaUrl" required placeholder="https://.../fichier.ipa" />
           </div>
 
@@ -1434,21 +1439,23 @@
       autoCheckEveryMs: 60000
     };
 
-    // Place ces 3 images traduites dans ton dossier ./assets/ (ou remplace par leurs URLs publiques)
     const CAROUSEL_SLIDES = [
       {
-        image: './assets/banner-iphone-apps-jeux-fr.jpg',
-        alt: 'iPhone Apps & Jeux — Tous les apps et jeux au même endroit',
+        image: 'https://sjazanczqeewrwixgskz.supabase.co/storage/v1/object/public/Banners/IMG_4184.jpeg',
+        title: 'iPhone — Apps & Jeux',
+        subtitle: 'Tous les apps et jeux au même endroit !',
         link: null
       },
       {
-        image: './assets/banner-esign-fr.jpg',
-        alt: 'E-Sign — Installation d’apps et jeux iPhone en version gratuite et Pro',
+        image: 'https://sjazanczqeewrwixgskz.supabase.co/storage/v1/object/public/Banners/IMG_4183.jpeg',
+        title: 'E-Sign',
+        subtitle: "Installation d'apps et jeux iPhone",
         link: null
       },
       {
-        image: './assets/banner-serveur-gratuit-fr.jpg',
-        alt: 'Serveur — De retour gratuitement !',
+        image: 'https://sjazanczqeewrwixgskz.supabase.co/storage/v1/object/public/Banners/IMG_4182.jpeg',
+        title: 'Serveur',
+        subtitle: 'De retour gratuitement !',
         link: null
       }
     ];
@@ -1462,26 +1469,25 @@
       available: {
         label: 'Disponible',
         buttonText: '↓ Télécharger',
-        canDownload: true
+        canDownload: true,
+        blockMessage: ''
       },
       update_required: {
         label: 'Mise à jour requise',
-        buttonText: 'MàJ requise',
-        canDownload: false
+        buttonText: 'MAJ requise',
+        canDownload: false,
+        blockMessage: 'Téléchargement désactivé : une mise à jour de cette application est requise.'
       },
       unavailable: {
         label: 'Indisponible',
-        buttonText: 'Bloqué',
-        canDownload: false
+        buttonText: 'Indisponible',
+        canDownload: false,
+        blockMessage: 'Téléchargement désactivé : cette application est actuellement indisponible.'
       }
     };
 
-    function normalizeAppStatus(app) {
-      const raw = (app?.status || '').toLowerCase();
-      if (raw === 'update_required' || raw === 'unavailable' || raw === 'available') {
-        return raw;
-      }
-      return 'available';
+    function getAppStatusMeta(status) {
+      return APP_STATUS_META[status] || APP_STATUS_META.available;
     }
 
     const STATUS_DEFINITIONS = [
@@ -1551,74 +1557,115 @@
 
     let slideIndex = 0;
     let carouselTimer = null;
+    let carouselInitialized = false;
     let touchStartX = 0;
+    let touchStartY = 0;
 
     function initCarousel() {
       const track = document.getElementById('carouselTrack');
       const dots = document.getElementById('carouselDots');
       const viewport = document.getElementById('carouselViewport');
-      if (!CAROUSEL_SLIDES.length) return;
+      if (!track || !dots || !viewport || !CAROUSEL_SLIDES.length) return;
 
       track.innerHTML = CAROUSEL_SLIDES.map(
         (s) => `
           <div class="carousel-slide" onclick="${s.link ? `window.open('${escapeAttr(s.link)}','_blank')` : ''}">
+            <div class="carousel-fallback-box">
+              <strong>${escapeHtml(s.title || 'LockedApps')}</strong>
+              <span>${escapeHtml(s.subtitle || 'IPA Hub')}</span>
+            </div>
             <img
               src="${escapeAttr(s.image)}"
-              alt="${escapeAttr(s.alt || 'Bannière LockedApps')}"
+              alt="${escapeAttr(s.title || 'Aperçu IPA')}"
+              loading="eager"
+              onload="this.parentElement.classList.remove('img-missing');"
+              onerror="this.parentElement.classList.add('img-missing');"
             />
           </div>
         `
       ).join('');
 
       dots.innerHTML = CAROUSEL_SLIDES.map(
-        (_, i) => `<button class="carousel-dot ${i === 0 ? 'active' : ''}" data-idx="${i}" type="button" aria-label="Bannière ${i + 1}"></button>`
+        (_, i) => `<button class="carousel-dot ${i === 0 ? 'active' : ''}" data-idx="${i}" type="button" aria-label="Slide ${i + 1}"></button>`
       ).join('');
 
-      dots.querySelectorAll('.carousel-dot').forEach((dot) => {
-        dot.addEventListener('click', () => {
+      if (!carouselInitialized) {
+        dots.addEventListener('click', (e) => {
+          const dot = e.target.closest('.carousel-dot');
+          if (!dot) return;
           goToSlide(Number(dot.dataset.idx));
           restartCarouselTimer();
         });
-      });
 
-      document.getElementById('carouselPrevBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        goToSlide(slideIndex - 1);
-        restartCarouselTimer();
-      });
-
-      document.getElementById('carouselNextBtn').addEventListener('click', (e) => {
-        e.stopPropagation();
-        goToSlide(slideIndex + 1);
-        restartCarouselTimer();
-      });
-
-      viewport.addEventListener('touchstart', (e) => {
-        touchStartX = e.touches[0].clientX;
-      }, { passive: true });
-
-      viewport.addEventListener('touchend', (e) => {
-        const deltaX = e.changedTouches[0].clientX - touchStartX;
-        if (Math.abs(deltaX) > 40) {
-          goToSlide(deltaX < 0 ? slideIndex + 1 : slideIndex - 1);
+        document.getElementById('carouselPrevBtn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          goToSlide(slideIndex - 1);
           restartCarouselTimer();
-        }
-      }, { passive: true });
+        });
 
+        document.getElementById('carouselNextBtn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          goToSlide(slideIndex + 1);
+          restartCarouselTimer();
+        });
+
+        viewport.addEventListener('touchstart', (e) => {
+          if (!e.touches.length) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        viewport.addEventListener('touchend', (e) => {
+          if (!e.changedTouches.length) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(dy)) {
+            goToSlide(dx < 0 ? slideIndex + 1 : slideIndex - 1);
+            restartCarouselTimer();
+          }
+        }, { passive: true });
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            if (carouselTimer) {
+              clearInterval(carouselTimer);
+              carouselTimer = null;
+            }
+          } else {
+            restartCarouselTimer();
+          }
+        });
+
+        carouselInitialized = true;
+      }
+
+      goToSlide(0);
       restartCarouselTimer();
     }
 
     function goToSlide(idx) {
-      slideIndex = ((idx % CAROUSEL_SLIDES.length) + CAROUSEL_SLIDES.length) % CAROUSEL_SLIDES.length;
-      document.getElementById('carouselTrack').style.transform = `translateX(-${slideIndex * 100}%)`;
+      const total = CAROUSEL_SLIDES.length;
+      if (!total) return;
+      slideIndex = ((idx % total) + total) % total;
+      const track = document.getElementById('carouselTrack');
+      if (track) {
+        track.style.transform = `translate3d(-${slideIndex * 100}%, 0, 0)`;
+      }
       document.querySelectorAll('.carousel-dot').forEach((d, i) => {
         d.classList.toggle('active', i === slideIndex);
       });
     }
 
     function restartCarouselTimer() {
-      if (carouselTimer) clearInterval(carouselTimer);
-      carouselTimer = setInterval(() => goToSlide(slideIndex + 1), CAROUSEL_INTERVAL_MS);
+      if (carouselTimer) {
+        clearInterval(carouselTimer);
+        carouselTimer = null;
+      }
+      if (CAROUSEL_SLIDES.length > 1 && !document.hidden) {
+        carouselTimer = setInterval(() => {
+          goToSlide(slideIndex + 1);
+        }, CAROUSEL_INTERVAL_MS);
+      }
     }
 
     let currentUser = null;
@@ -1917,14 +1964,14 @@
 
       listEl.innerHTML = items
         .map((app) => {
-          const st = normalizeAppStatus(app);
-          const stMeta = APP_STATUS_META[st];
+          const st = app.status || 'available';
+          const meta = getAppStatusMeta(st);
           return `
             <div class="founder-manage-item">
               <div class="founder-manage-top">
                 <div class="founder-manage-info">
                   <strong>${escapeHtml(app.name)}</strong>
-                  <span>${escapeHtml(app.category || 'App')} · ${escapeHtml(stMeta.label)} (${stMeta.canDownload ? 'Téléchargement actif' : 'Téléchargement désactivé'})</span>
+                  <span>${escapeHtml(app.category || 'App')} · ${escapeHtml(meta.label)}</span>
                 </div>
                 <button
                   class="btn-remove-app"
@@ -1932,24 +1979,21 @@
                   onclick="removeAppAsFounder('${escapeAttr(app.id)}')"
                 >Remove</button>
               </div>
-              <div class="founder-manage-controls">
-                <select
-                  class="founder-select"
-                  aria-label="Statut de ${escapeAttr(app.name)}"
-                  onchange="updateAppStatusAsFounder('${escapeAttr(app.id)}', this.value)"
-                >
-                  <option value="available" ${st === 'available' ? 'selected' : ''}>Disponible (Téléchargement actif)</option>
-                  <option value="update_required" ${st === 'update_required' ? 'selected' : ''}>Mise à jour requise (Téléchargement bloqué)</option>
-                  <option value="unavailable" ${st === 'unavailable' ? 'selected' : ''}>Indisponible (Téléchargement bloqué)</option>
-                </select>
-              </div>
+              <select
+                class="founder-select"
+                onchange="updateAppStatusAsFounder('${escapeAttr(app.id)}', this.value)"
+              >
+                <option value="available" ${st === 'available' ? 'selected' : ''}>Disponible (Téléchargement actif)</option>
+                <option value="update_required" ${st === 'update_required' ? 'selected' : ''}>Mise à jour requise (Téléchargement bloqué)</option>
+                <option value="unavailable" ${st === 'unavailable' ? 'selected' : ''}>Indisponible (Téléchargement bloqué)</option>
+              </select>
             </div>
           `;
         })
         .join('');
     }
 
-    async function updateAppStatusAsFounder(appId, nextStatus) {
+    async function updateAppStatusAsFounder(appId, newStatus) {
       if (!isCurrentUserFounder()) return;
       const feedback = document.getElementById('founderRemoveFeedback');
       feedback.classList.remove('ok');
@@ -1957,7 +2001,7 @@
 
       const { error } = await supabaseClient
         .from('applications')
-        .update({ status: nextStatus })
+        .update({ status: newStatus })
         .eq('id', appId);
 
       if (error) {
@@ -1965,12 +2009,10 @@
         return;
       }
 
-      const target = appsData.find((a) => String(a.id) === String(appId));
-      if (target) target.status = nextStatus;
-
+      const meta = getAppStatusMeta(newStatus);
       feedback.classList.add('ok');
-      feedback.textContent = `Statut mis à jour : ${APP_STATUS_META[nextStatus]?.label || nextStatus}.`;
-      renderAppsList();
+      feedback.textContent = `Statut mis à jour : ${meta.label}.`;
+      await fetchApps();
       renderFounderManageList();
     }
 
@@ -2064,37 +2106,32 @@
       const app = appsData.find((a) => String(a.id) === String(id));
       if (!app) return;
 
-      const st = normalizeAppStatus(app);
-      const stMeta = APP_STATUS_META[st];
+      const status = app.status || 'available';
+      const meta = getAppStatusMeta(status);
 
-      if (!stMeta.canDownload) {
-        alert(
-          st === 'update_required'
-            ? `"${app.name}" nécessite une mise à jour : le téléchargement est bloqué.`
-            : `"${app.name}" est actuellement indisponible : le téléchargement est bloqué.`
-        );
+      if (!meta.canDownload) {
+        alert(meta.blockMessage);
         return;
       }
 
       if (!app.ipa_url) {
-        alert('Aucun lien IPA direct configuré pour cette application.');
+        alert("Aucun lien IPA n'est défini pour cette application.");
         return;
       }
 
-      await supabaseClient
+      supabaseClient
         .from('applications')
         .update({ downloads: Number(app.downloads || 0) + 1 })
         .eq('id', app.id);
 
-      // Téléchargement direct du .ipa dans Safari sans page intermédiaire
-      const a = document.createElement('a');
-      a.href = app.ipa_url;
-      const cleanName = (app.name || 'app').replace(/[^a-zA-Z0-9_-]/g, '_');
-      a.setAttribute('download', `${cleanName}.ipa`);
-      a.rel = 'noopener';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      const link = document.createElement('a');
+      link.href = app.ipa_url;
+      const safeFileName = (app.name || 'LockedApp').replace(/[^a-zA-Z0-9_-]/g, '_');
+      link.setAttribute('download', `${safeFileName}.ipa`);
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     }
 
     function renderAppsList() {
@@ -2136,12 +2173,17 @@
       listEl.innerHTML = filtered
         .map((app) => {
           const isFav = favorites.includes(String(app.id));
-          const st = normalizeAppStatus(app);
-          const stMeta = APP_STATUS_META[st];
-          const canDownload = stMeta.canDownload;
+          const st = app.status || 'available';
+          const meta = getAppStatusMeta(st);
+          const btnClass =
+            st === 'update_required'
+              ? 'install-pill blocked'
+              : st === 'unavailable'
+              ? 'install-pill unavailable'
+              : 'install-pill';
 
           return `
-            <div class="app-row ${canDownload ? '' : 'blocked-row'}" onclick="triggerAppInstall('${escapeAttr(app.id)}', event)">
+            <div class="app-row" onclick="triggerAppInstall('${escapeAttr(app.id)}', event)">
               <img
                 class="app-thumb"
                 src="${escapeAttr(app.icon_url || fallbackIcon)}"
@@ -2151,7 +2193,7 @@
               <div class="app-body">
                 <div class="app-name-line">
                   <span class="app-name-text">${escapeHtml(app.name)}</span>
-                  <span class="app-status-badge ${escapeAttr(st)}">${escapeHtml(stMeta.label)}</span>
+                  <span class="app-status-badge ${escapeAttr(st)}">${escapeHtml(meta.label)}</span>
                 </div>
                 <div class="app-sub">${escapeHtml(app.description || 'iOS IPA Package')}</div>
                 ${app.category ? `<span class="app-cat-chip">${escapeHtml(app.category)}</span>` : ''}
@@ -2163,11 +2205,10 @@
                 onclick="toggleFavorite('${escapeAttr(app.id)}', event)"
               >&#9733;</button>
               <button
-                class="install-pill ${canDownload ? '' : 'disabled'}"
+                class="${btnClass}"
                 type="button"
-                aria-disabled="${canDownload ? 'false' : 'true'}"
                 onclick="triggerAppInstall('${escapeAttr(app.id)}', event)"
-              >${escapeHtml(stMeta.buttonText)}</button>
+              >${escapeHtml(meta.buttonText)}</button>
             </div>
           `;
         })
@@ -2295,7 +2336,7 @@
         name: document.getElementById('newAppName').value.trim(),
         description: document.getElementById('newAppDesc').value.trim(),
         category: document.getElementById('newAppCategory').value,
-        status: document.getElementById('newAppStatus').value || 'available',
+        status: document.getElementById('newAppStatus').value,
         icon_url: document.getElementById('newAppIcon').value.trim() || null,
         ipa_url: document.getElementById('newAppIpaUrl').value.trim(),
         is_vip: false,
