@@ -2259,6 +2259,16 @@
       await fetchStaffInbox();
     }
 
+    function generateSlug(name) {
+      const base = String(name || 'app')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'app';
+      return `${base}-${Date.now().toString(36)}`;
+    }
+
     function setFounderTab(mode) {
       if (!isCurrentUserFounder()) return;
       const isAdd = mode === 'add';
@@ -2864,8 +2874,11 @@
       feedback.classList.remove('ok');
       feedback.textContent = 'Ajout en cours...';
 
+      const appName = document.getElementById('newAppName').value.trim();
+
       const payload = {
-        name: document.getElementById('newAppName').value.trim(),
+        name: appName,
+        slug: generateSlug(appName),
         description: document.getElementById('newAppDesc').value.trim(),
         category: document.getElementById('newAppCategory').value,
         status: document.getElementById('newAppStatus').value,
