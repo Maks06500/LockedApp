@@ -466,6 +466,10 @@
       transition: background 0.18s ease, border-color 0.18s ease;
     }
 
+    .app-row.blocked-row {
+      border-color: rgba(245, 158, 11, 0.25);
+    }
+
     .app-row:hover {
       background: var(--bg-card-hover);
       border-color: rgba(91, 108, 255, 0.35);
@@ -490,6 +494,7 @@
       display: flex;
       align-items: center;
       gap: 7px;
+      flex-wrap: wrap;
       font-size: 15.5px;
       font-weight: 700;
       color: var(--text-main);
@@ -499,6 +504,31 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .app-status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .app-status-badge.available {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+    }
+
+    .app-status-badge.update_required {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+    }
+
+    .app-status-badge.unavailable {
+      background: rgba(239, 68, 68, 0.18);
+      color: #f87171;
     }
 
     .app-sub {
@@ -553,9 +583,16 @@
       transition: background 0.18s ease, color 0.18s ease;
     }
 
-    .install-pill:hover {
+    .install-pill:hover:not(.disabled) {
       background: var(--primary);
       color: #ffffff;
+    }
+
+    .install-pill.disabled {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      cursor: not-allowed;
     }
 
     .empty-card {
@@ -846,7 +883,7 @@
 
     .founder-manage-list,
     .tickets-list {
-      max-height: 240px;
+      max-height: 260px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -864,9 +901,22 @@
 
     .founder-manage-item {
       display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .founder-manage-top {
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+    }
+
+    .founder-manage-controls {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
     }
 
     .founder-manage-info strong {
@@ -1188,7 +1238,7 @@
             id="openFounderModalBtn"
             type="button"
             style="width: 100%; background: linear-gradient(90deg, #a855f7, #ec4899);"
-          >♛ Founder Panel (Apps &amp; Jeux)</button>
+          >♛ Founder Panel (Apps, Statuts &amp; Jeux)</button>
         </div>
 
         <div class="sheet-footer">
@@ -1218,11 +1268,11 @@
     <div class="sheet" onclick="event.stopPropagation()" style="max-height: 88vh; overflow-y: auto;">
       <div class="sheet-handle"></div>
       <h3 class="founder-gradient-text">♛ Founder Manager</h3>
-      <div class="sheet-subtitle">Ajoute ou retire des applications dans les catalogues App et Jeux.</div>
+      <div class="sheet-subtitle">Ajoute des apps, change leur statut ou retire-les du catalogue.</div>
 
       <div class="auth-tabs">
         <button class="auth-tab active" id="tabFounderAdd" type="button">Add App</button>
-        <button class="auth-tab" id="tabFounderRemove" type="button">Remove Apps</button>
+        <button class="auth-tab" id="tabFounderRemove" type="button">Manage &amp; Status</button>
       </div>
 
       <div id="founderAddView">
@@ -1242,6 +1292,15 @@
             <select class="founder-select" id="newAppCategory" required>
               <option value="App">App</option>
               <option value="Jeux">Jeux</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="auth-label" for="newAppStatus">Availability Status</label>
+            <select class="founder-select" id="newAppStatus" required>
+              <option value="available">Disponible (Téléchargement actif)</option>
+              <option value="update_required">Mise à jour requise (Téléchargement bloqué)</option>
+              <option value="unavailable">Indisponible (Téléchargement bloqué)</option>
             </select>
           </div>
 
@@ -1356,6 +1415,32 @@
     const SUPABASE_URL = 'https://sjazanczqeewrwixgskz.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_smmeWKyx6zjcFLI4i8Cm-w_VbkQ8L6l';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const APP_STATUS_META = {
+      available: {
+        label: 'Disponible',
+        buttonText: '↓ Install',
+        canDownload: true
+      },
+      update_required: {
+        label: 'Mise à jour requise',
+        buttonText: 'MàJ requise',
+        canDownload: false
+      },
+      unavailable: {
+        label: 'Indisponible',
+        buttonText: 'Bloqué',
+        canDownload: false
+      }
+    };
+
+    function normalizeAppStatus(app) {
+      const raw = (app?.status || '').toLowerCase();
+      if (raw === 'update_required' || raw === 'unavailable' || raw === 'available') {
+        return raw;
+      }
+      return 'available';
+    }
 
     const STATUS_DEFINITIONS = [
       {
@@ -1764,22 +1849,62 @@
       }
 
       listEl.innerHTML = items
-        .map(
-          (app) => `
+        .map((app) => {
+          const st = normalizeAppStatus(app);
+          const stMeta = APP_STATUS_META[st];
+          return `
             <div class="founder-manage-item">
-              <div class="founder-manage-info">
-                <strong>${escapeHtml(app.name)}</strong>
-                <span>Catalogue : ${escapeHtml(app.category || 'App')}</span>
+              <div class="founder-manage-top">
+                <div class="founder-manage-info">
+                  <strong>${escapeHtml(app.name)}</strong>
+                  <span>${escapeHtml(app.category || 'App')} · ${escapeHtml(stMeta.label)} (${stMeta.canDownload ? 'Téléchargement actif' : 'Téléchargement désactivé'})</span>
+                </div>
+                <button
+                  class="btn-remove-app"
+                  type="button"
+                  onclick="removeAppAsFounder('${escapeAttr(app.id)}')"
+                >Remove</button>
               </div>
-              <button
-                class="btn-remove-app"
-                type="button"
-                onclick="removeAppAsFounder('${escapeAttr(app.id)}')"
-              >Remove</button>
+              <div class="founder-manage-controls">
+                <select
+                  class="founder-select"
+                  aria-label="Statut de ${escapeAttr(app.name)}"
+                  onchange="updateAppStatusAsFounder('${escapeAttr(app.id)}', this.value)"
+                >
+                  <option value="available" ${st === 'available' ? 'selected' : ''}>Disponible (Téléchargement actif)</option>
+                  <option value="update_required" ${st === 'update_required' ? 'selected' : ''}>Mise à jour requise (Téléchargement bloqué)</option>
+                  <option value="unavailable" ${st === 'unavailable' ? 'selected' : ''}>Indisponible (Téléchargement bloqué)</option>
+                </select>
+              </div>
             </div>
-          `
-        )
+          `;
+        })
         .join('');
+    }
+
+    async function updateAppStatusAsFounder(appId, nextStatus) {
+      if (!isCurrentUserFounder()) return;
+      const feedback = document.getElementById('founderRemoveFeedback');
+      feedback.classList.remove('ok');
+      feedback.textContent = 'Mise à jour du statut...';
+
+      const { error } = await supabaseClient
+        .from('applications')
+        .update({ status: nextStatus })
+        .eq('id', appId);
+
+      if (error) {
+        feedback.textContent = error.message;
+        return;
+      }
+
+      const target = appsData.find((a) => String(a.id) === String(appId));
+      if (target) target.status = nextStatus;
+
+      feedback.classList.add('ok');
+      feedback.textContent = `Statut mis à jour : ${APP_STATUS_META[nextStatus]?.label || nextStatus}.`;
+      renderAppsList();
+      renderFounderManageList();
     }
 
     async function removeAppAsFounder(appId) {
@@ -1872,6 +1997,18 @@
       const app = appsData.find((a) => String(a.id) === String(id));
       if (!app) return;
 
+      const st = normalizeAppStatus(app);
+      const stMeta = APP_STATUS_META[st];
+
+      if (!stMeta.canDownload) {
+        alert(
+          st === 'update_required'
+            ? `"${app.name}" nécessite une mise à jour : le téléchargement est désactivé.`
+            : `"${app.name}" est actuellement indisponible : le téléchargement est désactivé.`
+        );
+        return;
+      }
+
       if (app.ipa_url) {
         window.location.href = app.ipa_url;
       }
@@ -1921,8 +2058,12 @@
       listEl.innerHTML = filtered
         .map((app) => {
           const isFav = favorites.includes(String(app.id));
+          const st = normalizeAppStatus(app);
+          const stMeta = APP_STATUS_META[st];
+          const canDownload = stMeta.canDownload;
+
           return `
-            <div class="app-row" onclick="triggerAppInstall('${escapeAttr(app.id)}', event)">
+            <div class="app-row ${canDownload ? '' : 'blocked-row'}" onclick="triggerAppInstall('${escapeAttr(app.id)}', event)">
               <img
                 class="app-thumb"
                 src="${escapeAttr(app.icon_url || fallbackIcon)}"
@@ -1932,6 +2073,7 @@
               <div class="app-body">
                 <div class="app-name-line">
                   <span class="app-name-text">${escapeHtml(app.name)}</span>
+                  <span class="app-status-badge ${escapeAttr(st)}">${escapeHtml(stMeta.label)}</span>
                 </div>
                 <div class="app-sub">${escapeHtml(app.description || 'iOS IPA Package')}</div>
                 ${app.category ? `<span class="app-cat-chip">${escapeHtml(app.category)}</span>` : ''}
@@ -1943,10 +2085,11 @@
                 onclick="toggleFavorite('${escapeAttr(app.id)}', event)"
               >&#9733;</button>
               <button
-                class="install-pill"
+                class="install-pill ${canDownload ? '' : 'disabled'}"
                 type="button"
+                aria-disabled="${canDownload ? 'false' : 'true'}"
                 onclick="triggerAppInstall('${escapeAttr(app.id)}', event)"
-              >&darr; Install</button>
+              >${escapeHtml(stMeta.buttonText)}</button>
             </div>
           `;
         })
@@ -2074,6 +2217,7 @@
         name: document.getElementById('newAppName').value.trim(),
         description: document.getElementById('newAppDesc').value.trim(),
         category: document.getElementById('newAppCategory').value,
+        status: document.getElementById('newAppStatus').value || 'available',
         icon_url: document.getElementById('newAppIcon').value.trim() || null,
         ipa_url: document.getElementById('newAppIpaUrl').value.trim(),
         is_vip: false,
