@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
@@ -56,20 +56,20 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       padding: 18px 0 14px;
     }
 
     .brand-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       min-width: 0;
     }
 
     .brand-avatar {
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       border-radius: 13px;
       object-fit: cover;
       background: #1d2336;
@@ -78,24 +78,59 @@
     }
 
     .brand-titles h1 {
-      font-size: 18px;
+      font-size: 17.5px;
       font-weight: 800;
       letter-spacing: -0.2px;
       line-height: 1.2;
+      white-space: nowrap;
     }
 
     .brand-titles p {
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--text-muted);
       margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .account-pill {
+      padding: 9px 12px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: #141928;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      max-width: 115px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .account-pill:hover {
+      border-color: rgba(91, 108, 255, 0.45);
+    }
+
+    .account-pill.vip {
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.12);
     }
 
     /* Server Pill Button */
     .server-pill {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
-      padding: 7px 13px 7px 10px;
+      gap: 8px;
+      padding: 7px 12px 7px 9px;
       border-radius: 16px;
       border: 1px solid rgba(34, 197, 94, 0.35);
       background: linear-gradient(180deg, rgba(22, 56, 36, 0.65), rgba(13, 28, 20, 0.85));
@@ -110,14 +145,14 @@
     }
 
     .server-icon-ring {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
       border: 1.5px solid currentColor;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
     }
 
@@ -128,14 +163,14 @@
 
     .server-text small {
       display: block;
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 700;
       letter-spacing: 0.7px;
       color: rgba(255, 255, 255, 0.72);
     }
 
     .server-text strong {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
     }
 
@@ -440,12 +475,30 @@
     }
 
     .app-name-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
       font-size: 15.5px;
       font-weight: 700;
       color: var(--text-main);
+    }
+
+    .app-name-text {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .vip-tag {
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: rgba(251, 191, 36, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      flex-shrink: 0;
     }
 
     .app-sub {
@@ -490,11 +543,12 @@
       gap: 5px;
       padding: 9px 15px;
       border-radius: 12px;
+      border: none;
       background: #242d57;
       color: #8ea0ff;
       font-size: 13px;
       font-weight: 700;
-      text-decoration: none;
+      cursor: pointer;
       flex-shrink: 0;
       transition: background 0.18s ease, color 0.18s ease;
     }
@@ -649,11 +703,75 @@
       color: var(--text-muted);
       margin-top: 12px;
     }
+
+    /* Auth Modal */
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .auth-tab {
+      padding: 9px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #171d2e;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .auth-label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .auth-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0d111b;
+      color: var(--text-main);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .auth-input:focus {
+      border-color: var(--primary);
+    }
+
+    .auth-feedback {
+      min-height: 18px;
+      font-size: 12.5px;
+      color: #f87171;
+    }
+
+    .auth-feedback.ok {
+      color: #4ade80;
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <!-- En-tête + Statut Serveur -->
+    <!-- En-tête + Compte + Statut Serveur -->
     <header class="topbar">
       <div class="brand-left">
         <img
@@ -668,13 +786,19 @@
         </div>
       </div>
 
-      <button class="server-pill" id="serverStatusBtn" data-status="online" type="button">
-        <span class="server-icon-ring" id="serverPillIcon">✓</span>
-        <span class="server-text">
-          <small>SERVER</small>
-          <strong id="serverPillLabel">Online</strong>
-        </span>
-      </button>
+      <div class="topbar-right">
+        <button class="account-pill" id="accountBtn" type="button">
+          <span id="accountBtnLabel">Account</span>
+        </button>
+
+        <button class="server-pill" id="serverStatusBtn" data-status="online" type="button">
+          <span class="server-icon-ring" id="serverPillIcon">✓</span>
+          <span class="server-text">
+            <small>SERVER</small>
+            <strong id="serverPillLabel">Online</strong>
+          </span>
+        </button>
+      </div>
     </header>
 
     <!-- Carrousel d'images IPA qui défilent -->
@@ -726,12 +850,68 @@
     </div>
   </div>
 
+  <!-- Modale Compte (Connexion / Inscription / Profil) -->
+  <div class="sheet-backdrop" id="authModal">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sheet-handle"></div>
+      <h3 id="authModalTitle">Sign in to Karbin Store</h3>
+      <div class="sheet-subtitle" id="authModalSub">Connecte-toi ou crée un compte pour gérer ton accès.</div>
+
+      <div id="authLoggedOutView">
+        <div class="auth-tabs">
+          <button class="auth-tab active" id="tabLogin" type="button">Sign In</button>
+          <button class="auth-tab" id="tabRegister" type="button">Create Account</button>
+        </div>
+
+        <form id="authForm" class="auth-form">
+          <div id="usernameFieldWrap" style="display: none;">
+            <label class="auth-label" for="authUsername">Username</label>
+            <input class="auth-input" type="text" id="authUsername" placeholder="Ex: karbin_user" />
+          </div>
+
+          <div>
+            <label class="auth-label" for="authEmail">Email</label>
+            <input class="auth-input" type="email" id="authEmail" required placeholder="toi@exemple.com" />
+          </div>
+
+          <div>
+            <label class="auth-label" for="authPassword">Password</label>
+            <input class="auth-input" type="password" id="authPassword" required minlength="6" placeholder="••••••••" />
+          </div>
+
+          <p class="auth-feedback" id="authFeedback"></p>
+
+          <div class="sheet-footer">
+            <button class="sheet-btn secondary" id="closeAuthModalBtn" type="button">Close</button>
+            <button class="sheet-btn primary" id="submitAuthBtn" type="submit">Sign In</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="authLoggedInView" style="display: none;">
+        <div class="status-option current">
+          <span class="status-dot" style="background: var(--primary);"></span>
+          <div>
+            <strong id="profileDisplayName">Membre</strong>
+            <p id="profileEmailText"></p>
+            <p id="profileVipBadgeText" style="margin-top: 6px; font-weight: 700;"></p>
+          </div>
+        </div>
+
+        <div class="sheet-footer">
+          <button class="sheet-btn secondary" id="closeAuthModalBtn2" type="button">Close</button>
+          <button class="sheet-btn primary" id="logoutBtn" type="button">Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modale Statut Serveur -->
   <div class="sheet-backdrop" id="serverModal">
     <div class="sheet" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
       <h3>Server status</h3>
-      <div class="sheet-subtitle" id="serverCertificateName">Certificat Principal</div>
+      <div class="sheet-subtitle" id="serverCertificateName">Karbin Signing Server</div>
 
       <div class="status-options" id="statusOptionsList"></div>
 
@@ -761,7 +941,7 @@
           <span class="status-dot" style="background: var(--online);"></span>
           <div>
             <strong>2. Appuie sur Partager</strong>
-            <p>Touchez l'icône de partage en bas de l'écran, puis fais défiler jusqu'à « Sur l'écran d'accueil ».</p>
+            <p>Touche l'icône de partage en bas de l'écran, puis fais défiler jusqu'à « Sur l'écran d'accueil ».</p>
           </div>
         </div>
       </div>
@@ -775,15 +955,12 @@
     // =========================================================================
     // 1. TES RÉGLAGES MODIFIABLES QUAND TU TRAVAILLES SUR LE SITE
     // =========================================================================
-    // Change status entre : 'online' | 'partial' | 'revoked' | 'offline'
     const SERVER_CONFIG = {
-      status: 'online',
+      status: 'online', // 'online' | 'partial' | 'revoked' | 'offline'
       certificateName: 'Karbin Signing Server',
       autoCheckEveryMs: 60000
     };
 
-    // Ajoute ou modifie tes images IPA qui défilent ici
-    // (url: lien de l'image, link: lien d'ouverture au clic ou null)
     const CAROUSEL_SLIDES = [
       {
         image: 'https://placehold.co/960x540/151b2e/8ea0ff?text=E-Sign+%26+IPA+Signer+iOS',
@@ -808,7 +985,7 @@
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     // =========================================================================
-    // 3. STATUT SERVEUR (MODALE + BOUTON)
+    // 3. STATUT SERVEUR
     // =========================================================================
     const STATUS_DEFINITIONS = [
       {
@@ -922,7 +1099,82 @@
     }
 
     // =========================================================================
-    // 5. CATALOGUE APPS SUPABASE + FAVORIS + RECHERCHE
+    // 5. AUTHENTIFICATION SUPABASE & PROFIL VIP
+    // =========================================================================
+    let currentUser = null;
+    let currentProfile = null;
+    let authMode = 'login';
+
+    async function loadUserSession() {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      currentUser = session?.user || null;
+
+      if (currentUser) {
+        const { data: profile } = await supabaseClient
+          .from('profiles')
+          .select('id, email, username, is_vip')
+          .eq('id', currentUser.id)
+          .single();
+        currentProfile = profile || {
+          email: currentUser.email,
+          username: currentUser.email,
+          is_vip: false
+        };
+      } else {
+        currentProfile = null;
+      }
+
+      renderAccountUI();
+    }
+
+    function renderAccountUI() {
+      const btn = document.getElementById('accountBtn');
+      const btnLabel = document.getElementById('accountBtnLabel');
+      const loggedOutView = document.getElementById('authLoggedOutView');
+      const loggedInView = document.getElementById('authLoggedInView');
+
+      if (currentUser && currentProfile) {
+        const name = currentProfile.username || currentUser.email;
+        btnLabel.textContent = currentProfile.is_vip ? `★ ${name}` : name;
+        btn.classList.toggle('vip', Boolean(currentProfile.is_vip));
+
+        loggedOutView.style.display = 'none';
+        loggedInView.style.display = 'block';
+        document.getElementById('authModalTitle').textContent = 'My Account';
+        document.getElementById('authModalSub').textContent = 'Session active sur Karbin Store';
+        document.getElementById('profileDisplayName').textContent = name;
+        document.getElementById('profileEmailText').textContent = currentUser.email;
+        document.getElementById('profileVipBadgeText').textContent = currentProfile.is_vip
+          ? 'Statut : VIP actif'
+          : 'Statut : Membre standard';
+      } else {
+        btnLabel.textContent = 'Account';
+        btn.classList.remove('vip');
+
+        loggedOutView.style.display = 'block';
+        loggedInView.style.display = 'none';
+        document.getElementById('authModalTitle').textContent =
+          authMode === 'login' ? 'Sign in to Karbin Store' : 'Create an account';
+        document.getElementById('authModalSub').textContent =
+          authMode === 'login'
+            ? 'Connecte-toi à ton compte.'
+            : 'Inscris-toi pour créer ton profil membre.';
+      }
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
+      document.getElementById('usernameFieldWrap').style.display = mode === 'register' ? 'block' : 'none';
+      document.getElementById('submitAuthBtn').textContent = mode === 'login' ? 'Sign In' : 'Sign Up';
+      document.getElementById('authFeedback').textContent = '';
+      document.getElementById('authFeedback').classList.remove('ok');
+      renderAccountUI();
+    }
+
+    // =========================================================================
+    // 6. CATALOGUE APPS SUPABASE + FAVORIS + RECHERCHE + INSTALLATION
     // =========================================================================
     const fallbackIcon = 'https://placehold.co/120x120/1e2538/8ea0ff?text=IPA';
     let appsData = [];
@@ -986,12 +1238,29 @@
       renderAppsList();
     }
 
-    async function handleInstallClick(id, currentDownloads, event) {
-      event.stopPropagation();
+    async function triggerAppInstall(id, event) {
+      if (event) event.stopPropagation();
+      const app = appsData.find((a) => String(a.id) === String(id));
+      if (!app) return;
+
+      if (app.is_vip && (!currentUser || !currentProfile?.is_vip)) {
+        document.getElementById('authFeedback').classList.remove('ok');
+        document.getElementById('authFeedback').textContent =
+          !currentUser
+            ? 'Connecte-toi avec un compte VIP pour installer cette application.'
+            : 'Ton compte actuel n’a pas encore l’accès VIP.';
+        document.getElementById('authModal').classList.add('open');
+        return;
+      }
+
+      if (app.ipa_url) {
+        window.location.href = app.ipa_url;
+      }
+
       await supabaseClient
         .from('applications')
-        .update({ downloads: Number(currentDownloads || 0) + 1 })
-        .eq('id', id);
+        .update({ downloads: Number(app.downloads || 0) + 1 })
+        .eq('id', app.id);
     }
 
     function renderAppsList() {
@@ -1026,7 +1295,7 @@
         .map((app) => {
           const isFav = favorites.includes(String(app.id));
           return `
-            <div class="app-row" onclick="if('${escapeAttr(app.ipa_url || '')}') window.open('${escapeAttr(app.ipa_url || '')}','_blank')">
+            <div class="app-row" onclick="triggerAppInstall('${escapeAttr(app.id)}', event)">
               <img
                 class="app-thumb"
                 src="${escapeAttr(app.icon_url || fallbackIcon)}"
@@ -1034,7 +1303,10 @@
                 onerror="this.src='${fallbackIcon}'"
               />
               <div class="app-body">
-                <div class="app-name-line">${escapeHtml(app.name)}</div>
+                <div class="app-name-line">
+                  <span class="app-name-text">${escapeHtml(app.name)}</span>
+                  ${app.is_vip ? `<span class="vip-tag">VIP</span>` : ''}
+                </div>
                 <div class="app-sub">${escapeHtml(app.description || 'iOS IPA Package')}</div>
                 ${app.category ? `<span class="app-cat-chip">${escapeHtml(app.category)}</span>` : ''}
               </div>
@@ -1044,13 +1316,11 @@
                 aria-label="Favori"
                 onclick="toggleFavorite('${escapeAttr(app.id)}', event)"
               >&#9733;</button>
-              <a
+              <button
                 class="install-pill"
-                href="${escapeAttr(app.ipa_url || '#')}"
-                target="_blank"
-                rel="noopener"
-                onclick="handleInstallClick('${escapeAttr(app.id)}', ${Number(app.downloads || 0)}, event)"
-              >&darr; Install</a>
+                type="button"
+                onclick="triggerAppInstall('${escapeAttr(app.id)}', event)"
+              >&darr; Install</button>
             </div>
           `;
         })
@@ -1069,7 +1339,72 @@
       return escapeHtml(v).replace(/'/g, '&#39;');
     }
 
-    // Événements modales & barre recherche
+    // Événements Compte
+    document.getElementById('accountBtn').addEventListener('click', () => {
+      document.getElementById('authFeedback').textContent = '';
+      document.getElementById('authModal').classList.add('open');
+    });
+    document.getElementById('closeAuthModalBtn').addEventListener('click', () => {
+      document.getElementById('authModal').classList.remove('open');
+    });
+    document.getElementById('closeAuthModalBtn2').addEventListener('click', () => {
+      document.getElementById('authModal').classList.remove('open');
+    });
+    document.getElementById('authModal').addEventListener('click', () => {
+      document.getElementById('authModal').classList.remove('open');
+    });
+    document.getElementById('tabLogin').addEventListener('click', () => setAuthMode('login'));
+    document.getElementById('tabRegister').addEventListener('click', () => setAuthMode('register'));
+
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const feedback = document.getElementById('authFeedback');
+      feedback.classList.remove('ok');
+      feedback.textContent = 'Patiente...';
+
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const username = document.getElementById('authUsername').value.trim();
+
+      if (authMode === 'register') {
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: { data: { username } }
+        });
+        if (error) {
+          feedback.textContent = error.message;
+          return;
+        }
+        if (!data.session) {
+          feedback.classList.add('ok');
+          feedback.textContent = 'Compte créé ! Vérifie ta boîte mail pour confirmer ton adresse.';
+          return;
+        }
+      } else {
+        const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) {
+          feedback.textContent = error.message;
+          return;
+        }
+      }
+
+      feedback.classList.add('ok');
+      feedback.textContent = 'Connexion réussie !';
+      await loadUserSession();
+      setTimeout(() => document.getElementById('authModal').classList.remove('open'), 450);
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await supabaseClient.auth.signOut();
+      await loadUserSession();
+    });
+
+    supabaseClient.auth.onAuthStateChange(() => {
+      loadUserSession();
+    });
+
+    // Événements Modales Serveur / PWA / Recherche
     document.getElementById('serverStatusBtn').addEventListener('click', () => {
       renderServerStatus();
       document.getElementById('serverModal').classList.add('open');
@@ -1082,6 +1417,7 @@
     });
     document.getElementById('refreshServerBtn').addEventListener('click', () => {
       renderServerStatus();
+      loadUserSession();
       fetchApps();
     });
 
@@ -1105,6 +1441,7 @@
     // Démarrage
     renderServerStatus();
     initCarousel();
+    loadUserSession();
     fetchApps();
     setInterval(renderServerStatus, SERVER_CONFIG.autoCheckEveryMs);
   </script>
