@@ -1,89 +1,714 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Karbin Store</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#101116;color:white;font-family:Arial,sans-serif}
-header{padding:22px;background:#191b24;text-align:center}
-h1{margin:0;color:#7c8cff}
-main{padding:18px;max-width:750px;margin:auto}
-input{width:100%;padding:14px;border:0;border-radius:10px;margin-bottom:18px;background:#252833;color:white}
-#apps{display:grid;gap:12px}
-.app{background:#1d202a;padding:15px;border-radius:13px;display:flex;align-items:center;gap:14px}
-.app img{width:55px;height:55px;border-radius:12px;object-fit:cover}
-.app h3{margin:0 0 6px}
-.app p{margin:0;color:#aaa;font-size:13px}
-.vip{color:#f5c65b;font-size:12px}
-.error{text-align:center;color:#ff7777}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KARBIN STORE — Applications iOS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-main: #090a0f;
+      --bg-card: #131622;
+      --bg-card-hover: #191d2d;
+      --bg-input: #171a27;
+      --border: rgba(255, 255, 255, 0.08);
+      --primary: #6c7bff;
+      --primary-glow: rgba(108, 123, 255, 0.35);
+      --vip-gold: #f5b942;
+      --vip-bg: rgba(245, 185, 66, 0.14);
+      --text-main: #f5f7ff;
+      --text-muted: #949bb8;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 48px;
+      background-image:
+        radial-gradient(circle at 50% -10%, rgba(108, 123, 255, 0.22), transparent 55%),
+        radial-gradient(circle at 90% 20%, rgba(139, 92, 246, 0.12), transparent 40%);
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* Header */
+    header {
+      padding: 36px 0 22px;
+      text-align: center;
+    }
+
+    .store-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(108, 123, 255, 0.12);
+      border: 1px solid rgba(108, 123, 255, 0.3);
+      color: #a3adff;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      margin-bottom: 12px;
+    }
+
+    header h1 {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #ffffff 10%, #8391ff 95%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 15px;
+      margin-top: 6px;
+    }
+
+    /* Search Bar */
+    .search-wrapper {
+      position: relative;
+      margin: 18px 0 14px;
+    }
+
+    .search-wrapper svg {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    #searchInput {
+      width: 100%;
+      padding: 15px 16px 15px 46px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    #searchInput::placeholder {
+      color: var(--text-muted);
+    }
+
+    #searchInput:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+
+    /* Filter Pills */
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 20px;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-btn {
+      flex-shrink: 0;
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 16px var(--primary-glow);
+    }
+
+    .filter-btn.vip-pill.active {
+      background: linear-gradient(135deg, #f5b942, #e09619);
+      border-color: #f5b942;
+      color: #161104;
+      box-shadow: 0 4px 16px rgba(245, 185, 66, 0.35);
+    }
+
+    /* Stats Bar */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .section-header strong {
+      color: var(--text-main);
+      font-size: 15px;
+    }
+
+    /* App Cards List */
+    .apps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .app-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+      cursor: pointer;
+    }
+
+    .app-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(108, 123, 255, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .app-icon {
+      width: 62px;
+      height: 62px;
+      border-radius: 15px;
+      object-fit: cover;
+      background: #1f2436;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+
+    .app-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .app-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .app-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vip-badge {
+      flex-shrink: 0;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      background: var(--vip-bg);
+      color: var(--vip-gold);
+      border: 1px solid rgba(245, 185, 66, 0.4);
+    }
+
+    .app-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 6px;
+    }
+
+    .app-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11.5px;
+      color: #7d85a5;
+    }
+
+    .meta-tag {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .btn-get {
+      flex-shrink: 0;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(108, 123, 255, 0.16);
+      color: #8f9bff;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-get:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-get.vip-btn {
+      background: var(--vip-bg);
+      color: var(--vip-gold);
+    }
+
+    .btn-get.vip-btn:hover {
+      background: var(--vip-gold);
+      color: #140f02;
+    }
+
+    /* Empty / Loading State */
+    .state-box {
+      text-align: center;
+      padding: 48px 20px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-card);
+      border: 1px dashed var(--border);
+      color: var(--text-muted);
+      font-size: 15px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 5, 10, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: #141826;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      animation: slideUp 0.22s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(18px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .modal-icon {
+      width: 74px;
+      height: 74px;
+      border-radius: 18px;
+      object-fit: cover;
+      background: #1f2436;
+    }
+
+    .modal-title h2 {
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-title p {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-stats span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .modal-stats strong {
+      font-size: 13.5px;
+      color: var(--text-main);
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #c8cee6;
+      margin-bottom: 22px;
+      white-space: pre-line;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-close {
+      flex: 1;
+      padding: 13px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-download-main {
+      flex: 2;
+      padding: 13px;
+      border-radius: 14px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 15px;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 6px 20px var(--primary-glow);
+    }
+  </style>
 </head>
 <body>
-<header><h1>KARBIN STORE</h1><p>Applications iOS</p></header>
-<main>
-<input id="search" placeholder="Rechercher une application...">
-<div id="apps">Chargement des applications...</div>
-</main>
+  <div class="container">
+    <header>
+      <div class="store-badge">iOS IPA &bull; Catalogue Officiel</div>
+      <h1>KARBIN STORE</h1>
+      <p>Applications iOS signées, Tweaks &amp; Éditions VIP</p>
+    </header>
 
-<script>
-const URL="https://sjazanczqeewrwixgskz.supabase.co";
-const KEY="sb_publishable_smmeWKyx6zjcFLI4i8Cm-w_VbkQ8L6l";
-let applications=[];
+    <div class="search-wrapper">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input
+        type="text"
+        id="searchInput"
+        placeholder="Rechercher une application, un jeu ou une catégorie..."
+        autocomplete="off"
+      />
+    </div>
 
-async function loadApps(){
- const box=document.getElementById("apps");
- try{
-  const response=await fetch(
-   URL+"/rest/v1/applications?select=id,name,description,version,category,icon_url,is_vip&is_published=eq.true&order=created_at.desc",
-   {headers:{apikey:KEY,Authorization:"Bearer "+KEY}}
-  );
-  if(!response.ok) throw new Error("Erreur "+response.status);
-  applications=await response.json();
-  displayApps(applications);
- }catch(e){
-  box.innerHTML='<p class="error">Impossible de charger les applications. Vérifie la connexion Supabase et les autorisations.</p>';
- }
-}
+    <div class="filters" id="filtersContainer">
+      <button class="filter-btn active" data-filter="all">Toutes</button>
+      <button class="filter-btn vip-pill" data-filter="vip">VIP uniquement</button>
+    </div>
 
-function displayApps(list){
- const box=document.getElementById("apps");
- box.innerHTML="";
- if(!list.length){box.textContent="Aucune application disponible.";return}
- list.forEach(app=>{
-  const card=document.createElement("div");
-  card.className="app";
-  const img=document.createElement("img");
-  img.src=app.icon_url||"";
-  img.alt="";
-  const info=document.createElement("div");
-  const title=document.createElement("h3");
-  title.textContent=app.name||"Application";
-  const desc=document.createElement("p");
-  desc.textContent=app.description||"";
-  const version=document.createElement("p");
-  version.textContent="Version : "+(app.version||"Non précisée");
-  info.append(title,desc,version);
-  if(app.is_vip){
-   const vip=document.createElement("span");
-   vip.className="vip";
-   vip.textContent="★ VIP";
-   info.append(vip);
-  }
-  card.append(img,info);
-  box.append(card);
- });
-}
+    <div class="section-header">
+      <strong>Applications disponibles</strong>
+      <span id="appsCount">0 application</span>
+    </div>
 
-document.getElementById("search").addEventListener("input",e=>{
- const q=e.target.value.toLowerCase();
- displayApps(applications.filter(a=>(a.name||"").toLowerCase().includes(q)));
-});
+    <div class="apps-list" id="appsList">
+      <div class="state-box">Chargement des applications...</div>
+    </div>
+  </div>
 
-loadApps();
-</script>
+  <!-- Modale Détails -->
+  <div class="modal-backdrop" id="appModal">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-top">
+        <img id="modalIcon" class="modal-icon" src="" alt="" />
+        <div class="modal-title">
+          <h2 id="modalName"></h2>
+          <p id="modalCategory"></p>
+        </div>
+      </div>
+
+      <div class="modal-stats">
+        <div>
+          <span>Version</span>
+          <strong id="modalVersion">-</strong>
+        </div>
+        <div>
+          <span>Accès</span>
+          <strong id="modalAccess">Gratuit</strong>
+        </div>
+        <div>
+          <span>Téléchargements</span>
+          <strong id="modalDownloads">0</strong>
+        </div>
+      </div>
+
+      <div class="modal-desc" id="modalDesc"></div>
+
+      <div class="modal-actions">
+        <button class="btn-close" id="closeModalBtn">Fermer</button>
+        <a class="btn-download-main" id="modalDownloadBtn" href="#" target="_blank" rel="noopener">
+          Télécharger l'IPA
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. CONFIGURATION SUPABASE (À REMPLACER PAR TES CLÉS)
+    // =========================================================
+    const SUPABASE_URL = 'https://sjazanczqeewrwixgskz.supabase.co/rest/v1/';
+    const SUPABASE_ANON_KEY = 'sb_publishable_smmeWKyx6zjcFLI4i8Cm-w_VbkQ8L6l';
+
+    const fallbackIcon = 'https://placehold.co/128x128/1f2436/8f9bff?text=IPA';
+    let allApps = [];
+    let activeFilter = 'all';
+
+    const appsListEl = document.getElementById('appsList');
+    const appsCountEl = document.getElementById('appsCount');
+    const searchInputEl = document.getElementById('searchInput');
+    const filtersContainerEl = document.getElementById('filtersContainer');
+
+    // Initialisation du client Supabase
+    const supabaseClient =
+      SUPABASE_URL.startsWith('http') && SUPABASE_ANON_KEY !== 'TA_CLE_ANON_SUPABASE'
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
+    async function loadApplications() {
+      if (!supabaseClient) {
+        appsListEl.innerHTML = `
+          <div class="state-box">
+            Configure <strong>SUPABASE_URL</strong> et <strong>SUPABASE_ANON_KEY</strong> dans <code>index.html</code> pour afficher tes applications.
+          </div>`;
+        return;
+      }
+
+      const { data, error } = await supabaseClient
+        .from('applications')
+        .select('*')
+        .eq('is_published', true)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Erreur Supabase:', error);
+        appsListEl.innerHTML = `
+          <div class="state-box">
+            Erreur de chargement (${error.message}). Vérifie tes politiques RLS sur la table <code>applications</code>.
+          </div>`;
+        return;
+      }
+
+      allApps = data || [];
+      buildCategoryPills(allApps);
+      renderApps();
+    }
+
+    function buildCategoryPills(apps) {
+      const categories = [...new Set(apps.map((a) => a.category).filter(Boolean))];
+      filtersContainerEl.innerHTML = `
+        <button class="filter-btn active" data-filter="all">Toutes</button>
+        <button class="filter-btn vip-pill" data-filter="vip">VIP</button>
+        ${categories
+          .map((cat) => `<button class="filter-btn" data-filter="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`)
+          .join('')}
+      `;
+
+      filtersContainerEl.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          filtersContainerEl.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeFilter = btn.dataset.filter;
+          renderApps();
+        });
+      });
+    }
+
+    function renderApps() {
+      const query = searchInputEl.value.trim().toLowerCase();
+
+      const filtered = allApps.filter((app) => {
+        const matchesFilter =
+          activeFilter === 'all'
+            ? true
+            : activeFilter === 'vip'
+            ? Boolean(app.is_vip)
+            : (app.category || '').toLowerCase() === activeFilter.toLowerCase();
+
+        const matchesSearch =
+          !query ||
+          (app.name || '').toLowerCase().includes(query) ||
+          (app.description || '').toLowerCase().includes(query) ||
+          (app.category || '').toLowerCase().includes(query);
+
+        return matchesFilter && matchesSearch;
+      });
+
+      appsCountEl.textContent = `${filtered.length} application${filtered.length > 1 ? 's' : ''}`;
+
+      if (filtered.length === 0) {
+        appsListEl.innerHTML = `<div class="state-box">Aucune application disponible.</div>`;
+        return;
+      }
+
+      appsListEl.innerHTML = filtered
+        .map(
+          (app) => `
+          <div class="app-card" onclick="openModal('${app.id}')">
+            <img
+              class="app-icon"
+              src="${escapeHtml(app.icon_url || fallbackIcon)}"
+              alt="${escapeHtml(app.name)}"
+              onerror="this.src='${fallbackIcon}'"
+            />
+            <div class="app-info">
+              <div class="app-title-row">
+                <span class="app-name">${escapeHtml(app.name)}</span>
+                ${app.is_vip ? '<span class="vip-badge">VIP</span>' : ''}
+              </div>
+              <div class="app-desc">${escapeHtml(app.description || 'Application iOS prête à installer.')}</div>
+              <div class="app-meta">
+                ${app.category ? `<span class="meta-tag">${escapeHtml(app.category)}</span>` : ''}
+                ${app.version ? `<span>v${escapeHtml(app.version)}</span>` : ''}
+                <span>&bull; ${Number(app.downloads || 0)} DL</span>
+              </div>
+            </div>
+            <a
+              class="btn-get ${app.is_vip ? 'vip-btn' : ''}"
+              href="${escapeHtml(app.ipa_url || '#')}"
+              target="_blank"
+              rel="noopener"
+              onclick="event.stopPropagation(); incrementDownload('${app.id}', ${Number(app.downloads || 0)})"
+            >
+              OBTENIR
+            </a>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function openModal(appId) {
+      const app = allApps.find((a) => String(a.id) === String(appId));
+      if (!app) return;
+
+      document.getElementById('modalIcon').src = app.icon_url || fallbackIcon;
+      document.getElementById('modalName').innerHTML = `
+        ${escapeHtml(app.name)}
+        ${app.is_vip ? '<span class="vip-badge">VIP</span>' : ''}
+      `;
+      document.getElementById('modalCategory').textContent = app.category || 'Application iOS';
+      document.getElementById('modalVersion').textContent = app.version ? `v${app.version}` : 'Dernière';
+      document.getElementById('modalAccess').textContent = app.is_vip ? 'Membre VIP' : 'Gratuit';
+      document.getElementById('modalDownloads').textContent = Number(app.downloads || 0);
+      document.getElementById('modalDesc').textContent =
+        app.description || 'Aucune description fournie pour cette application.';
+
+      const dlBtn = document.getElementById('modalDownloadBtn');
+      dlBtn.href = app.ipa_url || '#';
+      dlBtn.onclick = () => incrementDownload(app.id, Number(app.downloads || 0));
+
+      document.getElementById('appModal').classList.add('open');
+    }
+
+    async function incrementDownload(appId, currentDownloads) {
+      if (!supabaseClient) return;
+      const nextCount = currentDownloads + 1;
+      await supabaseClient
+        .from('applications')
+        .update({ downloads: nextCount })
+        .eq('id', appId);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      document.getElementById('appModal').classList.remove('open');
+    });
+
+    document.getElementById('appModal').addEventListener('click', () => {
+      document.getElementById('appModal').classList.remove('open');
+    });
+
+    searchInputEl.addEventListener('input', renderApps);
+
+    loadApplications();
+  </script>
 </body>
 </html>
-
