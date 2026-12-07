@@ -235,39 +235,40 @@
       border: 1px solid var(--border);
       background: linear-gradient(135deg, #13192c, #0c101b);
       box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
-      touch-action: pan-y;
     }
 
     .carousel-track {
       display: flex;
       width: 100%;
       height: 100%;
-      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
 
     .carousel-slide {
       flex: 0 0 100%;
       width: 100%;
+      min-width: 100%;
+      max-width: 100%;
       height: 100%;
       position: relative;
+      overflow: hidden;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       background: linear-gradient(135deg, rgba(91, 108, 255, 0.16), rgba(17, 21, 33, 0.95));
-      user-select: none;
     }
 
     .carousel-slide img {
       width: 100%;
       height: 100%;
+      max-width: 100%;
       object-fit: cover;
       object-position: center;
       display: block;
       position: relative;
       z-index: 2;
-      -webkit-user-drag: none;
     }
 
     .carousel-slide.img-missing img {
@@ -278,19 +279,19 @@
       position: relative;
       z-index: 1;
       text-align: center;
-      padding: 20px 44px;
+      padding: 20px;
     }
 
     .carousel-fallback-box strong {
       display: block;
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 800;
       color: #ffffff;
     }
 
     .carousel-fallback-box span {
       display: block;
-      font-size: 12.5px;
+      font-size: 13px;
       color: var(--text-muted);
       margin-top: 4px;
     }
@@ -1557,15 +1558,18 @@
 
     let slideIndex = 0;
     let carouselTimer = null;
-    let carouselInitialized = false;
-    let touchStartX = 0;
-    let touchStartY = 0;
+
+    function syncCarouselTrack() {
+      const track = document.getElementById('carouselTrack');
+      if (!track) return;
+      track.style.transform = `translate3d(-${slideIndex * 100}%, 0, 0)`;
+    }
 
     function initCarousel() {
       const track = document.getElementById('carouselTrack');
-      const dots = document.getElementById('carouselDots');
       const viewport = document.getElementById('carouselViewport');
-      if (!track || !dots || !viewport || !CAROUSEL_SLIDES.length) return;
+      const dots = document.getElementById('carouselDots');
+      if (!CAROUSEL_SLIDES.length) return;
 
       track.innerHTML = CAROUSEL_SLIDES.map(
         (s) => `
@@ -1576,8 +1580,7 @@
             </div>
             <img
               src="${escapeAttr(s.image)}"
-              alt="${escapeAttr(s.title || 'Aperçu IPA')}"
-              loading="eager"
+              alt="${escapeAttr(s.title || s.alt || 'Aperçu IPA')}"
               onload="this.parentElement.classList.remove('img-missing');"
               onerror="this.parentElement.classList.add('img-missing');"
             />
@@ -1586,86 +1589,87 @@
       ).join('');
 
       dots.innerHTML = CAROUSEL_SLIDES.map(
-        (_, i) => `<button class="carousel-dot ${i === 0 ? 'active' : ''}" data-idx="${i}" type="button" aria-label="Slide ${i + 1}"></button>`
+        (_, i) => `<button class="carousel-dot ${i === 0 ? 'active' : ''}" data-idx="${i}" type="button"></button>`
       ).join('');
 
-      if (!carouselInitialized) {
-        dots.addEventListener('click', (e) => {
-          const dot = e.target.closest('.carousel-dot');
-          if (!dot) return;
+      dots.querySelectorAll('.carousel-dot').forEach((dot) => {
+        dot.addEventListener('click', () => {
           goToSlide(Number(dot.dataset.idx));
           restartCarouselTimer();
         });
+      });
 
-        document.getElementById('carouselPrevBtn').addEventListener('click', (e) => {
-          e.stopPropagation();
-          goToSlide(slideIndex - 1);
-          restartCarouselTimer();
-        });
+      document.getElementById('carouselPrevBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        goToSlide(slideIndex - 1);
+        restartCarouselTimer();
+      });
 
-        document.getElementById('carouselNextBtn').addEventListener('click', (e) => {
-          e.stopPropagation();
-          goToSlide(slideIndex + 1);
-          restartCarouselTimer();
-        });
+      document.getElementById('carouselNextBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        goToSlide(slideIndex + 1);
+        restartCarouselTimer();
+      });
 
-        viewport.addEventListener('touchstart', (e) => {
-          if (!e.touches.length) return;
+      let touchStartX = 0;
+      let touchDeltaX = 0;
+
+      viewport.addEventListener(
+        'touchstart',
+        (e) => {
+          if (!e.touches || !e.touches.length) return;
           touchStartX = e.touches[0].clientX;
-          touchStartY = e.touches[0].clientY;
-        }, { passive: true });
+          touchDeltaX = 0;
+        },
+        { passive: true }
+      );
 
-        viewport.addEventListener('touchend', (e) => {
-          if (!e.changedTouches.length) return;
-          const dx = e.changedTouches[0].clientX - touchStartX;
-          const dy = e.changedTouches[0].clientY - touchStartY;
-          if (Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(dy)) {
-            goToSlide(dx < 0 ? slideIndex + 1 : slideIndex - 1);
-            restartCarouselTimer();
-          }
-        }, { passive: true });
+      viewport.addEventListener(
+        'touchmove',
+        (e) => {
+          if (!e.touches || !e.touches.length) return;
+          touchDeltaX = e.touches[0].clientX - touchStartX;
+        },
+        { passive: true }
+      );
 
-        document.addEventListener('visibilitychange', () => {
-          if (document.hidden) {
-            if (carouselTimer) {
-              clearInterval(carouselTimer);
-              carouselTimer = null;
+      viewport.addEventListener(
+        'touchend',
+        () => {
+          if (Math.abs(touchDeltaX) > 40) {
+            if (touchDeltaX < 0) {
+              goToSlide(slideIndex + 1);
+            } else {
+              goToSlide(slideIndex - 1);
             }
-          } else {
             restartCarouselTimer();
           }
-        });
+          touchStartX = 0;
+          touchDeltaX = 0;
+        },
+        { passive: true }
+      );
 
-        carouselInitialized = true;
-      }
-
+      window.addEventListener('resize', syncCarouselTrack);
       goToSlide(0);
       restartCarouselTimer();
     }
 
     function goToSlide(idx) {
-      const total = CAROUSEL_SLIDES.length;
-      if (!total) return;
-      slideIndex = ((idx % total) + total) % total;
-      const track = document.getElementById('carouselTrack');
-      if (track) {
-        track.style.transform = `translate3d(-${slideIndex * 100}%, 0, 0)`;
-      }
+      slideIndex = ((idx % CAROUSEL_SLIDES.length) + CAROUSEL_SLIDES.length) % CAROUSEL_SLIDES.length;
+      syncCarouselTrack();
       document.querySelectorAll('.carousel-dot').forEach((d, i) => {
         d.classList.toggle('active', i === slideIndex);
       });
     }
 
     function restartCarouselTimer() {
-      if (carouselTimer) {
-        clearInterval(carouselTimer);
-        carouselTimer = null;
-      }
-      if (CAROUSEL_SLIDES.length > 1 && !document.hidden) {
-        carouselTimer = setInterval(() => {
+      if (carouselTimer) clearInterval(carouselTimer);
+      carouselTimer = setInterval(() => {
+        if (!document.hidden) {
           goToSlide(slideIndex + 1);
-        }, CAROUSEL_INTERVAL_MS);
-      }
+        }
+      }, CAROUSEL_INTERVAL_MS);
     }
 
     let currentUser = null;
