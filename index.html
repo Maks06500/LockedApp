@@ -1095,22 +1095,28 @@
       margin-top: 12px;
     }
 
-    .auth-tabs {
+    .auth-tabs,
+    .founder-tabs-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin-bottom: 14px;
     }
 
+    .founder-tabs-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
     .auth-tab {
-      padding: 9px;
+      padding: 9px 8px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: #171d2e;
       color: var(--text-muted);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
+      text-align: center;
     }
 
     .auth-tab.active {
@@ -1269,6 +1275,17 @@
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
+    }
+
+    .admin-scope-note {
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      font-size: 12px;
+      color: #bae6fd;
+      line-height: 1.4;
+      margin-bottom: 10px;
     }
 
     .ticket-top {
@@ -1601,19 +1618,56 @@
           >&#9993; Staff Inbox (Répondre aux membres)</button>
         </div>
 
+        <div id="adminStatusActionWrap" style="display: none; margin-top: 10px;">
+          <button
+            class="sheet-btn primary"
+            id="openAdminStatusBtn"
+            type="button"
+            style="width: 100%; background: #2563eb;"
+          >🛡 Admin Statuts Apps (Changer les statuts)</button>
+        </div>
+
         <div id="founderActionWrap" style="display: none; margin-top: 10px;">
           <button
             class="sheet-btn primary"
             id="openFounderModalBtn"
             type="button"
             style="width: 100%; background: linear-gradient(90deg, #a855f7, #ec4899);"
-          >♛ Founder Panel (Apps, Statuts &amp; Jeux)</button>
+          >♛ Founder Panel (Apps, Statuts &amp; Admins)</button>
         </div>
 
         <div class="sheet-footer">
           <button class="sheet-btn secondary" id="closeAuthModalBtn2" type="button">Close</button>
           <button class="sheet-btn primary" id="logoutBtn" type="button">Sign Out</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-backdrop" id="adminStatusModal">
+    <div class="sheet" onclick="event.stopPropagation()" style="max-height: 88vh; overflow-y: auto;">
+      <div class="sheet-handle"></div>
+      <h3>🛡 Statuts des applications</h3>
+      <div class="sheet-subtitle">Change uniquement le statut de disponibilité des applications.</div>
+
+      <div class="admin-scope-note">
+        Accès Admin limité : modification des statuts d'apps et réponse aux messages dans la Staff Inbox.
+      </div>
+
+      <div>
+        <label class="auth-label" for="adminCatalogFilter">Filter by Catalog</label>
+        <select class="founder-select" id="adminCatalogFilter">
+          <option value="all">All Catalogs</option>
+          <option value="App">App</option>
+          <option value="Jeux">Jeux</option>
+        </select>
+      </div>
+
+      <div class="founder-manage-list" id="adminAppsStatusList"></div>
+      <p class="auth-feedback" id="adminStatusFeedback"></p>
+
+      <div class="sheet-footer" style="grid-template-columns: 1fr;">
+        <button class="sheet-btn secondary" id="closeAdminStatusBtn" type="button">Close</button>
       </div>
     </div>
   </div>
@@ -1637,11 +1691,12 @@
     <div class="sheet" onclick="event.stopPropagation()" style="max-height: 88vh; overflow-y: auto;">
       <div class="sheet-handle"></div>
       <h3 class="founder-gradient-text">♛ Founder Manager</h3>
-      <div class="sheet-subtitle">Ajoute, modifie ou supprime des apps et gère leur statut de téléchargement.</div>
+      <div class="sheet-subtitle">Ajoute, modifie ou supprime des apps, gère les statuts et les admins.</div>
 
-      <div class="auth-tabs">
+      <div class="founder-tabs-grid">
         <button class="auth-tab active" id="tabFounderAdd" type="button">Add App</button>
-        <button class="auth-tab" id="tabFounderRemove" type="button">Edit, Manage &amp; Status</button>
+        <button class="auth-tab" id="tabFounderRemove" type="button">Edit &amp; Status</button>
+        <button class="auth-tab" id="tabFounderAdmins" type="button">Admins</button>
       </div>
 
       <div id="founderAddView">
@@ -1707,6 +1762,37 @@
 
         <div class="sheet-footer" style="grid-template-columns: 1fr;">
           <button class="sheet-btn secondary" id="closeFounderModalBtn2" type="button">Close</button>
+        </div>
+      </div>
+
+      <div id="founderAdminsView" style="display: none;">
+        <div class="admin-scope-note">
+          Les admins ajoutés ici peuvent uniquement modifier les statuts des applications et répondre aux messages dans la Staff Inbox.
+        </div>
+
+        <form id="addAdminByUsernameForm" class="auth-form">
+          <div>
+            <label class="auth-label" for="adminTargetUsername">Nom du compte (Username)</label>
+            <input
+              class="auth-input"
+              type="text"
+              id="adminTargetUsername"
+              required
+              placeholder="Ex: locked_user"
+            />
+          </div>
+
+          <p class="auth-feedback" id="founderAdminsFeedback"></p>
+
+          <div class="sheet-footer">
+            <button class="sheet-btn secondary" id="closeFounderModalBtn3" type="button">Close</button>
+            <button class="sheet-btn primary" type="submit">Promouvoir Admin</button>
+          </div>
+        </form>
+
+        <div style="margin-top: 16px;">
+          <div class="auth-label" style="font-weight: 700; color: var(--text-main);">Admins actifs</div>
+          <div class="founder-manage-list" id="founderAdminsList"></div>
         </div>
       </div>
     </div>
@@ -1785,9 +1871,7 @@
     const CAROUSEL_INTERVAL_MS = 3800;
 
     // Remplacez ici tout lien GitHub éventuel par votre lien direct HTTPS (.ipa)
-    const DIRECT_INSTALL_OVERRIDES = {
-      // Exemple : 'spotify': 'https://pub-1b4661a3ed3246b3a984d7858a0aed09.r2.dev/Eevee%20Spotify%20No%20Jailbreak%20Cheats%209.1.94%20Hacked%20IPA%20by%20Lockedmax.ipa'
-    };
+    const DIRECT_INSTALL_OVERRIDES = {};
 
     const SIGNING_GUIDES = {
       esign: [
@@ -2117,12 +2201,14 @@
       const loggedInView = document.getElementById('authLoggedInView');
       const statusBox = loggedInView.querySelector('.status-option');
       const founderWrap = document.getElementById('founderActionWrap');
+      const adminStatusWrap = document.getElementById('adminStatusActionWrap');
       const staffInboxWrap = document.getElementById('staffInboxActionWrap');
 
       btn.classList.remove('admin', 'founder');
       btnLabel.classList.remove('founder-gradient-text');
       statusBox.classList.remove('founder-card');
       founderWrap.style.display = 'none';
+      adminStatusWrap.style.display = 'none';
       staffInboxWrap.style.display = 'none';
 
       if (currentUser && currentProfile) {
@@ -2145,14 +2231,15 @@
           btn.classList.add('founder');
           btnLabel.classList.add('founder-gradient-text');
           statusBox.classList.add('founder-card');
-          roleTextEl.textContent = 'Statut : ♛ Fondateur (Accès Staff & Catalogue)';
+          roleTextEl.textContent = 'Statut : ♛ Fondateur (Accès complet & Admins)';
           roleTextEl.classList.add('founder-gradient-text');
           founderWrap.style.display = 'block';
           staffInboxWrap.style.display = 'block';
         } else if (isAdmin) {
           btnLabel.textContent = `🛡 ${name}`;
           btn.classList.add('admin');
-          roleTextEl.textContent = 'Statut : 🛡 Admin (Accès Staff)';
+          roleTextEl.textContent = 'Statut : 🛡 Admin (Statuts apps & Réponses messages)';
+          adminStatusWrap.style.display = 'block';
           staffInboxWrap.style.display = 'block';
         } else {
           btnLabel.textContent = name;
@@ -2337,6 +2424,75 @@
       await fetchStaffInbox();
     }
 
+    function renderAdminStatusList() {
+      if (!isCurrentUserStaff()) return;
+      const catalogFilter = document.getElementById('adminCatalogFilter').value;
+      const listEl = document.getElementById('adminAppsStatusList');
+
+      const items = appsData.filter((app) => {
+        if (catalogFilter === 'all') return true;
+        return (app.category || '').toLowerCase() === catalogFilter.toLowerCase();
+      });
+
+      if (!items.length) {
+        listEl.innerHTML = `<div class="empty-card">Aucune application dans ce catalogue.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items
+        .map((app) => {
+          const st = app.status || 'available';
+          const meta = getAppStatusMeta(st);
+          return `
+            <div class="founder-manage-item">
+              <div class="founder-manage-top">
+                <div class="founder-manage-info">
+                  <strong>${escapeHtml(app.name)}</strong>
+                  <span>${escapeHtml(app.category || 'App')} · Actuel : ${escapeHtml(meta.label)}</span>
+                </div>
+              </div>
+              <select
+                class="founder-select"
+                onchange="updateAppStatusAsStaff('${escapeAttr(app.id)}', this.value, 'admin')"
+              >
+                <option value="available" ${st === 'available' ? 'selected' : ''}>Disponible (Téléchargement Safari actif)</option>
+                <option value="update_required" ${st === 'update_required' ? 'selected' : ''}>Mise à jour requise (Téléchargement bloqué)</option>
+                <option value="unavailable" ${st === 'unavailable' ? 'selected' : ''}>Indisponible (Téléchargement bloqué)</option>
+              </select>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    async function updateAppStatusAsStaff(appId, newStatus, source = 'founder') {
+      if (!isCurrentUserStaff()) return;
+      const feedbackId = source === 'admin' ? 'adminStatusFeedback' : 'founderRemoveFeedback';
+      const feedback = document.getElementById(feedbackId);
+      feedback.classList.remove('ok');
+      feedback.textContent = 'Mise à jour du statut...';
+
+      const { error } = await supabaseClient
+        .from('applications')
+        .update({ status: newStatus })
+        .eq('id', appId);
+
+      if (error) {
+        feedback.textContent = error.message;
+        return;
+      }
+
+      const meta = getAppStatusMeta(newStatus);
+      feedback.classList.add('ok');
+      feedback.textContent = `Statut mis à jour : ${meta.label}.`;
+      await fetchApps();
+      if (source === 'admin') {
+        renderAdminStatusList();
+      } else {
+        renderFounderManageList();
+      }
+    }
+
     function generateSlug(name) {
       const base = String(name || 'app')
         .toLowerCase()
@@ -2349,17 +2505,145 @@
 
     function setFounderTab(mode) {
       if (!isCurrentUserFounder()) return;
-      const isAdd = mode === 'add';
-      if (isAdd) {
+      if (mode === 'add') {
         editingAppId = null;
       }
-      document.getElementById('tabFounderAdd').classList.toggle('active', isAdd);
-      document.getElementById('tabFounderRemove').classList.toggle('active', !isAdd);
-      document.getElementById('founderAddView').style.display = isAdd ? 'block' : 'none';
-      document.getElementById('founderRemoveView').style.display = isAdd ? 'none' : 'block';
+      document.getElementById('tabFounderAdd').classList.toggle('active', mode === 'add');
+      document.getElementById('tabFounderRemove').classList.toggle('active', mode === 'manage');
+      document.getElementById('tabFounderAdmins').classList.toggle('active', mode === 'admins');
+
+      document.getElementById('founderAddView').style.display = mode === 'add' ? 'block' : 'none';
+      document.getElementById('founderRemoveView').style.display = mode === 'manage' ? 'block' : 'none';
+      document.getElementById('founderAdminsView').style.display = mode === 'admins' ? 'block' : 'none';
+
       document.getElementById('founderFeedback').textContent = '';
       document.getElementById('founderRemoveFeedback').textContent = '';
-      if (!isAdd) renderFounderManageList();
+      document.getElementById('founderAdminsFeedback').textContent = '';
+
+      if (mode === 'manage') renderFounderManageList();
+      if (mode === 'admins') fetchFounderAdminsList();
+    }
+
+    async function fetchFounderAdminsList() {
+      if (!isCurrentUserFounder()) return;
+      const listEl = document.getElementById('founderAdminsList');
+      listEl.innerHTML = `<div class="empty-card">Chargement des admins...</div>`;
+
+      const { data, error } = await supabaseClient
+        .from('profiles')
+        .select('id, username, email, is_admin, is_founder')
+        .eq('is_admin', true)
+        .order('username', { ascending: true });
+
+      if (error) {
+        listEl.innerHTML = `<div class="empty-card">Erreur : ${escapeHtml(error.message)}</div>`;
+        return;
+      }
+
+      const admins = data || [];
+      if (!admins.length) {
+        listEl.innerHTML = `<div class="empty-card">Aucun admin actif pour le moment.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = admins
+        .map((adm) => {
+          const displayName = adm.username || adm.email || 'Compte';
+          const canDemote = !adm.is_founder;
+          return `
+            <div class="founder-manage-item">
+              <div class="founder-manage-top">
+                <div class="founder-manage-info">
+                  <strong>🛡 ${escapeHtml(displayName)}</strong>
+                  <span>${adm.is_founder ? 'Fondateur' : 'Admin (Statuts & Messages)'}</span>
+                </div>
+                ${
+                  canDemote
+                    ? `<button
+                         class="btn-remove-app"
+                         type="button"
+                         onclick="revokeAdminRole('${escapeAttr(adm.id)}')"
+                       >Retirer</button>`
+                    : ''
+                }
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    async function promoteUserToAdminByUsername(rawUsername) {
+      if (!isCurrentUserFounder()) return;
+      const feedback = document.getElementById('founderAdminsFeedback');
+      feedback.classList.remove('ok');
+
+      const cleanUsername = String(rawUsername || '').trim();
+      if (!cleanUsername) {
+        feedback.textContent = 'Entre un nom de compte valide.';
+        return;
+      }
+
+      feedback.textContent = 'Recherche du compte...';
+
+      const { data: matches, error: findError } = await supabaseClient
+        .from('profiles')
+        .select('id, username, is_admin, is_founder')
+        .ilike('username', cleanUsername);
+
+      if (findError) {
+        feedback.textContent = findError.message;
+        return;
+      }
+
+      const targetProfile = (matches || [])[0];
+      if (!targetProfile) {
+        feedback.textContent = `Aucun compte trouvé avec le nom "${cleanUsername}".`;
+        return;
+      }
+
+      if (targetProfile.is_admin) {
+        feedback.classList.add('ok');
+        feedback.textContent = `${targetProfile.username || cleanUsername} est déjà admin.`;
+        await fetchFounderAdminsList();
+        return;
+      }
+
+      const { error: updateError } = await supabaseClient
+        .from('profiles')
+        .update({ is_admin: true })
+        .eq('id', targetProfile.id);
+
+      if (updateError) {
+        feedback.textContent = updateError.message;
+        return;
+      }
+
+      feedback.classList.add('ok');
+      feedback.textContent = `${targetProfile.username || cleanUsername} est maintenant admin !`;
+      document.getElementById('addAdminByUsernameForm').reset();
+      await fetchFounderAdminsList();
+    }
+
+    async function revokeAdminRole(profileId) {
+      if (!isCurrentUserFounder()) return;
+      const feedback = document.getElementById('founderAdminsFeedback');
+      feedback.classList.remove('ok');
+      feedback.textContent = 'Retrait du rôle admin...';
+
+      const { error } = await supabaseClient
+        .from('profiles')
+        .update({ is_admin: false })
+        .eq('id', profileId);
+
+      if (error) {
+        feedback.textContent = error.message;
+        return;
+      }
+
+      feedback.classList.add('ok');
+      feedback.textContent = 'Rôle admin retiré.';
+      await fetchFounderAdminsList();
     }
 
     function startEditAppAsFounder(appId) {
@@ -2460,7 +2744,7 @@
               </div>
               <select
                 class="founder-select"
-                onchange="updateAppStatusAsFounder('${escapeAttr(app.id)}', this.value)"
+                onchange="updateAppStatusAsStaff('${escapeAttr(app.id)}', this.value, 'founder')"
               >
                 <option value="available" ${st === 'available' ? 'selected' : ''}>Disponible (Téléchargement Safari actif)</option>
                 <option value="update_required" ${st === 'update_required' ? 'selected' : ''}>Mise à jour requise (Téléchargement bloqué)</option>
@@ -2513,29 +2797,6 @@
           `;
         })
         .join('');
-    }
-
-    async function updateAppStatusAsFounder(appId, newStatus) {
-      if (!isCurrentUserFounder()) return;
-      const feedback = document.getElementById('founderRemoveFeedback');
-      feedback.classList.remove('ok');
-      feedback.textContent = 'Mise à jour du statut...';
-
-      const { error } = await supabaseClient
-        .from('applications')
-        .update({ status: newStatus })
-        .eq('id', appId);
-
-      if (error) {
-        feedback.textContent = error.message;
-        return;
-      }
-
-      const meta = getAppStatusMeta(newStatus);
-      feedback.classList.add('ok');
-      feedback.textContent = `Statut mis à jour : ${meta.label}.`;
-      await fetchApps();
-      renderFounderManageList();
     }
 
     async function removeAppAsFounder(appId) {
@@ -2909,6 +3170,21 @@
       document.getElementById('staffInboxModal').classList.remove('open');
     });
 
+    document.getElementById('openAdminStatusBtn').addEventListener('click', () => {
+      if (!isCurrentUserStaff()) return;
+      document.getElementById('authModal').classList.remove('open');
+      document.getElementById('adminStatusFeedback').textContent = '';
+      renderAdminStatusList();
+      document.getElementById('adminStatusModal').classList.add('open');
+    });
+    document.getElementById('closeAdminStatusBtn').addEventListener('click', () => {
+      document.getElementById('adminStatusModal').classList.remove('open');
+    });
+    document.getElementById('adminStatusModal').addEventListener('click', () => {
+      document.getElementById('adminStatusModal').classList.remove('open');
+    });
+    document.getElementById('adminCatalogFilter').addEventListener('change', renderAdminStatusList);
+
     document.getElementById('accountBtn').addEventListener('click', () => {
       document.getElementById('authFeedback').textContent = '';
       document.getElementById('authModal').classList.add('open');
@@ -2937,12 +3213,23 @@
     document.getElementById('closeFounderModalBtn2').addEventListener('click', () => {
       document.getElementById('founderModal').classList.remove('open');
     });
+    document.getElementById('closeFounderModalBtn3').addEventListener('click', () => {
+      document.getElementById('founderModal').classList.remove('open');
+    });
     document.getElementById('founderModal').addEventListener('click', () => {
       document.getElementById('founderModal').classList.remove('open');
     });
     document.getElementById('tabFounderAdd').addEventListener('click', () => setFounderTab('add'));
-    document.getElementById('tabFounderRemove').addEventListener('click', () => setFounderTab('remove'));
+    document.getElementById('tabFounderRemove').addEventListener('click', () => setFounderTab('manage'));
+    document.getElementById('tabFounderAdmins').addEventListener('click', () => setFounderTab('admins'));
     document.getElementById('manageCatalogFilter').addEventListener('change', renderFounderManageList);
+
+    document.getElementById('addAdminByUsernameForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isCurrentUserFounder()) return;
+      const targetName = document.getElementById('adminTargetUsername').value;
+      await promoteUserToAdminByUsername(targetName);
+    });
 
     document.getElementById('addAppForm').addEventListener('submit', async (e) => {
       e.preventDefault();
