@@ -125,6 +125,12 @@
       background: rgba(251, 191, 36, 0.12);
     }
 
+    .account-pill.admin {
+      border-color: rgba(56, 189, 248, 0.6);
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.14);
+    }
+
     .account-pill.founder {
       border: 1px solid rgba(192, 132, 252, 0.65);
       background: linear-gradient(135deg, rgba(168, 85, 247, 0.24), rgba(236, 72, 153, 0.22), rgba(251, 191, 36, 0.18));
@@ -391,9 +397,10 @@
       box-shadow: 0 0 0 3px var(--primary-glow);
     }
 
-    /* Category Pills */
+    /* Category Pills + Contact Staff Button */
     .pills-row {
       display: flex;
+      align-items: center;
       gap: 8px;
       overflow-x: auto;
       padding-bottom: 6px;
@@ -426,6 +433,26 @@
       border-color: var(--primary);
       color: #ffffff;
       box-shadow: 0 4px 14px var(--primary-glow);
+    }
+
+    .contact-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .contact-pill-btn:hover {
+      background: rgba(56, 189, 248, 0.22);
     }
 
     /* Section Title */
@@ -724,7 +751,7 @@
       margin-top: 12px;
     }
 
-    /* Auth & Founder Modal */
+    /* Auth, Staff & Founder Modal */
     .auth-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -763,6 +790,7 @@
     }
 
     .auth-input,
+    .auth-textarea,
     .founder-select {
       width: 100%;
       padding: 12px 14px;
@@ -775,7 +803,13 @@
       outline: none;
     }
 
+    .auth-textarea {
+      min-height: 86px;
+      resize: vertical;
+    }
+
     .auth-input:focus,
+    .auth-textarea:focus,
     .founder-select:focus {
       border-color: var(--primary);
     }
@@ -788,13 +822,22 @@
       color: var(--text-main);
     }
 
-    .founder-manage-list {
-      max-height: 220px;
+    .founder-manage-list,
+    .tickets-list {
+      max-height: 240px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
       margin-top: 12px;
+    }
+
+    .founder-manage-item,
+    .ticket-card {
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: #0d111b;
+      border: 1px solid var(--border);
     }
 
     .founder-manage-item {
@@ -802,10 +845,6 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: #0d111b;
-      border: 1px solid var(--border);
     }
 
     .founder-manage-info strong {
@@ -832,6 +871,79 @@
 
     .btn-remove-app:hover {
       background: rgba(239, 68, 68, 0.3);
+    }
+
+    .ticket-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .ticket-subject {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .ticket-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .ticket-badge.open {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+    }
+
+    .ticket-badge.answered {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+    }
+
+    .ticket-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .ticket-body {
+      font-size: 12.5px;
+      color: #d6dcf0;
+      line-height: 1.4;
+    }
+
+    .ticket-reply-box {
+      margin-top: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: rgba(91, 108, 255, 0.12);
+      border-left: 3px solid var(--primary);
+      font-size: 12px;
+      color: #dbe3ff;
+    }
+
+    .staff-reply-form {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 9px;
+    }
+
+    .btn-send-reply {
+      align-self: flex-end;
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .auth-feedback {
@@ -909,12 +1021,13 @@
       <input type="text" id="searchInput" placeholder="Search apps..." autocomplete="off" />
     </div>
 
-    <!-- Filtres -->
+    <!-- Filtres + Bouton Contact Staff -->
     <div class="pills-row" id="pillsRow">
       <button class="pill-btn active" data-filter="all" type="button">All</button>
       <button class="pill-btn" data-filter="favorites" type="button">&#9733; Favorites</button>
       <button class="pill-btn" data-filter="App" type="button">App</button>
       <button class="pill-btn" data-filter="Jeux" type="button">Jeux</button>
+      <button class="contact-pill-btn" id="openContactStaffBtn" type="button">&#9993; Contact Staff</button>
     </div>
 
     <!-- Liste des Apps -->
@@ -928,7 +1041,56 @@
     </div>
   </div>
 
-  <!-- Modale Compte (Connexion / Inscription / Profil) -->
+  <!-- Modale Contact Staff (Membres : Envoyer & Voir réponses) -->
+  <div class="sheet-backdrop" id="contactModal">
+    <div class="sheet" onclick="event.stopPropagation()" style="max-height: 88vh; overflow-y: auto;">
+      <div class="sheet-handle"></div>
+      <h3>Contact Staff</h3>
+      <div class="sheet-subtitle">Envoie un message à l'équipe ou consulte les réponses reçues.</div>
+
+      <div id="contactRequireAuthView" style="display: none;">
+        <div class="status-option">
+          <span class="status-dot" style="background: var(--primary);"></span>
+          <div>
+            <strong>Connexion requise</strong>
+            <p>Connecte-toi à ton compte membre pour contacter le staff et recevoir une réponse.</p>
+          </div>
+        </div>
+        <div class="sheet-footer">
+          <button class="sheet-btn secondary" id="closeContactAuthBtn" type="button">Close</button>
+          <button class="sheet-btn primary" id="goToLoginFromContactBtn" type="button">Sign In</button>
+        </div>
+      </div>
+
+      <div id="contactMemberView" style="display: none;">
+        <form id="contactStaffForm" class="auth-form">
+          <div>
+            <label class="auth-label" for="ticketSubject">Sujet</label>
+            <input class="auth-input" type="text" id="ticketSubject" required placeholder="Ex: Problème d'installation / Accès VIP" />
+          </div>
+
+          <div>
+            <label class="auth-label" for="ticketMessage">Message</label>
+            <textarea class="auth-textarea" id="ticketMessage" required placeholder="Décris ta demande clairement..."></textarea>
+          </div>
+
+          <p class="auth-feedback" id="contactFeedback"></p>
+
+          <div class="sheet-footer">
+            <button class="sheet-btn secondary" id="closeContactModalBtn" type="button">Close</button>
+            <button class="sheet-btn primary" type="submit">Envoyer</button>
+          </div>
+        </form>
+
+        <div style="margin-top: 18px;">
+          <div class="auth-label" style="font-weight: 700; color: var(--text-main);">Mes messages envoyés</div>
+          <div class="tickets-list" id="memberTicketsList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale Compte (Connexion / Inscription / Profil / Staff & Founder Panels) -->
   <div class="sheet-backdrop" id="authModal">
     <div class="sheet" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
@@ -976,7 +1138,16 @@
           </div>
         </div>
 
-        <div id="founderActionWrap" style="display: none; margin-top: 12px;">
+        <div id="staffInboxActionWrap" style="display: none; margin-top: 12px;">
+          <button
+            class="sheet-btn primary"
+            id="openStaffInboxBtn"
+            type="button"
+            style="width: 100%; background: #0284c7;"
+          >&#9993; Staff Inbox (Répondre aux membres)</button>
+        </div>
+
+        <div id="founderActionWrap" style="display: none; margin-top: 10px;">
           <button
             class="sheet-btn primary"
             id="openFounderModalBtn"
@@ -989,6 +1160,22 @@
           <button class="sheet-btn secondary" id="closeAuthModalBtn2" type="button">Close</button>
           <button class="sheet-btn primary" id="logoutBtn" type="button">Sign Out</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modale Staff Inbox (Admin & Fondateur : Voir & Répondre aux messages) -->
+  <div class="sheet-backdrop" id="staffInboxModal">
+    <div class="sheet" onclick="event.stopPropagation()" style="max-height: 88vh; overflow-y: auto;">
+      <div class="sheet-handle"></div>
+      <h3>&#9993; Staff Inbox</h3>
+      <div class="sheet-subtitle">Réponds aux messages des membres (Admin &amp; Fondateur).</div>
+
+      <div class="tickets-list" id="staffInboxList"></div>
+      <p class="auth-feedback" id="staffInboxFeedback"></p>
+
+      <div class="sheet-footer" style="grid-template-columns: 1fr;">
+        <button class="sheet-btn secondary" id="closeStaffInboxBtn" type="button">Close</button>
       </div>
     </div>
   </div>
@@ -1264,7 +1451,7 @@
     }
 
     // =========================================================================
-    // 5. AUTHENTIFICATION SUPABASE, PROFIL VIP & STATUT FONDATEUR
+    // 5. AUTHENTIFICATION SUPABASE, RÔLES (MEMBRE, VIP, ADMIN, FONDATEUR)
     // =========================================================================
     let currentUser = null;
     let currentProfile = null;
@@ -1274,6 +1461,14 @@
       return Boolean(currentUser && currentProfile?.is_founder);
     }
 
+    function isCurrentUserAdmin() {
+      return Boolean(currentUser && currentProfile?.is_admin);
+    }
+
+    function isCurrentUserStaff() {
+      return isCurrentUserFounder() || isCurrentUserAdmin();
+    }
+
     async function loadUserSession() {
       const { data: { session } } = await supabaseClient.auth.getSession();
       currentUser = session?.user || null;
@@ -1281,7 +1476,7 @@
       if (currentUser) {
         const { data: profile } = await supabaseClient
           .from('profiles')
-          .select('id, email, username, is_vip, is_founder')
+          .select('id, email, username, is_vip, is_admin, is_founder')
           .eq('id', currentUser.id)
           .single();
 
@@ -1289,6 +1484,7 @@
           email: currentUser.email,
           username: currentUser.email,
           is_vip: false,
+          is_admin: false,
           is_founder: false
         };
       } else {
@@ -1305,15 +1501,18 @@
       const loggedInView = document.getElementById('authLoggedInView');
       const statusBox = loggedInView.querySelector('.status-option');
       const founderWrap = document.getElementById('founderActionWrap');
+      const staffInboxWrap = document.getElementById('staffInboxActionWrap');
 
-      btn.classList.remove('vip', 'founder');
+      btn.classList.remove('vip', 'admin', 'founder');
       btnLabel.classList.remove('founder-gradient-text');
       statusBox.classList.remove('founder-card');
       founderWrap.style.display = 'none';
+      staffInboxWrap.style.display = 'none';
 
       if (currentUser && currentProfile) {
         const isFounder = Boolean(currentProfile.is_founder);
-        const isVip = Boolean(currentProfile.is_vip) || isFounder;
+        const isAdmin = Boolean(currentProfile.is_admin);
+        const isVip = Boolean(currentProfile.is_vip) || isFounder || isAdmin;
         const name = currentProfile.username || currentUser.email;
 
         loggedOutView.style.display = 'none';
@@ -1331,9 +1530,15 @@
           btn.classList.add('founder');
           btnLabel.classList.add('founder-gradient-text');
           statusBox.classList.add('founder-card');
-          vipTextEl.textContent = 'Statut : ♛ Fondateur (Accès VIP illimité)';
+          vipTextEl.textContent = 'Statut : ♛ Fondateur (Accès VIP & Staff)';
           vipTextEl.classList.add('founder-gradient-text');
           founderWrap.style.display = 'block';
+          staffInboxWrap.style.display = 'block';
+        } else if (isAdmin) {
+          btnLabel.textContent = `🛡 ${name}`;
+          btn.classList.add('admin');
+          vipTextEl.textContent = 'Statut : 🛡 Admin (Accès Staff & VIP)';
+          staffInboxWrap.style.display = 'block';
         } else if (isVip) {
           btnLabel.textContent = `★ ${name}`;
           btn.classList.add('vip');
@@ -1367,7 +1572,165 @@
     }
 
     // =========================================================================
-    // 6. ESPACE FONDATEUR (AJOUT & RETRAIT PAR CATALOGUE)
+    // 6. CONTACT STAFF (MEMBRES) & STAFF INBOX (ADMIN & FONDATEUR)
+    // =========================================================================
+    function openContactModal() {
+      document.getElementById('contactFeedback').textContent = '';
+      document.getElementById('contactFeedback').classList.remove('ok');
+
+      if (!currentUser) {
+        document.getElementById('contactRequireAuthView').style.display = 'block';
+        document.getElementById('contactMemberView').style.display = 'none';
+      } else {
+        document.getElementById('contactRequireAuthView').style.display = 'none';
+        document.getElementById('contactMemberView').style.display = 'block';
+        fetchMemberTickets();
+      }
+
+      document.getElementById('contactModal').classList.add('open');
+    }
+
+    async function fetchMemberTickets() {
+      if (!currentUser) return;
+      const listEl = document.getElementById('memberTicketsList');
+      listEl.innerHTML = `<div class="empty-card">Chargement de tes messages...</div>`;
+
+      const { data, error } = await supabaseClient
+        .from('staff_messages')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        listEl.innerHTML = `<div class="empty-card">Erreur : ${escapeHtml(error.message)}</div>`;
+        return;
+      }
+
+      const tickets = data || [];
+      if (!tickets.length) {
+        listEl.innerHTML = `<div class="empty-card">Aucun message envoyé pour le moment.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = tickets
+        .map((t) => {
+          const isAnswered = Boolean(t.staff_reply) || t.status === 'answered';
+          return `
+            <div class="ticket-card">
+              <div class="ticket-top">
+                <span class="ticket-subject">${escapeHtml(t.subject)}</span>
+                <span class="ticket-badge ${isAnswered ? 'answered' : 'open'}">
+                  ${isAnswered ? 'Répondu' : 'En attente'}
+                </span>
+              </div>
+              <div class="ticket-meta">${escapeHtml(new Date(t.created_at).toLocaleString('fr-FR'))}</div>
+              <div class="ticket-body">${escapeHtml(t.message)}</div>
+              ${
+                t.staff_reply
+                  ? `<div class="ticket-reply-box">
+                       <strong>Réponse du staff (${escapeHtml(t.replied_by || 'Staff')}) :</strong><br/>
+                       ${escapeHtml(t.staff_reply)}
+                     </div>`
+                  : ''
+              }
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    async function fetchStaffInbox() {
+      if (!isCurrentUserStaff()) return;
+      const listEl = document.getElementById('staffInboxList');
+      listEl.innerHTML = `<div class="empty-card">Chargement des messages des membres...</div>`;
+
+      const { data, error } = await supabaseClient
+        .from('staff_messages')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        listEl.innerHTML = `<div class="empty-card">Erreur : ${escapeHtml(error.message)}</div>`;
+        return;
+      }
+
+      const tickets = data || [];
+      if (!tickets.length) {
+        listEl.innerHTML = `<div class="empty-card">Aucun message de membre.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = tickets
+        .map((t) => {
+          const isAnswered = Boolean(t.staff_reply) || t.status === 'answered';
+          const senderLabel = t.sender_username || t.sender_email || 'Membre';
+          return `
+            <div class="ticket-card">
+              <div class="ticket-top">
+                <span class="ticket-subject">${escapeHtml(t.subject)}</span>
+                <span class="ticket-badge ${isAnswered ? 'answered' : 'open'}">
+                  ${isAnswered ? 'Répondu' : 'À traiter'}
+                </span>
+              </div>
+              <div class="ticket-meta">De : ${escapeHtml(senderLabel)} · ${escapeHtml(new Date(t.created_at).toLocaleString('fr-FR'))}</div>
+              <div class="ticket-body">${escapeHtml(t.message)}</div>
+              <div class="staff-reply-form">
+                <textarea
+                  class="auth-textarea"
+                  id="replyInput_${escapeAttr(t.id)}"
+                  placeholder="Écris ta réponse de staff..."
+                >${escapeHtml(t.staff_reply || '')}</textarea>
+                <button
+                  class="btn-send-reply"
+                  type="button"
+                  onclick="sendStaffReply('${escapeAttr(t.id)}')"
+                >Envoyer la réponse</button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    async function sendStaffReply(ticketId) {
+      if (!isCurrentUserStaff()) return;
+      const feedback = document.getElementById('staffInboxFeedback');
+      feedback.classList.remove('ok');
+
+      const inputEl = document.getElementById(`replyInput_${ticketId}`);
+      const replyText = (inputEl?.value || '').trim();
+      if (!replyText) {
+        feedback.textContent = 'Écris une réponse avant d’envoyer.';
+        return;
+      }
+
+      const staffRoleLabel = isCurrentUserFounder() ? '♛ Fondateur' : '🛡 Admin';
+      const staffName = currentProfile?.username || currentUser?.email || staffRoleLabel;
+
+      feedback.textContent = 'Envoi de la réponse...';
+
+      const { error } = await supabaseClient
+        .from('staff_messages')
+        .update({
+          staff_reply: replyText,
+          status: 'answered',
+          replied_by: `${staffName} (${staffRoleLabel})`,
+          replied_at: new Date().toISOString()
+        })
+        .eq('id', ticketId);
+
+      if (error) {
+        feedback.textContent = error.message;
+        return;
+      }
+
+      feedback.classList.add('ok');
+      feedback.textContent = 'Réponse enregistrée !';
+      await fetchStaffInbox();
+    }
+
+    // =========================================================================
+    // 7. ESPACE FONDATEUR (AJOUT & RETRAIT PAR CATALOGUE)
     // =========================================================================
     function setFounderTab(mode) {
       if (!isCurrentUserFounder()) return;
@@ -1438,7 +1801,7 @@
     }
 
     // =========================================================================
-    // 7. CATALOGUE APPS SUPABASE + FAVORIS + RECHERCHE + INSTALLATION
+    // 8. CATALOGUE APPS SUPABASE + FAVORIS + RECHERCHE + INSTALLATION
     // =========================================================================
     const fallbackIcon = 'https://placehold.co/120x120/1e2538/8ea0ff?text=IPA';
     let appsData = [];
@@ -1479,6 +1842,7 @@
             `
           )
           .join('')}
+        <button class="contact-pill-btn" id="openContactStaffBtn" type="button">&#9993; Contact Staff</button>
       `;
 
       pillsRow.querySelectorAll('.pill-btn').forEach((btn) => {
@@ -1489,6 +1853,8 @@
           renderAppsList();
         });
       });
+
+      document.getElementById('openContactStaffBtn').addEventListener('click', openContactModal);
     }
 
     function toggleFavorite(id, event) {
@@ -1508,7 +1874,7 @@
       const app = appsData.find((a) => String(a.id) === String(id));
       if (!app) return;
 
-      const hasVipAccess = Boolean(currentProfile?.is_vip || currentProfile?.is_founder);
+      const hasVipAccess = Boolean(currentProfile?.is_vip || currentProfile?.is_admin || currentProfile?.is_founder);
 
       if (app.is_vip && (!currentUser || !hasVipAccess)) {
         document.getElementById('authFeedback').classList.remove('ok');
@@ -1613,6 +1979,69 @@
     function escapeAttr(v) {
       return escapeHtml(v).replace(/'/g, '&#39;');
     }
+
+    // Événements Contact Staff & Staff Inbox
+    document.getElementById('openContactStaffBtn').addEventListener('click', openContactModal);
+    document.getElementById('closeContactModalBtn').addEventListener('click', () => {
+      document.getElementById('contactModal').classList.remove('open');
+    });
+    document.getElementById('closeContactAuthBtn').addEventListener('click', () => {
+      document.getElementById('contactModal').classList.remove('open');
+    });
+    document.getElementById('contactModal').addEventListener('click', () => {
+      document.getElementById('contactModal').classList.remove('open');
+    });
+    document.getElementById('goToLoginFromContactBtn').addEventListener('click', () => {
+      document.getElementById('contactModal').classList.remove('open');
+      document.getElementById('authModal').classList.add('open');
+    });
+
+    document.getElementById('contactStaffForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const feedback = document.getElementById('contactFeedback');
+      feedback.classList.remove('ok');
+      feedback.textContent = 'Envoi en cours...';
+
+      const subject = document.getElementById('ticketSubject').value.trim();
+      const message = document.getElementById('ticketMessage').value.trim();
+
+      const { error } = await supabaseClient.from('staff_messages').insert([
+        {
+          user_id: currentUser.id,
+          sender_email: currentUser.email,
+          sender_username: currentProfile?.username || currentUser.email,
+          subject,
+          message,
+          status: 'open'
+        }
+      ]);
+
+      if (error) {
+        feedback.textContent = error.message;
+        return;
+      }
+
+      feedback.classList.add('ok');
+      feedback.textContent = 'Message envoyé au staff !';
+      document.getElementById('contactStaffForm').reset();
+      await fetchMemberTickets();
+    });
+
+    document.getElementById('openStaffInboxBtn').addEventListener('click', async () => {
+      if (!isCurrentUserStaff()) return;
+      document.getElementById('authModal').classList.remove('open');
+      document.getElementById('staffInboxFeedback').textContent = '';
+      document.getElementById('staffInboxModal').classList.add('open');
+      await fetchStaffInbox();
+    });
+    document.getElementById('closeStaffInboxBtn').addEventListener('click', () => {
+      document.getElementById('staffInboxModal').classList.remove('open');
+    });
+    document.getElementById('staffInboxModal').addEventListener('click', () => {
+      document.getElementById('staffInboxModal').classList.remove('open');
+    });
 
     // Événements Compte & Fondateur
     document.getElementById('accountBtn').addEventListener('click', () => {
