@@ -3,9 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LockedApps — Premium IPA Hub</title>
-  <link rel="icon" type="image/jpeg" href="./assets/logo-li.jpg" />
-  <link rel="apple-touch-icon" href="./assets/logo-li.jpg" />
+  <title>LockedApps — IPA Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -53,7 +51,6 @@
       padding: 0 16px;
     }
 
-    /* Top Bar */
     .topbar {
       display: flex;
       align-items: center;
@@ -69,27 +66,24 @@
       min-width: 0;
     }
 
-    .brand-logo-box,
-    .pwa-logo-box {
+    .brand-lock-box,
+    .pwa-lock-box {
       width: 44px;
       height: 44px;
       border-radius: 13px;
-      background: #0b0e16;
+      background: linear-gradient(145deg, #1b2236, #111625);
       border: 1px solid rgba(110, 128, 255, 0.28);
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
       flex-shrink: 0;
     }
 
-    .site-logo-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      display: block;
+    .lock-icon-svg {
+      width: 21px;
+      height: 21px;
+      color: #a5b4fc;
     }
 
     .brand-titles h1 {
@@ -134,12 +128,6 @@
       border-color: rgba(91, 108, 255, 0.45);
     }
 
-    .account-pill.vip {
-      border-color: rgba(251, 191, 36, 0.55);
-      color: #fbbf24;
-      background: rgba(251, 191, 36, 0.12);
-    }
-
     .account-pill.admin {
       border-color: rgba(56, 189, 248, 0.6);
       color: #7dd3fc;
@@ -161,7 +149,6 @@
       font-weight: 800;
     }
 
-    /* Server Pill Button */
     .server-pill {
       display: inline-flex;
       align-items: center;
@@ -234,7 +221,6 @@
       color: #cbd5e1;
     }
 
-    /* Carousel */
     .carousel-section {
       margin-top: 6px;
       margin-bottom: 16px;
@@ -303,7 +289,6 @@
       background: var(--primary);
     }
 
-    /* Home Screen Prompt Banner */
     .pwa-banner {
       display: flex;
       align-items: center;
@@ -372,7 +357,6 @@
       cursor: pointer;
     }
 
-    /* Search */
     .search-box {
       position: relative;
       margin-bottom: 14px;
@@ -406,7 +390,6 @@
       box-shadow: 0 0 0 3px var(--primary-glow);
     }
 
-    /* Category Pills */
     .pills-row {
       display: flex;
       align-items: center;
@@ -444,7 +427,6 @@
       box-shadow: 0 4px 14px var(--primary-glow);
     }
 
-    /* Section Title */
     .apps-header {
       display: flex;
       justify-content: space-between;
@@ -466,7 +448,6 @@
       color: var(--text-muted);
     }
 
-    /* App Cards */
     .apps-list {
       display: flex;
       flex-direction: column;
@@ -518,18 +499,6 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-
-    .vip-tag {
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      background: rgba(251, 191, 36, 0.16);
-      color: #fbbf24;
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      flex-shrink: 0;
     }
 
     .app-sub {
@@ -599,7 +568,6 @@
       font-size: 14px;
     }
 
-    /* Bottom Footer & Contact Staff Button */
     .site-footer {
       margin-top: 26px;
       padding-top: 16px;
@@ -610,13 +578,26 @@
       gap: 12px;
     }
 
+    .footer-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .footer-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .contact-footer-btn {
       width: 100%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 13px 18px;
+      padding: 13px 16px;
       border-radius: 15px;
       border: 1px solid rgba(91, 108, 255, 0.4);
       background: rgba(91, 108, 255, 0.14);
@@ -633,12 +614,34 @@
       color: #ffffff;
     }
 
+    .discord-footer-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 16px;
+      border-radius: 15px;
+      border: 1px solid rgba(114, 137, 218, 0.45);
+      background: #5865f2;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .discord-footer-btn:hover {
+      background: #4752c4;
+      border-color: #4752c4;
+    }
+
     .footer-copy {
       font-size: 12px;
       color: var(--text-muted);
     }
 
-    /* Bottom Sheet Modal */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
@@ -779,7 +782,6 @@
       margin-top: 12px;
     }
 
-    /* Auth, Staff & Founder Modal */
     .auth-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -840,14 +842,6 @@
     .auth-textarea:focus,
     .founder-select:focus {
       border-color: var(--primary);
-    }
-
-    .founder-checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      color: var(--text-main);
     }
 
     .founder-manage-list,
@@ -987,20 +981,17 @@
 </head>
 <body>
   <div class="container">
-    <!-- En-tête + Compte + Statut Serveur -->
     <header class="topbar">
       <div class="brand-left">
-        <div class="brand-logo-box" aria-label="Logo LockedApps">
-          <img
-            src="./assets/logo-li.jpg"
-            alt="Logo LockedApps"
-            class="site-logo-img"
-            onerror="this.style.display='none';"
-          />
+        <div class="brand-lock-box" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="lock-icon-svg">
+            <rect x="4" y="11" width="16" height="10" rx="2.5"></rect>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+          </svg>
         </div>
         <div class="brand-titles">
           <h1>LockedApps</h1>
-          <p>Premium IPA Hub</p>
+          <p>Free &amp; Open IPA Hub</p>
         </div>
       </div>
 
@@ -1019,7 +1010,6 @@
       </div>
     </header>
 
-    <!-- Carrousel d'images IPA qui défilent -->
     <section class="carousel-section" aria-label="Bannières IPA">
       <div class="carousel-viewport" id="carouselViewport">
         <div class="carousel-track" id="carouselTrack"></div>
@@ -1027,16 +1017,13 @@
       <div class="carousel-dots" id="carouselDots"></div>
     </section>
 
-    <!-- Bannière Ajouter à l'écran d'accueil -->
     <div class="pwa-banner" id="pwaBanner">
       <div class="pwa-left">
-        <div class="pwa-logo-box">
-          <img
-            src="./assets/logo-li.jpg"
-            alt="Logo LockedApps"
-            class="site-logo-img"
-            onerror="this.style.display='none';"
-          />
+        <div class="pwa-lock-box" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="lock-icon-svg">
+            <rect x="4" y="11" width="16" height="10" rx="2.5"></rect>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+          </svg>
         </div>
         <div class="pwa-copy">
           <strong>Add LockedApps to Home Screen</strong>
@@ -1049,7 +1036,6 @@
       </div>
     </div>
 
-    <!-- Recherche -->
     <div class="search-box">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <circle cx="11" cy="11" r="8"></circle>
@@ -1058,7 +1044,6 @@
       <input type="text" id="searchInput" placeholder="Search apps..." autocomplete="off" />
     </div>
 
-    <!-- Filtres -->
     <div class="pills-row" id="pillsRow">
       <button class="pill-btn active" data-filter="all" type="button">All</button>
       <button class="pill-btn" data-filter="favorites" type="button">&#9733; Favorites</button>
@@ -1066,7 +1051,6 @@
       <button class="pill-btn" data-filter="Jeux" type="button">Jeux</button>
     </div>
 
-    <!-- Liste des Apps -->
     <div class="apps-header">
       <h2>APPS</h2>
       <span id="appsCount">0 apps</span>
@@ -1076,16 +1060,24 @@
       <div class="empty-card">Chargement des applications...</div>
     </div>
 
-    <!-- Bas de page avec bouton Contact Staff -->
     <footer class="site-footer">
-      <button class="contact-footer-btn" id="openContactStaffBtn" type="button">
-        &#9993; Contact Staff
-      </button>
-      <div class="footer-copy">LockedApps · Premium IPA Hub</div>
+      <div class="footer-actions">
+        <button class="contact-footer-btn" id="openContactStaffBtn" type="button">
+          &#9993; Contact Staff
+        </button>
+        <a
+          class="discord-footer-btn"
+          href="https://discord.gg/KWs588g9x"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Rejoindre le Discord
+        </a>
+      </div>
+      <div class="footer-copy">LockedApps · Open IPA Hub</div>
     </footer>
   </div>
 
-  <!-- Modale Contact Staff (Membres : Envoyer & Voir réponses) -->
   <div class="sheet-backdrop" id="contactModal">
     <div class="sheet" onclick="event.stopPropagation()" style="max-height: 88vh; overflow-y: auto;">
       <div class="sheet-handle"></div>
@@ -1110,7 +1102,7 @@
         <form id="contactStaffForm" class="auth-form">
           <div>
             <label class="auth-label" for="ticketSubject">Sujet</label>
-            <input class="auth-input" type="text" id="ticketSubject" required placeholder="Ex: Problème d'installation / Accès VIP" />
+            <input class="auth-input" type="text" id="ticketSubject" required placeholder="Ex: Problème d'installation / Demande d'app" />
           </div>
 
           <div>
@@ -1134,7 +1126,6 @@
     </div>
   </div>
 
-  <!-- Modale Compte (Connexion / Inscription / Profil / Staff & Founder Panels) -->
   <div class="sheet-backdrop" id="authModal">
     <div class="sheet" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
@@ -1178,7 +1169,7 @@
           <div>
             <strong id="profileDisplayName">Membre</strong>
             <p id="profileEmailText"></p>
-            <p id="profileVipBadgeText" style="margin-top: 6px; font-weight: 700;"></p>
+            <p id="profileRoleBadgeText" style="margin-top: 6px; font-weight: 700;"></p>
           </div>
         </div>
 
@@ -1208,7 +1199,6 @@
     </div>
   </div>
 
-  <!-- Modale Staff Inbox (Admin & Fondateur : Voir & Répondre aux messages) -->
   <div class="sheet-backdrop" id="staffInboxModal">
     <div class="sheet" onclick="event.stopPropagation()" style="max-height: 88vh; overflow-y: auto;">
       <div class="sheet-handle"></div>
@@ -1224,7 +1214,6 @@
     </div>
   </div>
 
-  <!-- Modale Fondateur (Ajout & Retrait d'applications par catalogue) -->
   <div class="sheet-backdrop" id="founderModal">
     <div class="sheet" onclick="event.stopPropagation()" style="max-height: 88vh; overflow-y: auto;">
       <div class="sheet-handle"></div>
@@ -1236,17 +1225,16 @@
         <button class="auth-tab" id="tabFounderRemove" type="button">Remove Apps</button>
       </div>
 
-      <!-- Onglet Ajout -->
       <div id="founderAddView">
         <form id="addAppForm" class="auth-form">
           <div>
             <label class="auth-label" for="newAppName">App Name</label>
-            <input class="auth-input" type="text" id="newAppName" required placeholder="Ex: YouTube Reborn" />
+            <input class="auth-input" type="text" id="newAppName" required placeholder="Ex: Spotify" />
           </div>
 
           <div>
             <label class="auth-label" for="newAppDesc">Short Description</label>
-            <input class="auth-input" type="text" id="newAppDesc" required placeholder="Ex: No ads, background play" />
+            <input class="auth-input" type="text" id="newAppDesc" required placeholder="Ex: Free open access IPA" />
           </div>
 
           <div>
@@ -1267,11 +1255,6 @@
             <input class="auth-input" type="text" id="newAppIpaUrl" required placeholder="itms-services://... ou https://..." />
           </div>
 
-          <label class="founder-checkbox-row">
-            <input type="checkbox" id="newAppIsVip" />
-            <span>VIP Only</span>
-          </label>
-
           <p class="auth-feedback" id="founderFeedback"></p>
 
           <div class="sheet-footer">
@@ -1281,7 +1264,6 @@
         </form>
       </div>
 
-      <!-- Onglet Retrait -->
       <div id="founderRemoveView" style="display: none;">
         <div>
           <label class="auth-label" for="manageCatalogFilter">Filter by Catalog</label>
@@ -1302,7 +1284,6 @@
     </div>
   </div>
 
-  <!-- Modale Statut Serveur -->
   <div class="sheet-backdrop" id="serverModal">
     <div class="sheet" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
@@ -1319,7 +1300,6 @@
     </div>
   </div>
 
-  <!-- Modale Guide Écran d'Accueil -->
   <div class="sheet-backdrop" id="howModal">
     <div class="sheet" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
@@ -1354,7 +1334,6 @@
       autoCheckEveryMs: 60000
     };
 
-    // Place ces fichiers images dans ton dossier ./assets/ sur GitHub
     const CAROUSEL_SLIDES = [
       {
         image: './assets/install-ipa-amaazloader.jpg',
@@ -1513,14 +1492,13 @@
       if (currentUser) {
         const { data: profile } = await supabaseClient
           .from('profiles')
-          .select('id, email, username, is_vip, is_admin, is_founder')
+          .select('id, email, username, is_admin, is_founder')
           .eq('id', currentUser.id)
           .single();
 
         currentProfile = profile || {
           email: currentUser.email,
           username: currentUser.email,
-          is_vip: false,
           is_admin: false,
           is_founder: false
         };
@@ -1540,7 +1518,7 @@
       const founderWrap = document.getElementById('founderActionWrap');
       const staffInboxWrap = document.getElementById('staffInboxActionWrap');
 
-      btn.classList.remove('vip', 'admin', 'founder');
+      btn.classList.remove('admin', 'founder');
       btnLabel.classList.remove('founder-gradient-text');
       statusBox.classList.remove('founder-card');
       founderWrap.style.display = 'none';
@@ -1549,7 +1527,6 @@
       if (currentUser && currentProfile) {
         const isFounder = Boolean(currentProfile.is_founder);
         const isAdmin = Boolean(currentProfile.is_admin);
-        const isVip = Boolean(currentProfile.is_vip) || isFounder || isAdmin;
         const name = currentProfile.username || currentUser.email;
 
         loggedOutView.style.display = 'none';
@@ -1559,30 +1536,26 @@
         document.getElementById('profileDisplayName').textContent = name;
         document.getElementById('profileEmailText').textContent = currentUser.email;
 
-        const vipTextEl = document.getElementById('profileVipBadgeText');
-        vipTextEl.classList.remove('founder-gradient-text');
+        const roleTextEl = document.getElementById('profileRoleBadgeText');
+        roleTextEl.classList.remove('founder-gradient-text');
 
         if (isFounder) {
           btnLabel.textContent = '♛ Founder';
           btn.classList.add('founder');
           btnLabel.classList.add('founder-gradient-text');
           statusBox.classList.add('founder-card');
-          vipTextEl.textContent = 'Statut : ♛ Fondateur (Accès VIP & Staff)';
-          vipTextEl.classList.add('founder-gradient-text');
+          roleTextEl.textContent = 'Statut : ♛ Fondateur (Accès Staff & Catalogue)';
+          roleTextEl.classList.add('founder-gradient-text');
           founderWrap.style.display = 'block';
           staffInboxWrap.style.display = 'block';
         } else if (isAdmin) {
           btnLabel.textContent = `🛡 ${name}`;
           btn.classList.add('admin');
-          vipTextEl.textContent = 'Statut : 🛡 Admin (Accès Staff & VIP)';
+          roleTextEl.textContent = 'Statut : 🛡 Admin (Accès Staff)';
           staffInboxWrap.style.display = 'block';
-        } else if (isVip) {
-          btnLabel.textContent = `★ ${name}`;
-          btn.classList.add('vip');
-          vipTextEl.textContent = 'Statut : VIP actif';
         } else {
           btnLabel.textContent = name;
-          vipTextEl.textContent = 'Statut : Membre standard';
+          roleTextEl.textContent = 'Statut : Membre (Accès libre)';
         }
       } else {
         btnLabel.textContent = 'Account';
@@ -1795,7 +1768,7 @@
           (app) => `
             <div class="founder-manage-item">
               <div class="founder-manage-info">
-                <strong>${escapeHtml(app.name)} ${app.is_vip ? '• VIP' : ''}</strong>
+                <strong>${escapeHtml(app.name)}</strong>
                 <span>Catalogue : ${escapeHtml(app.category || 'App')}</span>
               </div>
               <button
@@ -1899,18 +1872,6 @@
       const app = appsData.find((a) => String(a.id) === String(id));
       if (!app) return;
 
-      const hasVipAccess = Boolean(currentProfile?.is_vip || currentProfile?.is_admin || currentProfile?.is_founder);
-
-      if (app.is_vip && (!currentUser || !hasVipAccess)) {
-        document.getElementById('authFeedback').classList.remove('ok');
-        document.getElementById('authFeedback').textContent =
-          !currentUser
-            ? 'Connecte-toi avec un compte VIP pour installer cette application.'
-            : 'Ton compte actuel n’a pas encore l’accès VIP.';
-        document.getElementById('authModal').classList.add('open');
-        return;
-      }
-
       if (app.ipa_url) {
         window.location.href = app.ipa_url;
       }
@@ -1971,7 +1932,6 @@
               <div class="app-body">
                 <div class="app-name-line">
                   <span class="app-name-text">${escapeHtml(app.name)}</span>
-                  ${app.is_vip ? `<span class="vip-tag">VIP</span>` : ''}
                 </div>
                 <div class="app-sub">${escapeHtml(app.description || 'iOS IPA Package')}</div>
                 ${app.category ? `<span class="app-cat-chip">${escapeHtml(app.category)}</span>` : ''}
@@ -2116,7 +2076,7 @@
         category: document.getElementById('newAppCategory').value,
         icon_url: document.getElementById('newAppIcon').value.trim() || null,
         ipa_url: document.getElementById('newAppIpaUrl').value.trim(),
-        is_vip: document.getElementById('newAppIsVip').checked,
+        is_vip: false,
         is_published: true
       };
 
