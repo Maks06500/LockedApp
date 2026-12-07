@@ -1344,11 +1344,8 @@
   </div>
 
   <script>
-    // =========================================================================
-    // 1. TES RÉGLAGES MODIFIABLES QUAND TU TRAVAILLES SUR LE SITE
-    // =========================================================================
     const SERVER_CONFIG = {
-      status: 'online', // 'online' | 'partial' | 'revoked' | 'offline'
+      status: 'online',
       certificateName: 'LockedApps Signing Server',
       autoCheckEveryMs: 60000
     };
@@ -1369,16 +1366,10 @@
     ];
     const CAROUSEL_INTERVAL_MS = 3800;
 
-    // =========================================================================
-    // 2. CONFIGURATION SUPABASE
-    // =========================================================================
     const SUPABASE_URL = 'https://sjazanczqeewrwixgskz.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_smmeWKyx6zjcFLI4i8Cm-w_VbkQ8L6l';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // =========================================================================
-    // 3. STATUT SERVEUR
-    // =========================================================================
     const STATUS_DEFINITIONS = [
       {
         key: 'online',
@@ -1444,9 +1435,6 @@
       ).join('');
     }
 
-    // =========================================================================
-    // 4. CARROUSEL D'IMAGES IPA
-    // =========================================================================
     let slideIndex = 0;
     let carouselTimer = null;
 
@@ -1490,9 +1478,6 @@
       carouselTimer = setInterval(() => goToSlide(slideIndex + 1), CAROUSEL_INTERVAL_MS);
     }
 
-    // =========================================================================
-    // 5. AUTHENTIFICATION SUPABASE, RÔLES (MEMBRE, VIP, ADMIN, FONDATEUR)
-    // =========================================================================
     let currentUser = null;
     let currentProfile = null;
     let authMode = 'login';
@@ -1611,9 +1596,6 @@
       renderAccountUI();
     }
 
-    // =========================================================================
-    // 6. CONTACT STAFF (MEMBRES) & STAFF INBOX (ADMIN & FONDATEUR)
-    // =========================================================================
     function openContactModal() {
       document.getElementById('contactFeedback').textContent = '';
       document.getElementById('contactFeedback').classList.remove('ok');
@@ -1769,9 +1751,6 @@
       await fetchStaffInbox();
     }
 
-    // =========================================================================
-    // 7. ESPACE FONDATEUR (AJOUT & RETRAIT PAR CATALOGUE)
-    // =========================================================================
     function setFounderTab(mode) {
       if (!isCurrentUserFounder()) return;
       const isAdd = mode === 'add';
@@ -1840,9 +1819,6 @@
       renderFounderManageList();
     }
 
-    // =========================================================================
-    // 8. CATALOGUE APPS SUPABASE + FAVORIS + RECHERCHE + INSTALLATION
-    // =========================================================================
     const fallbackIcon = 'https://placehold.co/120x120/1e2538/8ea0ff?text=IPA';
     let appsData = [];
     let currentFilter = 'all';
@@ -2017,7 +1993,6 @@
       return escapeHtml(v).replace(/'/g, '&#39;');
     }
 
-    // Événements Contact Staff & Staff Inbox
     document.getElementById('openContactStaffBtn').addEventListener('click', openContactModal);
     document.getElementById('closeContactModalBtn').addEventListener('click', () => {
       document.getElementById('contactModal').classList.remove('open');
@@ -2080,7 +2055,6 @@
       document.getElementById('staffInboxModal').classList.remove('open');
     });
 
-    // Événements Compte & Fondateur
     document.getElementById('accountBtn').addEventListener('click', () => {
       document.getElementById('authFeedback').textContent = '';
       document.getElementById('authModal').classList.add('open');
@@ -2128,4 +2102,110 @@
         name: document.getElementById('newAppName').value.trim(),
         description: document.getElementById('newAppDesc').value.trim(),
         category: document.getElementById('newAppCategory').value,
-        icon_url: document.getElementById('newAppIcon
+        icon_url: document.getElementById('newAppIcon').value.trim() || null,
+        ipa_url: document.getElementById('newAppIpaUrl').value.trim(),
+        is_vip: document.getElementById('newAppIsVip').checked,
+        is_published: true
+      };
+
+      const { error } = await supabaseClient.from('applications').insert([payload]);
+      if (error) {
+        feedback.textContent = error.message;
+        return;
+      }
+
+      feedback.classList.add('ok');
+      feedback.textContent = `Ajoutée dans ${payload.category} !`;
+      document.getElementById('addAppForm').reset();
+      await fetchApps();
+    });
+
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const feedback = document.getElementById('authFeedback');
+      feedback.classList.remove('ok');
+      feedback.textContent = 'Patiente...';
+
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const username = document.getElementById('authUsername').value.trim();
+
+      if (authMode === 'register') {
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: { data: { username } }
+        });
+        if (error) {
+          feedback.textContent = error.message;
+          return;
+        }
+        if (!data.session) {
+          feedback.classList.add('ok');
+          feedback.textContent = 'Compte créé ! Vérifie ta boîte mail pour confirmer ton adresse.';
+          return;
+        }
+      } else {
+        const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) {
+          feedback.textContent = error.message;
+          return;
+        }
+      }
+
+      feedback.classList.add('ok');
+      feedback.textContent = 'Connexion réussie !';
+      await loadUserSession();
+      setTimeout(() => document.getElementById('authModal').classList.remove('open'), 450);
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await supabaseClient.auth.signOut();
+      await loadUserSession();
+    });
+
+    supabaseClient.auth.onAuthStateChange(() => {
+      loadUserSession();
+    });
+
+    document.getElementById('serverStatusBtn').addEventListener('click', () => {
+      renderServerStatus();
+      document.getElementById('serverModal').classList.add('open');
+    });
+    document.getElementById('closeServerModalBtn').addEventListener('click', () => {
+      document.getElementById('serverModal').classList.remove('open');
+    });
+    document.getElementById('serverModal').addEventListener('click', () => {
+      document.getElementById('serverModal').classList.remove('open');
+    });
+    document.getElementById('refreshServerBtn').addEventListener('click', () => {
+      renderServerStatus();
+      loadUserSession();
+      fetchApps();
+    });
+
+    document.getElementById('howInstallBtn').addEventListener('click', () => {
+      document.getElementById('howModal').classList.add('open');
+    });
+    document.getElementById('closeHowModalBtn').addEventListener('click', () => {
+      document.getElementById('howModal').classList.remove('open');
+    });
+    document.getElementById('howModal').addEventListener('click', () => {
+      document.getElementById('howModal').classList.remove('open');
+    });
+    document.getElementById('dismissPwaBtn').addEventListener('click', () => {
+      document.getElementById('pwaBanner').classList.add('hidden');
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderAppsList);
+    window.addEventListener('online', renderServerStatus);
+    window.addEventListener('offline', renderServerStatus);
+
+    renderServerStatus();
+    initCarousel();
+    loadUserSession();
+    fetchApps();
+    setInterval(renderServerStatus, SERVER_CONFIG.autoCheckEveryMs);
+  </script>
+</body>
+</html>
