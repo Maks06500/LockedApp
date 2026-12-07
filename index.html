@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Karbin Store — Premium IPA Hub</title>
+  <title>LockedApps — Premium IPA Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -71,9 +71,12 @@
       width: 44px;
       height: 44px;
       border-radius: 13px;
-      object-fit: cover;
-      background: #1d2336;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: linear-gradient(145deg, #1b2238, #101524);
+      border: 1px solid rgba(110, 128, 255, 0.28);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
     }
 
@@ -307,14 +310,11 @@
       width: 42px;
       height: 42px;
       border-radius: 12px;
-      background: #1e253d;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(145deg, #1d253d, #121727);
+      border: 1px solid rgba(110, 128, 255, 0.24);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
-      font-size: 18px;
-      color: #e2e8ff;
       flex-shrink: 0;
     }
 
@@ -397,7 +397,7 @@
       box-shadow: 0 0 0 3px var(--primary-glow);
     }
 
-    /* Category Pills + Contact Staff Button */
+    /* Category Pills */
     .pills-row {
       display: flex;
       align-items: center;
@@ -433,26 +433,6 @@
       border-color: var(--primary);
       color: #ffffff;
       box-shadow: 0 4px 14px var(--primary-glow);
-    }
-
-    .contact-pill-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(56, 189, 248, 0.12);
-      color: #7dd3fc;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.18s ease;
-    }
-
-    .contact-pill-btn:hover {
-      background: rgba(56, 189, 248, 0.22);
     }
 
     /* Section Title */
@@ -608,6 +588,45 @@
       border: 1px dashed var(--border);
       color: var(--text-muted);
       font-size: 14px;
+    }
+
+    /* Bottom Footer & Contact Staff Button */
+    .site-footer {
+      margin-top: 26px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .contact-footer-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 18px;
+      border-radius: 15px;
+      border: 1px solid rgba(91, 108, 255, 0.4);
+      background: rgba(91, 108, 255, 0.14);
+      color: #c7d0ff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .contact-footer-btn:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .footer-copy {
+      font-size: 12px;
+      color: var(--text-muted);
     }
 
     /* Bottom Sheet Modal */
@@ -962,14 +981,22 @@
     <!-- En-tête + Compte + Statut Serveur -->
     <header class="topbar">
       <div class="brand-left">
-        <img
-          id="storeAvatar"
-          class="brand-avatar"
-          src="https://placehold.co/120x120/1d2336/8ea0ff?text=K"
-          alt="Karbin Store"
-        />
+        <div class="brand-avatar" aria-label="Logo LockedApps">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="lockedLogoGrad" x1="3" y1="2" x2="21" y2="22" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#8ea0ff" />
+                <stop offset="55%" stop-color="#c084fc" />
+                <stop offset="100%" stop-color="#38bdf8" />
+              </linearGradient>
+            </defs>
+            <rect x="4" y="10" width="16" height="11" rx="4" stroke="url(#lockedLogoGrad)" stroke-width="2.1" />
+            <path d="M8 10V7.5C8 5.01472 9.79086 3 12 3C14.2091 3 16 5.01472 16 7.5V10" stroke="url(#lockedLogoGrad)" stroke-width="2.1" stroke-linecap="round" />
+            <circle cx="12" cy="15.5" r="1.8" fill="url(#lockedLogoGrad)" />
+          </svg>
+        </div>
         <div class="brand-titles">
-          <h1>Karbin Store</h1>
+          <h1>LockedApps</h1>
           <p>Premium IPA Hub</p>
         </div>
       </div>
@@ -1000,9 +1027,15 @@
     <!-- Bannière Ajouter à l'écran d'accueil -->
     <div class="pwa-banner" id="pwaBanner">
       <div class="pwa-left">
-        <div class="pwa-logo-box">K</div>
+        <div class="pwa-logo-box">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="10" width="16" height="11" rx="4" stroke="#8ea0ff" stroke-width="2.2" />
+            <path d="M8 10V7.5C8 5.01472 9.79086 3 12 3C14.2091 3 16 5.01472 16 7.5V10" stroke="#8ea0ff" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="12" cy="15.5" r="1.8" fill="#8ea0ff" />
+          </svg>
+        </div>
         <div class="pwa-copy">
-          <strong>Add Karbin Store to Home Screen</strong>
+          <strong>Add LockedApps to Home Screen</strong>
           <span>Open it like a real app.</span>
         </div>
       </div>
@@ -1021,13 +1054,12 @@
       <input type="text" id="searchInput" placeholder="Search apps..." autocomplete="off" />
     </div>
 
-    <!-- Filtres + Bouton Contact Staff -->
+    <!-- Filtres -->
     <div class="pills-row" id="pillsRow">
       <button class="pill-btn active" data-filter="all" type="button">All</button>
       <button class="pill-btn" data-filter="favorites" type="button">&#9733; Favorites</button>
       <button class="pill-btn" data-filter="App" type="button">App</button>
       <button class="pill-btn" data-filter="Jeux" type="button">Jeux</button>
-      <button class="contact-pill-btn" id="openContactStaffBtn" type="button">&#9993; Contact Staff</button>
     </div>
 
     <!-- Liste des Apps -->
@@ -1039,6 +1071,14 @@
     <div class="apps-list" id="appsList">
       <div class="empty-card">Chargement des applications...</div>
     </div>
+
+    <!-- Bas de page avec bouton Contact Staff -->
+    <footer class="site-footer">
+      <button class="contact-footer-btn" id="openContactStaffBtn" type="button">
+        &#9993; Contact Staff
+      </button>
+      <div class="footer-copy">LockedApps · Premium IPA Hub</div>
+    </footer>
   </div>
 
   <!-- Modale Contact Staff (Membres : Envoyer & Voir réponses) -->
@@ -1046,7 +1086,7 @@
     <div class="sheet" onclick="event.stopPropagation()" style="max-height: 88vh; overflow-y: auto;">
       <div class="sheet-handle"></div>
       <h3>Contact Staff</h3>
-      <div class="sheet-subtitle">Envoie un message à l'équipe ou consulte les réponses reçues.</div>
+      <div class="sheet-subtitle">Envoie un message à l'équipe LockedApps ou consulte les réponses reçues.</div>
 
       <div id="contactRequireAuthView" style="display: none;">
         <div class="status-option">
@@ -1094,7 +1134,7 @@
   <div class="sheet-backdrop" id="authModal">
     <div class="sheet" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
-      <h3 id="authModalTitle">Sign in to Karbin Store</h3>
+      <h3 id="authModalTitle">Sign in to LockedApps</h3>
       <div class="sheet-subtitle" id="authModalSub">Connecte-toi ou crée un compte pour gérer ton accès.</div>
 
       <div id="authLoggedOutView">
@@ -1106,7 +1146,7 @@
         <form id="authForm" class="auth-form">
           <div id="usernameFieldWrap" style="display: none;">
             <label class="auth-label" for="authUsername">Username</label>
-            <input class="auth-input" type="text" id="authUsername" placeholder="Ex: karbin_user" />
+            <input class="auth-input" type="text" id="authUsername" placeholder="Ex: locked_user" />
           </div>
 
           <div>
@@ -1263,7 +1303,7 @@
     <div class="sheet" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
       <h3>Server status</h3>
-      <div class="sheet-subtitle" id="serverCertificateName">Karbin Signing Server</div>
+      <div class="sheet-subtitle" id="serverCertificateName">LockedApps Signing Server</div>
 
       <div class="status-options" id="statusOptionsList"></div>
 
@@ -1280,7 +1320,7 @@
     <div class="sheet" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
       <h3>Add to Home Screen</h3>
-      <div class="sheet-subtitle">Installe Karbin Store comme une application iOS :</div>
+      <div class="sheet-subtitle">Installe LockedApps comme une application iOS :</div>
       <div class="status-options">
         <div class="status-option">
           <span class="status-dot" style="background: var(--primary);"></span>
@@ -1309,17 +1349,17 @@
     // =========================================================================
     const SERVER_CONFIG = {
       status: 'online', // 'online' | 'partial' | 'revoked' | 'offline'
-      certificateName: 'Karbin Signing Server',
+      certificateName: 'LockedApps Signing Server',
       autoCheckEveryMs: 60000
     };
 
     const CAROUSEL_SLIDES = [
       {
-        image: 'https://placehold.co/960x540/151b2e/8ea0ff?text=E-Sign+%26+IPA+Signer+iOS',
+        image: 'https://placehold.co/960x540/151b2e/8ea0ff?text=LockedApps+%E2%80%A2+IPA+Signer+iOS',
         link: null
       },
       {
-        image: 'https://placehold.co/960x540/1b1530/c4b5fd?text=VIP+IPA+Hub+%E2%80%A2+Karbin+Store',
+        image: 'https://placehold.co/960x540/1b1530/c4b5fd?text=VIP+IPA+Hub+%E2%80%A2+LockedApps',
         link: null
       },
       {
@@ -1518,7 +1558,7 @@
         loggedOutView.style.display = 'none';
         loggedInView.style.display = 'block';
         document.getElementById('authModalTitle').textContent = 'My Account';
-        document.getElementById('authModalSub').textContent = 'Session active sur Karbin Store';
+        document.getElementById('authModalSub').textContent = 'Session active sur LockedApps';
         document.getElementById('profileDisplayName').textContent = name;
         document.getElementById('profileEmailText').textContent = currentUser.email;
 
@@ -1552,7 +1592,7 @@
         loggedOutView.style.display = 'block';
         loggedInView.style.display = 'none';
         document.getElementById('authModalTitle').textContent =
-          authMode === 'login' ? 'Sign in to Karbin Store' : 'Create an account';
+          authMode === 'login' ? 'Sign in to LockedApps' : 'Create an account';
         document.getElementById('authModalSub').textContent =
           authMode === 'login'
             ? 'Connecte-toi à ton compte.'
@@ -1842,7 +1882,6 @@
             `
           )
           .join('')}
-        <button class="contact-pill-btn" id="openContactStaffBtn" type="button">&#9993; Contact Staff</button>
       `;
 
       pillsRow.querySelectorAll('.pill-btn').forEach((btn) => {
@@ -1853,8 +1892,6 @@
           renderAppsList();
         });
       });
-
-      document.getElementById('openContactStaffBtn').addEventListener('click', openContactModal);
     }
 
     function toggleFavorite(id, event) {
@@ -2091,112 +2128,4 @@
         name: document.getElementById('newAppName').value.trim(),
         description: document.getElementById('newAppDesc').value.trim(),
         category: document.getElementById('newAppCategory').value,
-        icon_url: document.getElementById('newAppIcon').value.trim() || null,
-        ipa_url: document.getElementById('newAppIpaUrl').value.trim(),
-        is_vip: document.getElementById('newAppIsVip').checked,
-        is_published: true
-      };
-
-      const { error } = await supabaseClient.from('applications').insert([payload]);
-      if (error) {
-        feedback.textContent = error.message;
-        return;
-      }
-
-      feedback.classList.add('ok');
-      feedback.textContent = `Ajoutée dans ${payload.category} !`;
-      document.getElementById('addAppForm').reset();
-      await fetchApps();
-    });
-
-    document.getElementById('authForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const feedback = document.getElementById('authFeedback');
-      feedback.classList.remove('ok');
-      feedback.textContent = 'Patiente...';
-
-      const email = document.getElementById('authEmail').value.trim();
-      const password = document.getElementById('authPassword').value;
-      const username = document.getElementById('authUsername').value.trim();
-
-      if (authMode === 'register') {
-        const { data, error } = await supabaseClient.auth.signUp({
-          email,
-          password,
-          options: { data: { username } }
-        });
-        if (error) {
-          feedback.textContent = error.message;
-          return;
-        }
-        if (!data.session) {
-          feedback.classList.add('ok');
-          feedback.textContent = 'Compte créé ! Vérifie ta boîte mail pour confirmer ton adresse.';
-          return;
-        }
-      } else {
-        const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-        if (error) {
-          feedback.textContent = error.message;
-          return;
-        }
-      }
-
-      feedback.classList.add('ok');
-      feedback.textContent = 'Connexion réussie !';
-      await loadUserSession();
-      setTimeout(() => document.getElementById('authModal').classList.remove('open'), 450);
-    });
-
-    document.getElementById('logoutBtn').addEventListener('click', async () => {
-      await supabaseClient.auth.signOut();
-      await loadUserSession();
-    });
-
-    supabaseClient.auth.onAuthStateChange(() => {
-      loadUserSession();
-    });
-
-    // Événements Modales Serveur / PWA / Recherche
-    document.getElementById('serverStatusBtn').addEventListener('click', () => {
-      renderServerStatus();
-      document.getElementById('serverModal').classList.add('open');
-    });
-    document.getElementById('closeServerModalBtn').addEventListener('click', () => {
-      document.getElementById('serverModal').classList.remove('open');
-    });
-    document.getElementById('serverModal').addEventListener('click', () => {
-      document.getElementById('serverModal').classList.remove('open');
-    });
-    document.getElementById('refreshServerBtn').addEventListener('click', () => {
-      renderServerStatus();
-      loadUserSession();
-      fetchApps();
-    });
-
-    document.getElementById('howInstallBtn').addEventListener('click', () => {
-      document.getElementById('howModal').classList.add('open');
-    });
-    document.getElementById('closeHowModalBtn').addEventListener('click', () => {
-      document.getElementById('howModal').classList.remove('open');
-    });
-    document.getElementById('howModal').addEventListener('click', () => {
-      document.getElementById('howModal').classList.remove('open');
-    });
-    document.getElementById('dismissPwaBtn').addEventListener('click', () => {
-      document.getElementById('pwaBanner').classList.add('hidden');
-    });
-
-    document.getElementById('searchInput').addEventListener('input', renderAppsList);
-    window.addEventListener('online', renderServerStatus);
-    window.addEventListener('offline', renderServerStatus);
-
-    // Démarrage
-    renderServerStatus();
-    initCarousel();
-    loadUserSession();
-    fetchApps();
-    setInterval(renderServerStatus, SERVER_CONFIG.autoCheckEveryMs);
-  </script>
-</body>
-</html>
+        icon_url: document.getElementById('newAppIcon
