@@ -256,7 +256,16 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: center;
       display: block;
+    }
+
+    .carousel-slide::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(9, 11, 16, 0.06) 45%, rgba(9, 11, 16, 0.72) 100%);
+      pointer-events: none;
     }
 
     .carousel-dots {
@@ -1350,17 +1359,21 @@
       autoCheckEveryMs: 60000
     };
 
+    // Place ces 3 fichiers images dans ton dossier ./assets/ sur GitHub (ou remplace par leurs URLs publiques)
     const CAROUSEL_SLIDES = [
       {
-        image: 'https://placehold.co/960x540/151b2e/8ea0ff?text=LockedApps+%E2%80%A2+IPA+Signer+iOS',
+        image: './assets/install-ipa-amaazloader.jpg',
+        alt: 'Install IPA Files with AmaazLoader',
         link: null
       },
       {
-        image: 'https://placehold.co/960x540/1b1530/c4b5fd?text=VIP+IPA+Hub+%E2%80%A2+LockedApps',
+        image: './assets/best-iphone-app-store-alternatives.jpg',
+        alt: 'Best iPhone App Store Alternatives iOS 27 2026',
         link: null
       },
       {
-        image: 'https://placehold.co/960x540/112822/4ade80?text=Certificat+Actif+%26+Mises+a+Jour',
+        image: './assets/top-trending-ipas-2026.jpg',
+        alt: 'Top 6 Trending IPAs for iPhone and iPad in 2026',
         link: null
       }
     ];
@@ -1444,9 +1457,13 @@
       if (!CAROUSEL_SLIDES.length) return;
 
       track.innerHTML = CAROUSEL_SLIDES.map(
-        (s) => `
+        (s, idx) => `
           <div class="carousel-slide" onclick="${s.link ? `window.open('${escapeAttr(s.link)}','_blank')` : ''}">
-            <img src="${escapeAttr(s.image)}" alt="Aperçu IPA" />
+            <img
+              src="${escapeAttr(s.image)}"
+              alt="${escapeAttr(s.alt || 'Aperçu IPA')}"
+              onerror="this.src='https://placehold.co/960x540/151b2e/8ea0ff?text=LockedApps+Slide+${idx + 1}'"
+            />
           </div>
         `
       ).join('');
