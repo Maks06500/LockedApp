@@ -709,19 +709,24 @@
 
     .app-row {
       display: flex;
-      align-items: center;
-      gap: 12px;
+      flex-direction: column;
+      gap: 10px;
       padding: 13px 14px;
       border-radius: 18px;
       background: var(--bg-card);
       border: 1px solid var(--border);
-      cursor: pointer;
       transition: background 0.18s ease, border-color 0.18s ease;
     }
 
     .app-row:hover {
       background: var(--bg-card-hover);
       border-color: rgba(91, 108, 255, 0.35);
+    }
+
+    .app-row-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
     }
 
     .app-thumb {
@@ -741,9 +746,9 @@
 
     .app-name-line {
       display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 4px;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
       font-size: 15.5px;
       font-weight: 700;
       color: var(--text-main);
@@ -792,6 +797,37 @@
       margin-top: 4px;
     }
 
+    /* Métadonnées visibles sur chaque carte d'app */
+    .app-tech-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 7px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: rgba(9, 11, 16, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 10.5px;
+      color: #b7c0de;
+    }
+
+    .app-tech-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      font-weight: 600;
+    }
+
+    .app-tech-pill.bundle {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: #c4b5fd;
+      word-break: break-all;
+    }
+
     .app-meta-row {
       display: flex;
       align-items: center;
@@ -829,7 +865,7 @@
       border: none;
       color: #7c84a3;
       font-size: 19px;
-      padding: 6px;
+      padding: 4px 6px;
       cursor: pointer;
       flex-shrink: 0;
     }
@@ -838,20 +874,55 @@
       color: #fbbf24;
     }
 
+    /* Double choix d'installation par fiche (OTA + .IPA) */
+    .app-install-choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    .app-install-choices.single-choice {
+      grid-template-columns: 1fr;
+    }
+
     .install-pill {
+      width: 100%;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 9px 14px;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 12px;
       border-radius: 12px;
       border: none;
       background: #242d57;
       color: #8ea0ff;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      flex-shrink: 0;
-      transition: background 0.18s ease, color 0.18s ease;
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .install-pill.ota-btn {
+      background: rgba(91, 108, 255, 0.24);
+      border: 1px solid rgba(142, 160, 255, 0.35);
+      color: #c7d2fe;
+    }
+
+    .install-pill.ota-btn:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .install-pill.ipa-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+    }
+
+    .install-pill.ipa-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
     }
 
     .install-pill:hover {
@@ -869,6 +940,90 @@
       background: rgba(239, 68, 68, 0.16);
       color: #f87171;
       border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .install-pill.disabled-choice {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Section d'aide intégrée sur le site */
+    .integrated-help-section {
+      margin-top: 22px;
+      padding: 16px;
+      border-radius: 18px;
+      background: var(--bg-card);
+      border: 1px solid rgba(91, 108, 255, 0.26);
+    }
+
+    .integrated-help-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .integrated-help-header h3 {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .integrated-help-header span {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(91, 108, 255, 0.18);
+      color: #a5b4fc;
+    }
+
+    .help-faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .help-faq-item {
+      border-radius: 13px;
+      background: #0e121e;
+      border: 1px solid var(--border);
+      padding: 11px 13px;
+    }
+
+    .help-faq-item summary {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #dbe4ff;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .help-faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .help-faq-item summary::after {
+      content: '+';
+      font-size: 15px;
+      font-weight: 800;
+      color: #8ea0ff;
+    }
+
+    .help-faq-item[open] summary::after {
+      content: '−';
+    }
+
+    .help-faq-item p {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #a9b3d1;
+      line-height: 1.45;
     }
 
     .empty-card {
@@ -1626,7 +1781,7 @@
     <div class="signing-guide-card">
       <div class="signing-guide-copy">
         <strong id="signingGuideTitle">Guide : Signer &amp; installer l'IPA</strong>
-        <span id="signingGuideSub">Esign, Scarlet ou autre signer après téléchargement Safari.</span>
+        <span id="signingGuideSub">Osign, Esign ou Scarlet après téléchargement Safari.</span>
       </div>
       <button class="btn-guide-open" id="openSigningGuideBtn" type="button">Voir le guide</button>
     </div>
@@ -1668,6 +1823,37 @@
     <div class="apps-list" id="appsList">
       <div class="empty-card" id="initialLoadingCard">Chargement des applications...</div>
     </div>
+
+    <!-- Aide intégrée sur le site -->
+    <section class="integrated-help-section" aria-label="Aide installation iOS">
+      <div class="integrated-help-header">
+        <h3 id="integratedHelpTitle">Aide &amp; dépannage installation iOS</h3>
+        <span id="integratedHelpBadge">OTA · .IPA</span>
+      </div>
+
+      <div class="help-faq-list" id="integratedHelpList">
+        <details class="help-faq-item" open>
+          <summary id="faq1Q">1. Quelle différence entre « Installer (OTA) » et « Télécharger .IPA » ?</summary>
+          <p id="faq1A">
+            <strong>Installer (OTA)</strong> lance l'installation directe via Safari pour les apps configurées avec un <code>manifest.plist</code> signé. <strong>Télécharger .IPA</strong> enregistre le fichier <code>.ipa</code> dans l'app Fichiers pour le signer et l'installer avec <strong>Osign</strong> ou <strong>Esign</strong>.
+          </p>
+        </details>
+
+        <details class="help-faq-item">
+          <summary id="faq2Q">2. Erreur « Impossible d'installer » ou icône grise bloquée</summary>
+          <p id="faq2A">
+            Supprime l'icône grise sur l'écran d'accueil, assure-toi d'utiliser <strong>Safari</strong>, puis télécharge le fichier <strong>.IPA</strong> pour l'installer avec <strong>Osign</strong> ou <strong>Esign</strong> muni de ton certificat actif.
+          </p>
+        </details>
+
+        <details class="help-faq-item">
+          <summary id="faq3Q">3. Où trouver la version et le Bundle ID d'une application ?</summary>
+          <p id="faq3A">
+            Chaque fiche affiche directement sa <strong>version</strong>, sa <strong>date de mise à jour</strong> et son <strong>Bundle ID</strong> (ex. <code>zombie.survival.craft.z</code>) sous la description.
+          </p>
+        </details>
+      </div>
+    </section>
 
     <footer class="site-footer">
       <div class="lang-section">
@@ -1713,10 +1899,10 @@
     <div class="sheet" onclick="event.stopPropagation()" style="max-height: 88vh; overflow-y: auto;">
       <div class="sheet-handle"></div>
       <h3 id="signingModalTitle">Signer &amp; installer un fichier IPA</h3>
-      <div class="sheet-subtitle" id="signingModalSub">Installe directement via <strong>itms-services</strong> ou télécharge le fichier <strong>.ipa</strong> dans Safari.</div>
+      <div class="sheet-subtitle" id="signingModalSub">Installe directement via <strong>OTA</strong> ou télécharge le fichier <strong>.ipa</strong> dans Safari.</div>
 
       <div class="guide-signer-tabs">
-        <button class="guide-tab active" id="guideTabEsign" data-signer="esign" type="button">Esign</button>
+        <button class="guide-tab active" id="guideTabEsign" data-signer="esign" type="button">Esign / Osign</button>
         <button class="guide-tab" id="guideTabScarlet" data-signer="scarlet" type="button">Scarlet</button>
         <button class="guide-tab" id="guideTabOther" data-signer="other" type="button">Autre signer</button>
       </div>
@@ -1981,12 +2167,12 @@
         <form id="addAppForm" class="auth-form">
           <div>
             <label class="auth-label" for="newAppName">App Name</label>
-            <input class="auth-input" type="text" id="newAppName" required placeholder="Ex: Osign" />
+            <input class="auth-input" type="text" id="newAppName" required placeholder="Ex: Last Day On Earth: Survival" />
           </div>
 
           <div>
             <label class="auth-label" for="newAppDesc">Short Description</label>
-            <input class="auth-input" type="text" id="newAppDesc" required placeholder="Ex: Installation directe iOS" />
+            <input class="auth-input" type="text" id="newAppDesc" required placeholder="Ex: Jeu de survie iOS" />
           </div>
 
           <div>
@@ -2007,13 +2193,28 @@
           </div>
 
           <div>
+            <label class="auth-label" for="newAppVersion">Version (ex: 1.54.2)</label>
+            <input class="auth-input" type="text" id="newAppVersion" placeholder="Ex: 1.54.2" />
+          </div>
+
+          <div>
+            <label class="auth-label" for="newAppBundleId">Bundle ID (ex: zombie.survival.craft.z)</label>
+            <input class="auth-input" type="text" id="newAppBundleId" placeholder="Ex: zombie.survival.craft.z" />
+          </div>
+
+          <div>
             <label class="auth-label" for="newAppIcon">Icon URL</label>
             <input class="auth-input" type="url" id="newAppIcon" placeholder="https://..." />
           </div>
 
           <div>
-            <label class="auth-label" for="newAppIpaUrl">Direct IPA URL (.ipa) ou manifest.plist URL</label>
-            <input class="auth-input" type="text" id="newAppIpaUrl" required placeholder="https://.../manifest.plist ou https://.../fichier.ipa" />
+            <label class="auth-label" for="newAppManifestUrl">Lien OTA (manifest.plist HTTPS - optionnel)</label>
+            <input class="auth-input" type="text" id="newAppManifestUrl" placeholder="https://...r2.dev/manifest.plist" />
+          </div>
+
+          <div>
+            <label class="auth-label" for="newAppIpaUrl">Lien direct fichier .IPA (GitHub / R2 - optionnel)</label>
+            <input class="auth-input" type="text" id="newAppIpaUrl" placeholder="https://github.com/.../fichier.ipa" />
           </div>
 
           <p class="auth-feedback" id="founderFeedback"></p>
@@ -2147,10 +2348,10 @@
         howStep2Title: '2. Appuie sur Partager',
         howStep2Desc: 'Touche l’icône de partage en bas de l’écran, puis fais défiler jusqu’à « Sur l’écran d’accueil ».',
         signingGuideTitle: 'Guide : Signer & installer l’IPA',
-        signingGuideSub: 'Esign, Scarlet ou autre signer après téléchargement Safari.',
+        signingGuideSub: 'Osign, Esign ou Scarlet après téléchargement Safari.',
         signingGuideBtn: 'Voir le guide',
         signingModalTitle: 'Signer & installer un fichier IPA',
-        signingModalSub: 'Installe directement via <strong>itms-services</strong> ou télécharge le fichier <strong>.ipa</strong> dans Safari.',
+        signingModalSub: 'Installe directement via <strong>OTA</strong> ou télécharge le fichier <strong>.ipa</strong> dans Safari.',
         signerOtherTab: 'Autre signer',
         certShopTitle: 'Besoin d’un certificat iOS ?',
         certShopSub: 'Achète un certificat sur FlareStore pour signer tes IPA.',
@@ -2167,6 +2368,16 @@
         emptyApps: 'Aucune application disponible.',
         defaultAppDesc: 'Package IPA iOS',
         dlSuffix: 'TL',
+        installOtaBtn: 'Installer (OTA)',
+        downloadIpaBtn: 'Télécharger .IPA',
+        integratedHelpTitle: 'Aide & dépannage installation iOS',
+        integratedHelpBadge: 'OTA · .IPA',
+        faq1Q: '1. Quelle différence entre « Installer (OTA) » et « Télécharger .IPA » ?',
+        faq1A: '<strong>Installer (OTA)</strong> lance l’installation directe via Safari pour les apps configurées avec un <code>manifest.plist</code> signé. <strong>Télécharger .IPA</strong> enregistre le fichier <code>.ipa</code> dans l’app Fichiers pour le signer et l’installer avec <strong>Osign</strong> ou <strong>Esign</strong>.',
+        faq2Q: '2. Erreur « Impossible d’installer » ou icône grise bloquée',
+        faq2A: 'Supprime l’icône grise sur l’écran d’accueil, assure-toi d’utiliser <strong>Safari</strong>, puis télécharge le fichier <strong>.IPA</strong> pour l’installer avec <strong>Osign</strong> ou <strong>Esign</strong> muni de ton certificat actif.',
+        faq3Q: '3. Où trouver la version et le Bundle ID d’une application ?',
+        faq3A: 'Chaque fiche affiche directement sa <strong>version</strong>, sa <strong>date de mise à jour</strong> et son <strong>Bundle ID</strong> sous la description.',
         appStatus: {
           available: {
             label: 'Disponible',
@@ -2239,10 +2450,10 @@
         howStep2Title: '2. Tap Share',
         howStep2Desc: 'Tap the Share icon at the bottom of the screen, then scroll to “Add to Home Screen”.',
         signingGuideTitle: 'Guide: Sign & install IPA',
-        signingGuideSub: 'Esign, Scarlet or another signer after Safari download.',
+        signingGuideSub: 'Osign, Esign or Scarlet after Safari download.',
         signingGuideBtn: 'Open guide',
         signingModalTitle: 'Sign & install an IPA file',
-        signingModalSub: 'Install directly via <strong>itms-services</strong> or download the <strong>.ipa</strong> file in Safari.',
+        signingModalSub: 'Install directly via <strong>OTA</strong> or download the <strong>.ipa</strong> file in Safari.',
         signerOtherTab: 'Other signer',
         certShopTitle: 'Need an iOS certificate?',
         certShopSub: 'Buy a certificate on FlareStore to sign your IPAs.',
@@ -2259,6 +2470,16 @@
         emptyApps: 'No applications available.',
         defaultAppDesc: 'iOS IPA Package',
         dlSuffix: 'DL',
+        installOtaBtn: 'Install (OTA)',
+        downloadIpaBtn: 'Download .IPA',
+        integratedHelpTitle: 'iOS Install Help & Troubleshooting',
+        integratedHelpBadge: 'OTA · .IPA',
+        faq1Q: '1. Difference between “Install (OTA)” and “Download .IPA”?',
+        faq1A: '<strong>Install (OTA)</strong> starts direct installation via Safari for apps configured with a signed <code>manifest.plist</code>. <strong>Download .IPA</strong> saves the <code>.ipa</code> file to Files so you can sign and install it with <strong>Osign</strong> or <strong>Esign</strong>.',
+        faq2Q: '2. “Unable to Install” error or grey stuck icon',
+        faq2A: 'Delete the grey icon on your Home Screen, make sure you use <strong>Safari</strong>, then download the <strong>.IPA</strong> file to install it via <strong>Osign</strong> or <strong>Esign</strong> with your active certificate.',
+        faq3Q: '3. Where can I find the app version and Bundle ID?',
+        faq3A: 'Each card displays its <strong>version</strong>, <strong>update date</strong>, and <strong>Bundle ID</strong> directly under the description.',
         appStatus: {
           available: {
             label: 'Available',
@@ -2331,10 +2552,10 @@
         howStep2Title: '2. Нажмите «Поделиться»',
         howStep2Desc: 'Нажмите значок «Поделиться» внизу экрана и выберите «На экран „Домой“».',
         signingGuideTitle: 'Гайд: подпись и установка IPA',
-        signingGuideSub: 'Esign, Scarlet или другой сайнер после загрузки в Safari.',
+        signingGuideSub: 'Osign, Esign или Scarlet после загрузки в Safari.',
         signingGuideBtn: 'Открыть гайд',
         signingModalTitle: 'Подпись и установка IPA-файла',
-        signingModalSub: 'Устанавливайте напрямую через <strong>itms-services</strong> или скачайте файл <strong>.ipa</strong> в Safari.',
+        signingModalSub: 'Устанавливайте напрямую через <strong>OTA</strong> или скачайте файл <strong>.ipa</strong> в Safari.',
         signerOtherTab: 'Другой сайнер',
         certShopTitle: 'Нужен сертификат iOS?',
         certShopSub: 'Купите сертификат на FlareStore для подписи IPA.',
@@ -2351,6 +2572,16 @@
         emptyApps: 'Нет доступных приложений.',
         defaultAppDesc: 'Пакет iOS IPA',
         dlSuffix: 'загр.',
+        installOtaBtn: 'Установить (OTA)',
+        downloadIpaBtn: 'Скачать .IPA',
+        integratedHelpTitle: 'Помощь по установке на iOS',
+        integratedHelpBadge: 'OTA · .IPA',
+        faq1Q: '1. В чём разница между «Установить (OTA)» и «Скачать .IPA»?',
+        faq1A: '<strong>Установить (OTA)</strong> запускает прямую установку через Safari для приложений с подписанным <code>manifest.plist</code>. <strong>Скачать .IPA</strong> сохраняет файл <code>.ipa</code> в «Файлы» для подписи через <strong>Osign</strong> или <strong>Esign</strong>.',
+        faq2Q: '2. Ошибка «Не удалось установить» или серая иконка',
+        faq2A: 'Удалите серую иконку с экрана «Домой», откройте сайт в <strong>Safari</strong> и скачайте файл <strong>.IPA</strong> для установки через <strong>Osign</strong> или <strong>Esign</strong>.',
+        faq3Q: '3. Где посмотреть версию и Bundle ID приложения?',
+        faq3A: 'На каждой карточке под описанием указаны <strong>версия</strong>, <strong>дата обновления</strong> и <strong>Bundle ID</strong>.',
         appStatus: {
           available: {
             label: 'Доступно',
@@ -2427,6 +2658,15 @@
       document.getElementById('langHeadingLabel').textContent = t.langHeading;
       document.getElementById('liveSupportBtnText').textContent = t.liveSupportBtn;
       document.getElementById('footerBrandNote').textContent = t.footerBrandNote;
+
+      document.getElementById('integratedHelpTitle').textContent = t.integratedHelpTitle;
+      document.getElementById('integratedHelpBadge').textContent = t.integratedHelpBadge;
+      document.getElementById('faq1Q').textContent = t.faq1Q;
+      document.getElementById('faq1A').innerHTML = t.faq1A;
+      document.getElementById('faq2Q').textContent = t.faq2Q;
+      document.getElementById('faq2A').innerHTML = t.faq2A;
+      document.getElementById('faq3Q').textContent = t.faq3Q;
+      document.getElementById('faq3A').innerHTML = t.faq3A;
 
       const loadingCard = document.getElementById('initialLoadingCard');
       if (loadingCard) loadingCard.textContent = t.loadingApps;
@@ -2526,16 +2766,35 @@
       'e-sign': ESIGN_ITMS_LINK
     };
 
+    // Métadonnées connues & liens de secours par nom d'application
+    const KNOWN_APP_EXTRAS = {
+      'last day on earth': {
+        version: '1.54.2',
+        bundleId: 'zombie.survival.craft.z',
+        ipaUrl: 'https://github.com/Maks06500/LockedApp/releases/download/1.54.2/Last.Day.On.Earth.Survival._1.54.2_1796701762.ipa'
+      },
+      'last day on earth: survival': {
+        version: '1.54.2',
+        bundleId: 'zombie.survival.craft.z',
+        ipaUrl: 'https://github.com/Maks06500/LockedApp/releases/download/1.54.2/Last.Day.On.Earth.Survival._1.54.2_1796701762.ipa'
+      },
+      'substance syndicate tycoon v': {
+        version: '10.1',
+        bundleId: 'com.Blingames.TheScheduleVProject',
+        ipaUrl: 'https://github.com/Maks06500/LockedApp/releases/download/10.1/Substance.Syndicate.Tycoon.V._10.1_1796704170.ipa'
+      }
+    };
+
     const SIGNING_GUIDES_BY_LANG = {
       fr: {
         esign: [
           {
-            title: 'Installation directe ou téléchargement Safari',
-            desc: "Si l'app utilise un manifest.plist en HTTPS, Safari lance l'installation directe ; sinon il télécharge le fichier .ipa."
+            title: 'Installation directe (OTA) ou téléchargement .IPA',
+            desc: "Appuie sur « Installer (OTA) » pour une installation directe via Safari, ou sur « Télécharger .IPA » pour récupérer le fichier."
           },
           {
-            title: 'Importer dans Esign (si .ipa)',
-            desc: "Ouvre l'app Fichiers → Téléchargements, appuie longuement sur le fichier .ipa → Partager → Esign."
+            title: 'Importer dans Osign ou Esign (si .IPA)',
+            desc: "Ouvre l'app Fichiers → Téléchargements, appuie longuement sur le fichier .ipa → Partager → Osign ou Esign."
           },
           {
             title: 'Approuver le certificat sur iPhone',
@@ -2545,7 +2804,7 @@
         scarlet: [
           {
             title: 'Lancer depuis Safari',
-            desc: "Appuie sur Installer sur LockedApps dans Safari et accepte l'invite iOS."
+            desc: "Appuie sur Installer (OTA) sur LockedApps dans Safari et accepte l'invite iOS."
           },
           {
             title: 'Ou partager le .ipa téléchargé',
@@ -2559,11 +2818,11 @@
         other: [
           {
             title: 'HTTPS obligatoire pour itms-services',
-            desc: "Pour l'installation directe via itms-services://, le manifest.plist et le fichier .ipa signé doivent tous deux être accessibles en HTTPS."
+            desc: "Pour l'installation directe via OTA, le manifest.plist et le fichier .ipa signé doivent tous deux être accessibles en HTTPS."
           },
           {
             title: 'Passer par ton signer ou PC/Mac',
-            desc: 'Pour un fichier .ipa brut, utilise ton outil de signature préféré (Feather, TrollStore, AltStore, Sideloadly, etc.).'
+            desc: 'Pour un fichier .ipa brut, utilise ton outil de signature préféré (Osign, Esign, Feather, TrollStore, AltStore, Sideloadly, etc.).'
           },
           {
             title: 'Vérifier les réglages iOS',
@@ -2574,12 +2833,12 @@
       en: {
         esign: [
           {
-            title: 'Direct install or Safari download',
-            desc: 'If the app uses an HTTPS manifest.plist, Safari starts direct install; otherwise it downloads the .ipa file.'
+            title: 'Direct install (OTA) or .IPA download',
+            desc: 'Tap “Install (OTA)” for direct Safari installation, or “Download .IPA” to save the file.'
           },
           {
-            title: 'Import into Esign (if .ipa)',
-            desc: 'Open Files → Downloads, long-press the .ipa file → Share → Esign.'
+            title: 'Import into Osign or Esign (if .IPA)',
+            desc: 'Open Files → Downloads, long-press the .ipa file → Share → Osign or Esign.'
           },
           {
             title: 'Trust certificate on iPhone',
@@ -2589,7 +2848,7 @@
         scarlet: [
           {
             title: 'Launch from Safari',
-            desc: 'Tap Install on LockedApps in Safari and confirm the iOS prompt.'
+            desc: 'Tap Install (OTA) on LockedApps in Safari and confirm the iOS prompt.'
           },
           {
             title: 'Or share the downloaded .ipa',
@@ -2603,11 +2862,11 @@
         other: [
           {
             title: 'HTTPS required for itms-services',
-            desc: 'For direct installation via itms-services://, both manifest.plist and the signed .ipa must be hosted over HTTPS.'
+            desc: 'For direct installation via OTA, both manifest.plist and the signed .ipa must be hosted over HTTPS.'
           },
           {
             title: 'Use your signer or PC/Mac',
-            desc: 'For a raw .ipa file, use your preferred signing tool (Feather, TrollStore, AltStore, Sideloadly, etc.).'
+            desc: 'For a raw .ipa file, use your preferred signing tool (Osign, Esign, Feather, TrollStore, AltStore, Sideloadly, etc.).'
           },
           {
             title: 'Check iOS settings',
@@ -2618,12 +2877,12 @@
       ru: {
         esign: [
           {
-            title: 'Прямая установка или загрузка в Safari',
-            desc: 'Если у приложения есть HTTPS manifest.plist, Safari запустит прямую установку; иначе скачает файл .ipa.'
+            title: 'Прямая установка (OTA) или загрузка .IPA',
+            desc: 'Нажмите «Установить (OTA)» для прямой установки через Safari или «Скачать .IPA» для сохранения файла.'
           },
           {
-            title: 'Импорт в Esign (если .ipa)',
-            desc: 'Откройте «Файлы» → «Загрузки», зажмите файл .ipa → «Поделиться» → Esign.'
+            title: 'Импорт в Osign или Esign (если .IPA)',
+            desc: 'Откройте «Файлы» → «Загрузки», зажмите файл .ipa → «Поделиться» → Osign или Esign.'
           },
           {
             title: 'Доверие сертификату на iPhone',
@@ -2633,7 +2892,7 @@
         scarlet: [
           {
             title: 'Запуск из Safari',
-            desc: 'Нажмите «Установить» на LockedApps в Safari и подтвердите установку на iPhone.'
+            desc: 'Нажмите «Установить (OTA)» на LockedApps в Safari и подтвердите установку на iPhone.'
           },
           {
             title: 'Или отправьте скачанный .ipa',
@@ -2647,11 +2906,11 @@
         other: [
           {
             title: 'Для itms-services нужен HTTPS',
-            desc: 'Для прямой установки через itms-services:// и manifest.plist, и подписанный .ipa должны быть доступны по HTTPS.'
+            desc: 'Для прямой установки через OTA и manifest.plist, и подписанный .ipa должны быть доступны по HTTPS.'
           },
           {
             title: 'Используйте сайнер или ПК/Mac',
-            desc: 'Для обычного .ipa используйте удобный инструмент подписи (Feather, TrollStore, AltStore, Sideloadly и др.).'
+            desc: 'Для обычного .ipa используйте удобный инструмент подписи (Osign, Esign, Feather, TrollStore, AltStore и др.).'
           },
           {
             title: 'Проверьте настройки iOS',
@@ -3607,21 +3866,31 @@
       const descVal = (document.getElementById(`editDesc_${appId}`)?.value || '').trim();
       const catVal = document.getElementById(`editCat_${appId}`)?.value || 'App';
       const statusVal = document.getElementById(`editStatus_${appId}`)?.value || 'available';
+      const versionVal = (document.getElementById(`editVersion_${appId}`)?.value || '').trim() || null;
+      const bundleVal = (document.getElementById(`editBundle_${appId}`)?.value || '').trim() || null;
       const iconVal = (document.getElementById(`editIcon_${appId}`)?.value || '').trim() || null;
-      const ipaVal = (document.getElementById(`editIpa_${appId}`)?.value || '').trim();
+      const manifestVal = (document.getElementById(`editManifest_${appId}`)?.value || '').trim() || null;
+      const ipaVal = (document.getElementById(`editIpa_${appId}`)?.value || '').trim() || null;
 
-      if (!nameVal || !ipaVal) return;
+      if (!nameVal || (!manifestVal && !ipaVal)) return;
+
+      const updatePayload = {
+        name: nameVal,
+        description: descVal,
+        category: catVal,
+        status: statusVal,
+        icon_url: iconVal,
+        ipa_url: manifestVal || ipaVal
+      };
+
+      const existing = appsData.find((a) => String(a.id) === String(appId)) || {};
+      if ('version' in existing) updatePayload.version = versionVal;
+      if ('bundle_id' in existing) updatePayload.bundle_id = bundleVal;
+      if ('direct_ipa_url' in existing) updatePayload.direct_ipa_url = ipaVal;
 
       const { error } = await supabaseClient
         .from('applications')
-        .update({
-          name: nameVal,
-          description: descVal,
-          category: catVal,
-          status: statusVal,
-          icon_url: iconVal,
-          ipa_url: ipaVal
-        })
+        .update(updatePayload)
         .eq('id', appId);
 
       if (error) {
@@ -3657,6 +3926,8 @@
           const meta = getAppStatusMeta(st);
           const dlCount = Number(app.downloads || 0);
           const isEditing = String(editingAppId) === String(app.id);
+          const appMeta = extractAppMetadata(app);
+          const links = resolveAppInstallLinks(app);
 
           return `
             <div class="founder-manage-item">
@@ -3699,6 +3970,14 @@
                         <input class="auth-input" type="text" id="editDesc_${escapeAttr(app.id)}" value="${escapeAttr(app.description || '')}" />
                       </div>
                       <div>
+                        <label class="auth-label" for="editVersion_${escapeAttr(app.id)}">Version</label>
+                        <input class="auth-input" type="text" id="editVersion_${escapeAttr(app.id)}" value="${escapeAttr(appMeta.version || '')}" />
+                      </div>
+                      <div>
+                        <label class="auth-label" for="editBundle_${escapeAttr(app.id)}">Bundle ID</label>
+                        <input class="auth-input" type="text" id="editBundle_${escapeAttr(app.id)}" value="${escapeAttr(appMeta.bundleId || '')}" />
+                      </div>
+                      <div>
                         <label class="auth-label" for="editCat_${escapeAttr(app.id)}">Category</label>
                         <select class="founder-select" id="editCat_${escapeAttr(app.id)}">
                           <option value="App" ${(app.category || '').toLowerCase() === 'app' ? 'selected' : ''}>App</option>
@@ -3718,8 +3997,12 @@
                         <input class="auth-input" type="url" id="editIcon_${escapeAttr(app.id)}" value="${escapeAttr(app.icon_url || '')}" />
                       </div>
                       <div>
-                        <label class="auth-label" for="editIpa_${escapeAttr(app.id)}">Direct IPA / manifest.plist URL</label>
-                        <input class="auth-input" type="text" id="editIpa_${escapeAttr(app.id)}" value="${escapeAttr(app.ipa_url || '')}" />
+                        <label class="auth-label" for="editManifest_${escapeAttr(app.id)}">Lien OTA (manifest.plist URL)</label>
+                        <input class="auth-input" type="text" id="editManifest_${escapeAttr(app.id)}" value="${escapeAttr(links.otaUrl || '')}" />
+                      </div>
+                      <div>
+                        <label class="auth-label" for="editIpa_${escapeAttr(app.id)}">Lien direct .IPA</label>
+                        <input class="auth-input" type="text" id="editIpa_${escapeAttr(app.id)}" value="${escapeAttr(links.ipaUrl || '')}" />
                       </div>
                       <div class="edit-app-actions">
                         <button class="btn-cancel-edit" type="button" onclick="cancelEditAppAsFounder()">${escapeHtml(tDict().closeBtn)}</button>
@@ -3850,12 +4133,6 @@
       renderAppsList();
     }
 
-    function isGithubUrl(url) {
-      return /^https?:\/\/(www\.)?(github\.com|raw\.githubusercontent\.com|gist\.githubusercontent\.com)\//i.test(
-        (url || '').trim()
-      );
-    }
-
     function normalizeHttpsUrl(rawUrl) {
       const clean = String(rawUrl || '').trim();
       if (!clean) return '';
@@ -3875,29 +4152,83 @@
       );
     }
 
-    function resolveAppSourceUrl(app) {
-      const appKey = String(app.name || '').trim().toLowerCase();
-      if (appKey === 'osign') {
-        return OSIGN_ITMS_LINK;
-      }
-      if (appKey === 'esign' || appKey === 'e-sign') {
-        const customUrl = normalizeHttpsUrl(app.ipa_url || '');
-        if (/^itms-services:/i.test(customUrl)) return customUrl;
-        if (customUrl && isManifestUrl(customUrl)) {
-          return buildItmsServicesUrl(customUrl) || ESIGN_ITMS_LINK;
-        }
-        return ESIGN_ITMS_LINK;
-      }
-      if (DIRECT_INSTALL_OVERRIDES[appKey]) {
-        return DIRECT_INSTALL_OVERRIDES[appKey].trim();
-      }
-      return normalizeHttpsUrl(app.ipa_url || '');
+    function isDirectIpaFileUrl(url) {
+      const clean = String(url || '').trim().toLowerCase();
+      return /\.ipa(\?.*)?$/i.test(clean);
     }
 
     function buildItmsServicesUrl(manifestHttpsUrl) {
       const cleanManifestUrl = normalizeHttpsUrl(manifestHttpsUrl);
       if (!/^https:\/\//i.test(cleanManifestUrl)) return '';
       return `itms-services://?action=download-manifest&url=${encodeURIComponent(cleanManifestUrl)}`;
+    }
+
+    // Résolution des 2 modes d'installation par fiche : OTA (itms-services) et .IPA direct
+    function resolveAppInstallLinks(app) {
+      const appKey = String(app.name || '').trim().toLowerCase();
+      const known = KNOWN_APP_EXTRAS[appKey] || {};
+      const primaryUrl = normalizeHttpsUrl(app.ipa_url || '');
+      const secondaryIpaUrl = normalizeHttpsUrl(app.direct_ipa_url || known.ipaUrl || '');
+
+      let otaUrl = '';
+      let ipaUrl = '';
+
+      if (appKey === 'osign') {
+        otaUrl = OSIGN_ITMS_LINK;
+      } else if (appKey === 'esign' || appKey === 'e-sign') {
+        if (/^itms-services:/i.test(primaryUrl)) {
+          otaUrl = primaryUrl;
+        } else if (primaryUrl && isManifestUrl(primaryUrl)) {
+          otaUrl = buildItmsServicesUrl(primaryUrl) || ESIGN_ITMS_LINK;
+        } else {
+          otaUrl = ESIGN_ITMS_LINK;
+        }
+      } else if (DIRECT_INSTALL_OVERRIDES[appKey]) {
+        otaUrl = DIRECT_INSTALL_OVERRIDES[appKey].trim();
+      } else if (/^itms-services:/i.test(primaryUrl)) {
+        otaUrl = primaryUrl;
+      } else if (/^https:\/\//i.test(primaryUrl) && isManifestUrl(primaryUrl)) {
+        otaUrl = buildItmsServicesUrl(primaryUrl);
+      }
+
+      if (secondaryIpaUrl && isDirectIpaFileUrl(secondaryIpaUrl)) {
+        ipaUrl = secondaryIpaUrl;
+      } else if (primaryUrl && isDirectIpaFileUrl(primaryUrl)) {
+        ipaUrl = primaryUrl;
+      } else if (primaryUrl && !otaUrl && /^https?:\/\//i.test(primaryUrl)) {
+        ipaUrl = primaryUrl;
+      }
+
+      return { otaUrl, ipaUrl };
+    }
+
+    // Extraction des métadonnées visibles sur chaque carte d'app
+    function extractAppMetadata(app) {
+      const appKey = String(app.name || '').trim().toLowerCase();
+      const known = KNOWN_APP_EXTRAS[appKey] || {};
+      const links = resolveAppInstallLinks(app);
+
+      let version = String(app.version || known.version || '').trim();
+      if (!version && links.ipaUrl) {
+        const verMatch = links.ipaUrl.match(/[._-]v?(\d+\.\d+(?:\.\d+)?)[._-]/i);
+        if (verMatch) version = verMatch[1];
+      }
+
+      const bundleId = String(app.bundle_id || app.bundleId || known.bundleId || '').trim();
+
+      let updatedDate = '';
+      const rawDate = app.updated_at || app.created_at;
+      if (rawDate) {
+        const parsed = new Date(rawDate);
+        if (!Number.isNaN(parsed.getTime())) {
+          const dd = String(parsed.getDate()).padStart(2, '0');
+          const mo = String(parsed.getMonth() + 1).padStart(2, '0');
+          const yyyy = parsed.getFullYear();
+          updatedDate = `${dd}/${mo}/${yyyy}`;
+        }
+      }
+
+      return { version, bundleId, updatedDate };
     }
 
     function launchItmsServicesForce(itmsUrl) {
@@ -3938,7 +4269,7 @@
       document.body.removeChild(anchor);
     }
 
-    async function triggerAppInstall(id, event) {
+    async function triggerAppInstall(id, mode = 'auto', event) {
       if (event) {
         event.preventDefault();
         event.stopPropagation();
@@ -3954,55 +4285,22 @@
         return;
       }
 
-      const appKey = String(app.name || '').trim().toLowerCase();
-      if (appKey === 'osign') {
-        launchItmsServicesForce(OSIGN_ITMS_LINK);
-        const nextDownloads = Number(app.downloads || 0) + 1;
-        app.downloads = nextDownloads;
-        renderAppsList();
-        await supabaseClient
-          .from('applications')
-          .update({ downloads: nextDownloads })
-          .eq('id', app.id);
-        return;
-      }
+      const links = resolveAppInstallLinks(app);
 
-      if (appKey === 'esign' || appKey === 'e-sign') {
-        const esignTarget = resolveAppSourceUrl(app) || ESIGN_ITMS_LINK;
-        launchItmsServicesForce(esignTarget);
-        const nextDownloads = Number(app.downloads || 0) + 1;
-        app.downloads = nextDownloads;
-        renderAppsList();
-        await supabaseClient
-          .from('applications')
-          .update({ downloads: nextDownloads })
-          .eq('id', app.id);
-        return;
-      }
-
-      const sourceUrl = resolveAppSourceUrl(app);
-      if (!sourceUrl) return;
-      if (isGithubUrl(sourceUrl)) return;
-
-      let launchAction = null;
-
-      if (/^itms-services:/i.test(sourceUrl)) {
-        launchAction = { type: 'itms', url: sourceUrl };
-      } else if (/^https:\/\//i.test(sourceUrl) && isManifestUrl(sourceUrl)) {
-        const itmsUrl = buildItmsServicesUrl(sourceUrl);
-        if (itmsUrl) {
-          launchAction = { type: 'itms', url: itmsUrl };
-        }
-      } else if (/^https?:\/\//i.test(sourceUrl)) {
-        launchAction = { type: 'file', url: sourceUrl };
-      }
-
-      if (!launchAction) return;
-
-      if (launchAction.type === 'itms') {
-        launchItmsServicesForce(launchAction.url);
+      if (mode === 'ota') {
+        if (!links.otaUrl) return;
+        launchItmsServicesForce(links.otaUrl);
+      } else if (mode === 'ipa') {
+        if (!links.ipaUrl) return;
+        startBrowserFileDownload(links.ipaUrl, app.name);
       } else {
-        startBrowserFileDownload(launchAction.url, app.name);
+        if (links.otaUrl) {
+          launchItmsServicesForce(links.otaUrl);
+        } else if (links.ipaUrl) {
+          startBrowserFileDownload(links.ipaUrl, app.name);
+        } else {
+          return;
+        }
       }
 
       const nextDownloads = Number(app.downloads || 0) + 1;
@@ -4034,6 +4332,7 @@
           return false;
         }
 
+        const appMeta = extractAppMetadata(app);
         const isFav = favorites.includes(String(app.id));
         const matchFilter =
           currentFilter === 'all'
@@ -4046,7 +4345,9 @@
           !q ||
           (app.name || '').toLowerCase().includes(q) ||
           (app.description || '').toLowerCase().includes(q) ||
-          (app.category || '').toLowerCase().includes(q);
+          (app.category || '').toLowerCase().includes(q) ||
+          (appMeta.bundleId || '').toLowerCase().includes(q) ||
+          (appMeta.version || '').toLowerCase().includes(q);
 
         return matchFilter && matchSearch;
       });
@@ -4065,45 +4366,107 @@
           const isFav = favorites.includes(String(app.id));
           const st = app.status || 'available';
           const meta = getAppStatusMeta(st);
-          const btnClass =
+          const links = resolveAppInstallLinks(app);
+          const appMeta = extractAppMetadata(app);
+          const hasBoth = Boolean(links.otaUrl && links.ipaUrl);
+
+          const statusBtnClass =
             st === 'update_required'
               ? 'install-pill blocked'
               : st === 'unavailable'
               ? 'install-pill unavailable'
-              : 'install-pill';
+              : '';
+
           const catLabel = getLocalizedCategoryLabel(app.category);
           const descLabel = getLocalizedDescription(app.description);
 
-          return `
-            <div class="app-row" onclick="triggerAppInstall('${escapeAttr(app.id)}', event)">
-              <img
-                class="app-thumb"
-                src="${escapeAttr(app.icon_url || fallbackIcon)}"
-                alt="${escapeAttr(app.name)}"
-                onerror="this.src='${fallbackIcon}'"
-              />
-              <div class="app-body">
-                <div class="app-name-line">
-                  <span class="app-name-text">${escapeHtml(app.name)}</span>
-                  <span class="app-status-badge ${escapeAttr(st)}">${escapeHtml(meta.label)}</span>
-                </div>
-                <div class="app-sub">${escapeHtml(descLabel)}</div>
-                <div class="app-meta-row">
-                  ${app.category ? `<span class="app-cat-chip">${escapeHtml(catLabel)}</span>` : ''}
-                  <span class="app-dl-chip">&#8681; ${escapeHtml(formatDownloadCount(app.downloads))}</span>
-                </div>
+          const techMetaHtml = (appMeta.version || appMeta.bundleId || appMeta.updatedDate)
+            ? `
+              <div class="app-tech-meta">
+                ${appMeta.version ? `<span class="app-tech-pill">v${escapeHtml(appMeta.version)}</span>` : ''}
+                ${appMeta.updatedDate ? `<span class="app-tech-pill">${escapeHtml(appMeta.updatedDate)}</span>` : ''}
+                ${appMeta.bundleId ? `<span class="app-tech-pill bundle">${escapeHtml(appMeta.bundleId)}</span>` : ''}
               </div>
-              <button
-                class="fav-btn ${isFav ? 'active' : ''}"
-                type="button"
-                aria-label="${escapeAttr(t.filterFavorites)}"
-                onclick="toggleFavorite('${escapeAttr(app.id)}', event)"
-              >&#9733;</button>
-              <button
-                class="${btnClass}"
-                type="button"
-                onclick="triggerAppInstall('${escapeAttr(app.id)}', event)"
-              >${escapeHtml(meta.buttonText)}</button>
+            `
+            : '';
+
+          let installButtonsHtml = '';
+          if (!meta.canDownload) {
+            installButtonsHtml = `
+              <div class="app-install-choices single-choice">
+                <button
+                  class="${statusBtnClass}"
+                  type="button"
+                  onclick="triggerAppInstall('${escapeAttr(app.id)}', 'auto', event)"
+                >${escapeHtml(meta.buttonText)}</button>
+              </div>
+            `;
+          } else if (hasBoth) {
+            installButtonsHtml = `
+              <div class="app-install-choices">
+                <button
+                  class="install-pill ota-btn"
+                  type="button"
+                  onclick="triggerAppInstall('${escapeAttr(app.id)}', 'ota', event)"
+                >${escapeHtml(t.installOtaBtn)}</button>
+                <button
+                  class="install-pill ipa-btn"
+                  type="button"
+                  onclick="triggerAppInstall('${escapeAttr(app.id)}', 'ipa', event)"
+                >${escapeHtml(t.downloadIpaBtn)}</button>
+              </div>
+            `;
+          } else if (links.otaUrl) {
+            installButtonsHtml = `
+              <div class="app-install-choices single-choice">
+                <button
+                  class="install-pill ota-btn"
+                  type="button"
+                  onclick="triggerAppInstall('${escapeAttr(app.id)}', 'ota', event)"
+                >${escapeHtml(t.installOtaBtn)}</button>
+              </div>
+            `;
+          } else {
+            installButtonsHtml = `
+              <div class="app-install-choices single-choice">
+                <button
+                  class="install-pill ipa-btn"
+                  type="button"
+                  onclick="triggerAppInstall('${escapeAttr(app.id)}', 'ipa', event)"
+                >${escapeHtml(t.downloadIpaBtn)}</button>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="app-row">
+              <div class="app-row-top">
+                <img
+                  class="app-thumb"
+                  src="${escapeAttr(app.icon_url || fallbackIcon)}"
+                  alt="${escapeAttr(app.name)}"
+                  onerror="this.src='${fallbackIcon}'"
+                />
+                <div class="app-body">
+                  <div class="app-name-line">
+                    <span class="app-name-text">${escapeHtml(app.name)}</span>
+                    <span class="app-status-badge ${escapeAttr(st)}">${escapeHtml(meta.label)}</span>
+                  </div>
+                  <div class="app-sub">${escapeHtml(descLabel)}</div>
+                  ${techMetaHtml}
+                  <div class="app-meta-row">
+                    ${app.category ? `<span class="app-cat-chip">${escapeHtml(catLabel)}</span>` : ''}
+                    <span class="app-dl-chip">&#8681; ${escapeHtml(formatDownloadCount(app.downloads))}</span>
+                  </div>
+                </div>
+                <button
+                  class="fav-btn ${isFav ? 'active' : ''}"
+                  type="button"
+                  aria-label="${escapeAttr(t.filterFavorites)}"
+                  onclick="toggleFavorite('${escapeAttr(app.id)}', event)"
+                >&#9733;</button>
+              </div>
+              ${installButtonsHtml}
             </div>
           `;
         })
@@ -4394,6 +4757,13 @@
       feedback.textContent = '...';
 
       const appName = document.getElementById('newAppName').value.trim();
+      const manifestUrl = document.getElementById('newAppManifestUrl').value.trim();
+      const directIpaUrl = document.getElementById('newAppIpaUrl').value.trim();
+
+      if (!manifestUrl && !directIpaUrl) {
+        feedback.textContent = 'Ajoute au moins un lien OTA (manifest.plist) ou un lien .IPA.';
+        return;
+      }
 
       const payload = {
         name: appName,
@@ -4402,7 +4772,7 @@
         category: document.getElementById('newAppCategory').value,
         status: document.getElementById('newAppStatus').value,
         icon_url: document.getElementById('newAppIcon').value.trim() || null,
-        ipa_url: document.getElementById('newAppIpaUrl').value.trim(),
+        ipa_url: manifestUrl || directIpaUrl,
         is_vip: false,
         is_published: true
       };
