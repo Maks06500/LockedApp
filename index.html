@@ -1870,8 +1870,9 @@
     ];
     const CAROUSEL_INTERVAL_MS = 3800;
 
-    // Lien itms-services:// direct vers le manifest.plist pour Osign
-    const OSIGN_ITMS_LINK = 'itms-services://?action=download-manifest&url=https%3A%2F%2Fpub-8a6b6935e5cb445393df311d83f022c0.r2.dev%2Fmanifest.plist';
+    // URL exacte du manifeste sur R2 et lien itms-services:// correspondant pour Osign
+    const OSIGN_MANIFEST_URL = 'https://pub-8a6b6935e5cb445393df311d83f022c0.r2.dev/manifest.plist%20.xml';
+    const OSIGN_ITMS_LINK = `itms-services://?action=download-manifest&url=${encodeURIComponent(OSIGN_MANIFEST_URL)}`;
     const DIRECT_INSTALL_OVERRIDES = {
       'osign': OSIGN_ITMS_LINK
     };
