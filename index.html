@@ -797,7 +797,6 @@
       margin-top: 4px;
     }
 
-    /* Métadonnées visibles sur chaque carte d'app */
     .app-tech-meta {
       display: flex;
       flex-wrap: wrap;
@@ -874,7 +873,6 @@
       color: #fbbf24;
     }
 
-    /* Double choix d'installation par fiche (OTA + .IPA) */
     .app-install-choices {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -942,12 +940,6 @@
       border: 1px solid rgba(239, 68, 68, 0.35);
     }
 
-    .install-pill.disabled-choice {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    /* Section d'aide intégrée sur le site */
     .integrated-help-section {
       margin-top: 22px;
       padding: 16px;
@@ -2766,7 +2758,6 @@
       'e-sign': ESIGN_ITMS_LINK
     };
 
-    // Métadonnées connues & liens de secours par nom d'application
     const KNOWN_APP_EXTRAS = {
       'last day on earth': {
         version: '1.54.2',
@@ -2777,6 +2768,11 @@
         version: '1.54.2',
         bundleId: 'zombie.survival.craft.z',
         ipaUrl: 'https://github.com/Maks06500/LockedApp/releases/download/1.54.2/Last.Day.On.Earth.Survival._1.54.2_1796701762.ipa'
+      },
+      'substance syndicate': {
+        version: '10.1',
+        bundleId: 'com.Blingames.TheScheduleVProject',
+        ipaUrl: 'https://github.com/Maks06500/LockedApp/releases/download/10.1/Substance.Syndicate.Tycoon.V._10.1_1796704170.ipa'
       },
       'substance syndicate tycoon v': {
         version: '10.1',
@@ -3857,10 +3853,12 @@
       renderFounderManageList();
     }
 
+    // Sauvegarde fiable de l'URL .IPA ou manifest.plist dans Supabase
     async function saveEditedAppAsFounder(appId) {
       if (!isCurrentUserFounder()) return;
       const feedback = document.getElementById('founderRemoveFeedback');
       feedback.classList.remove('ok');
+      feedback.textContent = '...';
 
       const nameVal = (document.getElementById(`editName_${appId}`)?.value || '').trim();
       const descVal = (document.getElementById(`editDesc_${appId}`)?.value || '').trim();
@@ -3869,10 +3867,21 @@
       const versionVal = (document.getElementById(`editVersion_${appId}`)?.value || '').trim() || null;
       const bundleVal = (document.getElementById(`editBundle_${appId}`)?.value || '').trim() || null;
       const iconVal = (document.getElementById(`editIcon_${appId}`)?.value || '').trim() || null;
-      const manifestVal = (document.getElementById(`editManifest_${appId}`)?.value || '').trim() || null;
-      const ipaVal = (document.getElementById(`editIpa_${appId}`)?.value || '').trim() || null;
+      const manifestVal = normalizeHttpsUrl((document.getElementById(`editManifest_${appId}`)?.value || '').trim());
+      const ipaVal = normalizeHttpsUrl((document.getElementById(`editIpa_${appId}`)?.value || '').trim());
 
-      if (!nameVal || (!manifestVal && !ipaVal)) return;
+      if (!nameVal) {
+        feedback.textContent = 'Le nom de l’application est requis.';
+        return;
+      }
+
+      const existing = appsData.find((a) => String(a.id) === String(appId)) || {};
+      const chosenUrl = ipaVal || manifestVal || normalizeHttpsUrl(existing.ipa_url || '');
+
+      if (!chosenUrl) {
+        feedback.textContent = 'Renseigne un lien .IPA ou un lien OTA.';
+        return;
+      }
 
       const updatePayload = {
         name: nameVal,
@@ -3880,28 +3889,43 @@
         category: catVal,
         status: statusVal,
         icon_url: iconVal,
-        ipa_url: manifestVal || ipaVal
+        ipa_url: chosenUrl,
+        updated_at: new Date().toISOString()
       };
 
-      const existing = appsData.find((a) => String(a.id) === String(appId)) || {};
       if ('version' in existing) updatePayload.version = versionVal;
       if ('bundle_id' in existing) updatePayload.bundle_id = bundleVal;
-      if ('direct_ipa_url' in existing) updatePayload.direct_ipa_url = ipaVal;
+      if ('direct_ipa_url' in existing) updatePayload.direct_ipa_url = ipaVal || null;
+      if ('manifest_url' in existing) updatePayload.manifest_url = manifestVal || null;
 
-      const { error } = await supabaseClient
+      const { data: updatedRow, error } = await supabaseClient
         .from('applications')
         .update(updatePayload)
-        .eq('id', appId);
+        .eq('id', appId)
+        .select('*')
+        .single();
 
       if (error) {
-        feedback.textContent = error.message;
+        feedback.textContent = `Erreur Supabase : ${error.message}`;
         return;
       }
 
+      appsData = appsData.map((item) =>
+        String(item.id) === String(appId)
+          ? {
+              ...item,
+              ...(updatedRow || updatePayload),
+              ipa_url: updatedRow?.ipa_url ?? chosenUrl,
+              direct_ipa_url: ipaVal || item.direct_ipa_url || null,
+              manifest_url: manifestVal || item.manifest_url || null
+            }
+          : item
+      );
+
       editingAppId = null;
       feedback.classList.add('ok');
-      feedback.textContent = 'OK';
-      await fetchApps();
+      feedback.textContent = 'Enregistré avec succès.';
+      renderAppsList();
       renderFounderManageList();
     }
 
@@ -4134,10 +4158,10 @@
     }
 
     function normalizeHttpsUrl(rawUrl) {
-      const clean = String(rawUrl || '').trim();
+      const clean = String(rawUrl || '').trim().replace(/[\r\n]+/g, '');
       if (!clean) return '';
       const fixedScheme = clean.replace(/^https:\/\//i, 'https://');
-      if (/^https?:\/\//i.test(fixedScheme)) return fixedScheme;
+      if (/^(https?:\/\/|itms-services:\/\/)/i.test(fixedScheme)) return fixedScheme;
       if (/^[a-z0-9.-]+\.[a-z]{2,}\//i.test(fixedScheme)) {
         return `https://${fixedScheme}`;
       }
@@ -4159,15 +4183,16 @@
 
     function buildItmsServicesUrl(manifestHttpsUrl) {
       const cleanManifestUrl = normalizeHttpsUrl(manifestHttpsUrl);
+      if (/^itms-services:/i.test(cleanManifestUrl)) return cleanManifestUrl;
       if (!/^https:\/\//i.test(cleanManifestUrl)) return '';
       return `itms-services://?action=download-manifest&url=${encodeURIComponent(cleanManifestUrl)}`;
     }
 
-    // Résolution des 2 modes d'installation par fiche : OTA (itms-services) et .IPA direct
     function resolveAppInstallLinks(app) {
       const appKey = String(app.name || '').trim().toLowerCase();
       const known = KNOWN_APP_EXTRAS[appKey] || {};
       const primaryUrl = normalizeHttpsUrl(app.ipa_url || '');
+      const manifestFieldUrl = normalizeHttpsUrl(app.manifest_url || '');
       const secondaryIpaUrl = normalizeHttpsUrl(app.direct_ipa_url || known.ipaUrl || '');
 
       let otaUrl = '';
@@ -4185,6 +4210,8 @@
         }
       } else if (DIRECT_INSTALL_OVERRIDES[appKey]) {
         otaUrl = DIRECT_INSTALL_OVERRIDES[appKey].trim();
+      } else if (manifestFieldUrl) {
+        otaUrl = buildItmsServicesUrl(manifestFieldUrl);
       } else if (/^itms-services:/i.test(primaryUrl)) {
         otaUrl = primaryUrl;
       } else if (/^https:\/\//i.test(primaryUrl) && isManifestUrl(primaryUrl)) {
@@ -4202,7 +4229,6 @@
       return { otaUrl, ipaUrl };
     }
 
-    // Extraction des métadonnées visibles sur chaque carte d'app
     function extractAppMetadata(app) {
       const appKey = String(app.name || '').trim().toLowerCase();
       const known = KNOWN_APP_EXTRAS[appKey] || {};
@@ -4757,8 +4783,8 @@
       feedback.textContent = '...';
 
       const appName = document.getElementById('newAppName').value.trim();
-      const manifestUrl = document.getElementById('newAppManifestUrl').value.trim();
-      const directIpaUrl = document.getElementById('newAppIpaUrl').value.trim();
+      const manifestUrl = normalizeHttpsUrl(document.getElementById('newAppManifestUrl').value.trim());
+      const directIpaUrl = normalizeHttpsUrl(document.getElementById('newAppIpaUrl').value.trim());
 
       if (!manifestUrl && !directIpaUrl) {
         feedback.textContent = 'Ajoute au moins un lien OTA (manifest.plist) ou un lien .IPA.';
@@ -4772,7 +4798,7 @@
         category: document.getElementById('newAppCategory').value,
         status: document.getElementById('newAppStatus').value,
         icon_url: document.getElementById('newAppIcon').value.trim() || null,
-        ipa_url: manifestUrl || directIpaUrl,
+        ipa_url: directIpaUrl || manifestUrl,
         is_vip: false,
         is_published: true
       };
