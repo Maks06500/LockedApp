@@ -4146,9 +4146,13 @@
       renderFounderManageList();
     }
 
+    function sanitizeRawLinkPreservingAll(rawValue) {
+      return String(rawValue || '').trim().replace(/[\r\n]+/g, '');
+    }
+
     function encodeDualLinksForStorage(otaTarget, ipaVal) {
-      const cleanOta = String(otaTarget || '').trim();
-      const cleanIpa = String(ipaVal || '').trim();
+      const cleanOta = sanitizeRawLinkPreservingAll(otaTarget);
+      const cleanIpa = sanitizeRawLinkPreservingAll(ipaVal);
       if (cleanOta && cleanIpa) {
         return `OTA:${cleanOta}|IPA:${cleanIpa}`;
       }
@@ -4156,13 +4160,13 @@
     }
 
     function parseDualLinksFromStorage(rawValue) {
-      const raw = String(rawValue || '').trim();
+      const raw = sanitizeRawLinkPreservingAll(rawValue);
       if (!raw) return { otaRaw: '', ipaRaw: '' };
       const dualMatch = raw.match(/^OTA:([\s\S]*?)\|IPA:([\s\S]*)$/i);
       if (dualMatch) {
         return {
-          otaRaw: normalizeHttpsUrl(dualMatch[1].trim()),
-          ipaRaw: normalizeHttpsUrl(dualMatch[2].trim())
+          otaRaw: sanitizeRawLinkPreservingAll(dualMatch[1]),
+          ipaRaw: sanitizeRawLinkPreservingAll(dualMatch[2])
         };
       }
       return { otaRaw: '', ipaRaw: '' };
@@ -4181,8 +4185,13 @@
       const versionVal = (document.getElementById(`editVersion_${appId}`)?.value || '').trim() || null;
       const sizeVal = (document.getElementById(`editSize_${appId}`)?.value || '').trim() || null;
       const iconVal = (document.getElementById(`editIcon_${appId}`)?.value || '').trim() || null;
-      const manifestVal = normalizeHttpsUrl((document.getElementById(`editManifest_${appId}`)?.value || '').trim());
-      const ipaVal = normalizeHttpsUrl((document.getElementById(`editIpa_${appId}`)?.value || '').trim());
+
+      // Conserve la valeur exacte saisie par l'utilisateur sans tronquer ni modifier l'URL OTA
+      const manifestRawInput = sanitizeRawLinkPreservingAll(document.getElementById(`editManifest_${appId}`)?.value || '');
+      const ipaRawInput = sanitizeRawLinkPreservingAll(document.getElementById(`editIpa_${appId}`)?.value || '');
+
+      const manifestVal = manifestRawInput;
+      const ipaVal = ipaRawInput;
 
       if (!nameVal) {
         feedback.textContent = 'Le nom de l’application est requis.';
@@ -4191,7 +4200,7 @@
 
       const existing = appsData.find((a) => String(a.id) === String(appId)) || {};
       const otaTarget = manifestVal ? (buildItmsServicesUrl(manifestVal) || manifestVal) : '';
-      const chosenUrl = encodeDualLinksForStorage(otaTarget, ipaVal) || normalizeHttpsUrl(existing.ipa_url || '');
+      const chosenUrl = encodeDualLinksForStorage(otaTarget, ipaVal) || sanitizeRawLinkPreservingAll(existing.ipa_url || '');
 
       if (!chosenUrl) {
         feedback.textContent = 'Renseigne un lien .IPA ou un lien OTA.';
@@ -4205,13 +4214,13 @@
         status: statusVal,
         icon_url: iconVal,
         ipa_url: chosenUrl,
+        direct_ipa_url: ipaVal || null,
+        manifest_url: manifestVal || null,
         updated_at: new Date().toISOString()
       };
 
-      if ('version' in existing) updatePayload.version = versionVal;
-      if ('file_size' in existing) updatePayload.file_size = sizeVal;
-      if ('direct_ipa_url' in existing) updatePayload.direct_ipa_url = ipaVal || null;
-      if ('manifest_url' in existing) updatePayload.manifest_url = manifestVal || null;
+      if ('version' in existing || versionVal !== null) updatePayload.version = versionVal;
+      if ('file_size' in existing || sizeVal !== null) updatePayload.file_size = sizeVal;
 
       let { data: updatedRow, error } = await supabaseClient
         .from('applications')
@@ -4245,8 +4254,8 @@
               ...(updatedRow || updatePayload),
               file_size: updatedRow?.file_size ?? sizeVal,
               ipa_url: updatedRow?.ipa_url ?? chosenUrl,
-              direct_ipa_url: ipaVal || null,
-              manifest_url: manifestVal || null
+              direct_ipa_url: updatedRow?.direct_ipa_url ?? (ipaVal || null),
+              manifest_url: updatedRow?.manifest_url ?? (manifestVal || null)
             }
           : item
       );
@@ -4351,7 +4360,7 @@
                       </div>
                       <div>
                         <label class="auth-label" for="editManifest_${escapeAttr(app.id)}">Lien OTA (manifest.plist URL ou itms-services://)</label>
-                        <input class="auth-input" type="text" id="editManifest_${escapeAttr(app.id)}" value="${escapeAttr(links.otaUrl || '')}" />
+                        <input class="auth-input" type="text" id="editManifest_${escapeAttr(app.id)}" value="${escapeAttr(links.otaRawInput || links.otaUrl || '')}" />
                       </div>
                       <div>
                         <label class="auth-label" for="editIpa_${escapeAttr(app.id)}">Lien direct .IPA</label>
@@ -4487,12 +4496,13 @@
     }
 
     function normalizeHttpsUrl(rawUrl) {
-      const clean = String(rawUrl || '').trim().replace(/[\r\n]+/g, '');
+      const clean = sanitizeRawLinkPreservingAll(rawUrl);
       if (!clean) return '';
+      if (/^itms-services:/i.test(clean)) return clean;
       const fixedScheme = clean
         .replace(/^https:\/\//i, 'https://')
         .replace(/^http:\/\//i, 'https://');
-      if (/^(https:\/\/|itms-services:\/\/)/i.test(fixedScheme)) return fixedScheme;
+      if (/^https:\/\//i.test(fixedScheme)) return fixedScheme;
       if (/^[a-z0-9.-]+\.[a-z]{2,}\//i.test(fixedScheme)) {
         return `https://${fixedScheme}`;
       }
@@ -4519,31 +4529,19 @@
     }
 
     function normalizeItmsServicesUrl(rawUrl) {
-      const clean = normalizeHttpsUrl(rawUrl);
+      const clean = sanitizeRawLinkPreservingAll(rawUrl);
       if (!clean) return '';
 
       if (/^itms-services:/i.test(clean)) {
-        const urlParamMatch = clean.match(/[?&]url=([^&]+)/i);
-        if (urlParamMatch && urlParamMatch[1]) {
-          let extractedManifest = urlParamMatch[1].trim();
-          try {
-            if (/^https%3A/i.test(extractedManifest)) {
-              extractedManifest = decodeURIComponent(extractedManifest);
-            }
-          } catch (_) {}
-          const httpsManifest = normalizeHttpsUrl(extractedManifest);
-          if (/^https:\/\//i.test(httpsManifest)) {
-            return `itms-services://?action=download-manifest&url=${encodeURIComponent(httpsManifest)}`;
-          }
-        }
         return clean;
       }
 
-      if (/^https:\/\//i.test(clean)) {
-        return `itms-services://?action=download-manifest&url=${encodeURIComponent(clean)}`;
+      const normalizedHttps = normalizeHttpsUrl(clean);
+      if (/^https:\/\//i.test(normalizedHttps)) {
+        return `itms-services://?action=download-manifest&url=${encodeURIComponent(normalizedHttps)}`;
       }
 
-      return '';
+      return clean;
     }
 
     function buildItmsServicesUrl(manifestHttpsUrl) {
@@ -4554,48 +4552,58 @@
       const appKey = String(app.name || '').trim().toLowerCase();
       const known = KNOWN_APP_EXTRAS[appKey] || {};
       const parsedDual = parseDualLinksFromStorage(app.ipa_url || '');
-      const primaryUrl = parsedDual.otaRaw || parsedDual.ipaRaw ? '' : normalizeHttpsUrl(app.ipa_url || '');
-      const manifestFieldUrl = normalizeHttpsUrl(app.manifest_url || app.ota_url || '');
-      const secondaryIpaUrl = normalizeHttpsUrl(app.direct_ipa_url || known.ipaUrl || '');
+      const primaryUrl = parsedDual.otaRaw || parsedDual.ipaRaw ? '' : sanitizeRawLinkPreservingAll(app.ipa_url || '');
+      const manifestFieldUrl = sanitizeRawLinkPreservingAll(app.manifest_url || app.ota_url || '');
+      const secondaryIpaUrl = sanitizeRawLinkPreservingAll(app.direct_ipa_url || known.ipaUrl || '');
 
+      let otaRawInput = '';
       let otaUrl = '';
       let ipaUrl = '';
 
       if (appKey === 'osign') {
-        otaUrl = normalizeItmsServicesUrl(parsedDual.otaRaw || manifestFieldUrl || primaryUrl || OSIGN_ITMS_LINK);
+        otaRawInput = parsedDual.otaRaw || manifestFieldUrl || primaryUrl || OSIGN_ITMS_LINK;
+        otaUrl = normalizeItmsServicesUrl(otaRawInput);
       } else if (appKey === 'esign' || appKey === 'e-sign') {
         if (parsedDual.otaRaw) {
-          otaUrl = normalizeItmsServicesUrl(parsedDual.otaRaw);
+          otaRawInput = parsedDual.otaRaw;
+          otaUrl = normalizeItmsServicesUrl(otaRawInput);
         } else if (manifestFieldUrl) {
-          otaUrl = normalizeItmsServicesUrl(manifestFieldUrl);
+          otaRawInput = manifestFieldUrl;
+          otaUrl = normalizeItmsServicesUrl(otaRawInput);
         } else if (primaryUrl && isOtaOrManifestUrl(primaryUrl)) {
-          otaUrl = normalizeItmsServicesUrl(primaryUrl) || ESIGN_ITMS_LINK;
+          otaRawInput = primaryUrl;
+          otaUrl = normalizeItmsServicesUrl(otaRawInput) || ESIGN_ITMS_LINK;
         } else {
+          otaRawInput = ESIGN_ITMS_LINK;
           otaUrl = ESIGN_ITMS_LINK;
         }
       } else if (DIRECT_INSTALL_OVERRIDES[appKey]) {
-        otaUrl = normalizeItmsServicesUrl(DIRECT_INSTALL_OVERRIDES[appKey]);
+        otaRawInput = DIRECT_INSTALL_OVERRIDES[appKey];
+        otaUrl = normalizeItmsServicesUrl(otaRawInput);
       } else if (parsedDual.otaRaw) {
-        otaUrl = normalizeItmsServicesUrl(parsedDual.otaRaw);
+        otaRawInput = parsedDual.otaRaw;
+        otaUrl = normalizeItmsServicesUrl(otaRawInput);
       } else if (manifestFieldUrl) {
-        otaUrl = normalizeItmsServicesUrl(manifestFieldUrl);
+        otaRawInput = manifestFieldUrl;
+        otaUrl = normalizeItmsServicesUrl(otaRawInput);
       } else if (isOtaOrManifestUrl(primaryUrl)) {
-        otaUrl = normalizeItmsServicesUrl(primaryUrl);
+        otaRawInput = primaryUrl;
+        otaUrl = normalizeItmsServicesUrl(otaRawInput);
       }
 
       if (parsedDual.ipaRaw) {
-        ipaUrl = parsedDual.ipaRaw;
+        ipaUrl = normalizeHttpsUrl(parsedDual.ipaRaw);
       } else if (secondaryIpaUrl && isDirectIpaFileUrl(secondaryIpaUrl)) {
-        ipaUrl = secondaryIpaUrl;
+        ipaUrl = normalizeHttpsUrl(secondaryIpaUrl);
       } else if (primaryUrl && isDirectIpaFileUrl(primaryUrl)) {
-        ipaUrl = primaryUrl;
-      } else if (secondaryIpaUrl && /^https:\/\//i.test(secondaryIpaUrl) && !isOtaOrManifestUrl(secondaryIpaUrl)) {
-        ipaUrl = secondaryIpaUrl;
-      } else if (primaryUrl && !isOtaOrManifestUrl(primaryUrl) && /^https:\/\//i.test(primaryUrl)) {
-        ipaUrl = primaryUrl;
+        ipaUrl = normalizeHttpsUrl(primaryUrl);
+      } else if (secondaryIpaUrl && !isOtaOrManifestUrl(secondaryIpaUrl)) {
+        ipaUrl = normalizeHttpsUrl(secondaryIpaUrl);
+      } else if (primaryUrl && !isOtaOrManifestUrl(primaryUrl)) {
+        ipaUrl = normalizeHttpsUrl(primaryUrl);
       }
 
-      return { otaUrl, ipaUrl };
+      return { otaRawInput, otaUrl, ipaUrl };
     }
 
     function extractAppMetadata(app) {
@@ -5174,8 +5182,8 @@
       const appName = document.getElementById('newAppName').value.trim();
       const versionVal = document.getElementById('newAppVersion').value.trim() || null;
       const fileSizeVal = document.getElementById('newAppSize').value.trim() || null;
-      const manifestUrl = normalizeHttpsUrl(document.getElementById('newAppManifestUrl').value.trim());
-      const directIpaUrl = normalizeHttpsUrl(document.getElementById('newAppIpaUrl').value.trim());
+      const manifestUrl = sanitizeRawLinkPreservingAll(document.getElementById('newAppManifestUrl').value || '');
+      const directIpaUrl = sanitizeRawLinkPreservingAll(document.getElementById('newAppIpaUrl').value || '');
 
       if (!manifestUrl && !directIpaUrl) {
         feedback.textContent = 'Ajoute au moins un lien OTA (manifest.plist) ou un lien .IPA.';
@@ -5193,6 +5201,8 @@
         file_size: fileSizeVal,
         icon_url: document.getElementById('newAppIcon').value.trim() || null,
         ipa_url: encodeDualLinksForStorage(otaTarget, directIpaUrl),
+        manifest_url: manifestUrl || null,
+        direct_ipa_url: directIpaUrl || null,
         is_vip: false,
         is_published: true
       };
