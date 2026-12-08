@@ -2516,8 +2516,14 @@
 
     const OSIGN_MANIFEST_URL = 'https://pub-8a6b6935e5cb445393df311d83f022c0.r2.dev/manifest.plist%20.xml';
     const OSIGN_ITMS_LINK = `itms-services://?action=download-manifest&url=${encodeURIComponent(OSIGN_MANIFEST_URL)}`;
+
+    const ESIGN_MANIFEST_URL = 'https://pub-cb9b71c3e76d4358b7033b1127752235.r2.dev/manifest.plist%205.xml';
+    const ESIGN_ITMS_LINK = `itms-services://?action=download-manifest&url=${encodeURIComponent(ESIGN_MANIFEST_URL)}`;
+
     const DIRECT_INSTALL_OVERRIDES = {
-      'osign': OSIGN_ITMS_LINK
+      'osign': OSIGN_ITMS_LINK,
+      'esign': ESIGN_ITMS_LINK,
+      'e-sign': ESIGN_ITMS_LINK
     };
 
     const SIGNING_GUIDES_BY_LANG = {
@@ -3853,17 +3859,34 @@
     function normalizeHttpsUrl(rawUrl) {
       const clean = String(rawUrl || '').trim();
       if (!clean) return '';
-      if (/^https?:\/\//i.test(clean)) return clean;
-      if (/^[a-z0-9.-]+\.[a-z]{2,}\//i.test(clean)) {
-        return `https://${clean}`;
+      const fixedScheme = clean.replace(/^https:\/\//i, 'https://');
+      if (/^https?:\/\//i.test(fixedScheme)) return fixedScheme;
+      if (/^[a-z0-9.-]+\.[a-z]{2,}\//i.test(fixedScheme)) {
+        return `https://${fixedScheme}`;
       }
-      return clean;
+      return fixedScheme;
+    }
+
+    function isManifestUrl(url) {
+      const clean = String(url || '').trim().toLowerCase();
+      return (
+        /\.plist(\?|%20|\s|\.xml|$)/i.test(clean) ||
+        clean.includes('manifest.plist')
+      );
     }
 
     function resolveAppSourceUrl(app) {
       const appKey = String(app.name || '').trim().toLowerCase();
       if (appKey === 'osign') {
         return OSIGN_ITMS_LINK;
+      }
+      if (appKey === 'esign' || appKey === 'e-sign') {
+        const customUrl = normalizeHttpsUrl(app.ipa_url || '');
+        if (/^itms-services:/i.test(customUrl)) return customUrl;
+        if (customUrl && isManifestUrl(customUrl)) {
+          return buildItmsServicesUrl(customUrl) || ESIGN_ITMS_LINK;
+        }
+        return ESIGN_ITMS_LINK;
       }
       if (DIRECT_INSTALL_OVERRIDES[appKey]) {
         return DIRECT_INSTALL_OVERRIDES[appKey].trim();
@@ -3944,6 +3967,19 @@
         return;
       }
 
+      if (appKey === 'esign' || appKey === 'e-sign') {
+        const esignTarget = resolveAppSourceUrl(app) || ESIGN_ITMS_LINK;
+        launchItmsServicesForce(esignTarget);
+        const nextDownloads = Number(app.downloads || 0) + 1;
+        app.downloads = nextDownloads;
+        renderAppsList();
+        await supabaseClient
+          .from('applications')
+          .update({ downloads: nextDownloads })
+          .eq('id', app.id);
+        return;
+      }
+
       const sourceUrl = resolveAppSourceUrl(app);
       if (!sourceUrl) return;
       if (isGithubUrl(sourceUrl)) return;
@@ -3952,7 +3988,7 @@
 
       if (/^itms-services:/i.test(sourceUrl)) {
         launchAction = { type: 'itms', url: sourceUrl };
-      } else if (/^https:\/\/[^\s?#]+\.plist(\?.*)?$/i.test(sourceUrl)) {
+      } else if (/^https:\/\//i.test(sourceUrl) && isManifestUrl(sourceUrl)) {
         const itmsUrl = buildItmsServicesUrl(sourceUrl);
         if (itmsUrl) {
           launchAction = { type: 'itms', url: itmsUrl };
