@@ -4145,6 +4145,10 @@
       renderFounderManageList();
     }
 
+    function selectPersistedUrl(ipaVal, otaTarget, fallbackExistingUrl) {
+      return ipaVal || otaTarget || fallbackExistingUrl;
+    }
+
     async function saveEditedAppAsFounder(appId) {
       if (!isCurrentUserFounder()) return;
       const feedback = document.getElementById('founderRemoveFeedback');
@@ -4168,7 +4172,7 @@
 
       const existing = appsData.find((a) => String(a.id) === String(appId)) || {};
       const otaTarget = manifestVal ? (buildItmsServicesUrl(manifestVal) || manifestVal) : '';
-      const chosenUrl = otaTarget || ipaVal || normalizeHttpsUrl(existing.ipa_url || '');
+      const chosenUrl = selectPersistedUrl(ipaVal, otaTarget, normalizeHttpsUrl(existing.ipa_url || ''));
 
       if (!chosenUrl) {
         feedback.textContent = 'Renseigne un lien .IPA ou un lien OTA.';
@@ -4531,7 +4535,9 @@
         ipaUrl = secondaryIpaUrl;
       } else if (primaryUrl && isDirectIpaFileUrl(primaryUrl)) {
         ipaUrl = primaryUrl;
-      } else if (primaryUrl && !otaUrl && /^https?:\/\//i.test(primaryUrl)) {
+      } else if (secondaryIpaUrl && /^https?:\/\//i.test(secondaryIpaUrl) && !isOtaOrManifestUrl(secondaryIpaUrl)) {
+        ipaUrl = secondaryIpaUrl;
+      } else if (primaryUrl && !isOtaOrManifestUrl(primaryUrl) && /^https?:\/\//i.test(primaryUrl)) {
         ipaUrl = primaryUrl;
       }
 
@@ -5117,7 +5123,7 @@
         version: versionVal,
         file_size: fileSizeVal,
         icon_url: document.getElementById('newAppIcon').value.trim() || null,
-        ipa_url: otaTarget || directIpaUrl,
+        ipa_url: selectPersistedUrl(directIpaUrl, otaTarget, ''),
         is_vip: false,
         is_published: true
       };
