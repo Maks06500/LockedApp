@@ -1498,7 +1498,7 @@
     <div class="sheet" onclick="event.stopPropagation()" style="max-height: 88vh; overflow-y: auto;">
       <div class="sheet-handle"></div>
       <h3>Signer &amp; installer un fichier IPA</h3>
-      <div class="sheet-subtitle">Télécharge d'abord le fichier <strong>.ipa</strong> dans Safari, puis signe-le avec ton outil préféré.</div>
+      <div class="sheet-subtitle">Installe directement via <strong>itms-services</strong> ou télécharge le fichier <strong>.ipa</strong> dans Safari.</div>
 
       <div class="guide-signer-tabs">
         <button class="guide-tab active" id="guideTabEsign" data-signer="esign" type="button">Esign</button>
@@ -1703,12 +1703,12 @@
         <form id="addAppForm" class="auth-form">
           <div>
             <label class="auth-label" for="newAppName">App Name</label>
-            <input class="auth-input" type="text" id="newAppName" required placeholder="Ex: Spotify" />
+            <input class="auth-input" type="text" id="newAppName" required placeholder="Ex: Osign" />
           </div>
 
           <div>
             <label class="auth-label" for="newAppDesc">Short Description</label>
-            <input class="auth-input" type="text" id="newAppDesc" required placeholder="Ex: Free open access IPA" />
+            <input class="auth-input" type="text" id="newAppDesc" required placeholder="Ex: Installation directe iOS" />
           </div>
 
           <div>
@@ -1722,9 +1722,9 @@
           <div>
             <label class="auth-label" for="newAppStatus">Download Status</label>
             <select class="founder-select" id="newAppStatus" required>
-              <option value="available">Disponible (Téléchargement Safari actif)</option>
-              <option value="update_required">Mise à jour requise (Téléchargement bloqué)</option>
-              <option value="unavailable">Indisponible (Téléchargement bloqué)</option>
+              <option value="available">Disponible (Installation active)</option>
+              <option value="update_required">Mise à jour requise (Installation bloquée)</option>
+              <option value="unavailable">Indisponible (Installation bloquée)</option>
             </select>
           </div>
 
@@ -1734,8 +1734,8 @@
           </div>
 
           <div>
-            <label class="auth-label" for="newAppIpaUrl">Direct IPA URL (.ipa)</label>
-            <input class="auth-input" type="text" id="newAppIpaUrl" required placeholder="https://.../fichier.ipa" />
+            <label class="auth-label" for="newAppIpaUrl">Direct IPA URL (.ipa) ou manifest.plist URL</label>
+            <input class="auth-input" type="text" id="newAppIpaUrl" required placeholder="https://.../manifest.plist ou https://.../fichier.ipa" />
           </div>
 
           <p class="auth-feedback" id="founderFeedback"></p>
@@ -1870,50 +1870,52 @@
     ];
     const CAROUSEL_INTERVAL_MS = 3800;
 
-    // Remplacez ici tout lien GitHub éventuel par votre lien direct HTTPS (.ipa)
-    const DIRECT_INSTALL_OVERRIDES = {};
+    // Lien itms-services:// OTA configuré pour Osign sur LockedApps
+    const DIRECT_INSTALL_OVERRIDES = {
+      'osign': 'itms-services://?action=download-manifest&url=https%3A%2F%2Fpub-8a6b6935e5cb445393df311d83f022c0.r2.dev%2Fmanifest.plist'
+    };
 
     const SIGNING_GUIDES = {
       esign: [
         {
-          title: 'Télécharger le fichier .ipa dans Safari',
-          desc: "Appuie sur Installer sur LockedApps, valide le téléchargement dans Safari et attends la fin dans l'onglet Téléchargements."
+          title: 'Installation directe ou téléchargement Safari',
+          desc: "Si l'app utilise un manifest.plist en HTTPS, Safari lance l'installation directe ; sinon il télécharge le fichier .ipa."
         },
         {
-          title: 'Importer dans Esign',
-          desc: "Ouvre l'app Fichiers → Téléchargements, appuie longuement sur le fichier .ipa → Partager → Esign (ou importe-le depuis l'onglet Apps d'Esign)."
+          title: 'Importer dans Esign (si .ipa)',
+          desc: "Ouvre l'app Fichiers → Téléchargements, appuie longuement sur le fichier .ipa → Partager → Esign."
         },
         {
-          title: 'Signer puis installer',
-          desc: 'Sélectionne ton certificat (.p12 + .mobileprovision) dans Esign, lance la signature, puis appuie sur Installer quand la fenêtre iOS apparaît.'
+          title: 'Approuver le certificat sur iPhone',
+          desc: "Si iOS le demande, ouvre Réglages → Général → Gestion de l'appareil et des VPN puis appuie sur Se fier."
         }
       ],
       scarlet: [
         {
-          title: 'Récupérer le .ipa depuis Safari',
-          desc: 'Télécharge le fichier .ipa depuis LockedApps dans Safari, puis vérifie sa présence dans Fichiers → Téléchargements.'
+          title: 'Lancer depuis Safari',
+          desc: "Appuie sur Installer sur LockedApps dans Safari et accepte l'invite iOS."
         },
         {
-          title: 'Ouvrir avec Scarlet / Sideload',
-          desc: "Dans l'app Fichiers, sélectionne le fichier .ipa téléchargé et partage-le vers Scarlet (ou ton gestionnaire d'IPA installé)."
+          title: 'Ou partager le .ipa téléchargé',
+          desc: "Si tu as téléchargé un fichier .ipa, ouvre Fichiers → Téléchargements et partage-le vers ton signer."
         },
         {
           title: "Valider l'installation sur iPhone",
-          desc: "Laisse l'outil signer/installer l'app, puis si iOS le demande, va dans Réglages → Général → Gestion de l'appareil pour faire confiance au profil."
+          desc: "Vérifie l'icône sur l'écran d'accueil et active la confiance développeur dans Réglages si nécessaire."
         }
       ],
       other: [
         {
-          title: 'Télécharger le .ipa brut sans certificat',
-          desc: 'LockedApps envoie directement le fichier .ipa dans Safari pour éviter les erreurs de certificat au téléchargement.'
+          title: 'HTTPS obligatoire pour itms-services',
+          desc: "Pour l'installation directe via itms-services://, le manifest.plist et le fichier .ipa signé doivent tous deux être accessibles en HTTPS."
         },
         {
           title: 'Passer par ton signer ou PC/Mac',
-          desc: 'Ouvre le fichier depuis Fichiers → Téléchargements avec ton outil de signature iOS (Feather, TrollStore, AltStore, Sideloadly, etc.).'
+          desc: 'Pour un fichier .ipa brut, utilise ton outil de signature préféré (Feather, TrollStore, AltStore, Sideloadly, etc.).'
         },
         {
-          title: 'Installer et vérifier Réglages',
-          desc: "Une fois l'app installée, ouvre-la depuis l'écran d'accueil et active la confiance développeur dans Réglages si nécessaire."
+          title: 'Vérifier les réglages iOS',
+          desc: "Après installation, ouvre l'app depuis l'écran d'accueil et approuve le profil dans Réglages si demandé."
         }
       ]
     };
@@ -1927,19 +1929,19 @@
         label: 'Disponible',
         buttonText: 'Installer',
         canDownload: true,
-        blockMessage: "Téléchargement désactivé : cette application n'est pas disponible pour le moment."
+        blockMessage: "Installation désactivée : cette application n'est pas disponible pour le moment."
       },
       update_required: {
         label: 'Mise à jour requise',
         buttonText: 'MAJ requise',
         canDownload: false,
-        blockMessage: 'Téléchargement désactivé : une mise à jour de cette application est requise.'
+        blockMessage: 'Installation désactivée : une mise à jour de cette application est requise.'
       },
       unavailable: {
         label: 'Indisponible',
         buttonText: 'Indisponible',
         canDownload: false,
-        blockMessage: 'Téléchargement désactivé : cette application est actuellement indisponible.'
+        blockMessage: 'Installation désactivée : cette application est actuellement indisponible.'
       }
     };
 
@@ -1953,21 +1955,21 @@
         label: 'Online',
         badgeIcon: '✓',
         color: '#22c55e',
-        desc: 'Everything works. Direct IPA downloads are available for everyone.'
+        desc: 'Everything works. Direct IPA installs and downloads are available.'
       },
       {
         key: 'partial',
         label: 'Partial',
         badgeIcon: '!',
         color: '#f59e0b',
-        desc: 'Works for some users, down for others. If a download fails, try again later or on another network.'
+        desc: 'Works for some users, down for others. If an install fails, try again later or on another network.'
       },
       {
         key: 'revoked',
         label: 'Revoked',
         badgeIcon: '✕',
         color: '#ef4444',
-        desc: 'Downloads are temporarily paused.'
+        desc: 'Installations are temporarily paused.'
       },
       {
         key: 'offline',
@@ -2455,9 +2457,9 @@
                 class="founder-select"
                 onchange="updateAppStatusAsStaff('${escapeAttr(app.id)}', this.value, 'admin')"
               >
-                <option value="available" ${st === 'available' ? 'selected' : ''}>Disponible (Téléchargement Safari actif)</option>
-                <option value="update_required" ${st === 'update_required' ? 'selected' : ''}>Mise à jour requise (Téléchargement bloqué)</option>
-                <option value="unavailable" ${st === 'unavailable' ? 'selected' : ''}>Indisponible (Téléchargement bloqué)</option>
+                <option value="available" ${st === 'available' ? 'selected' : ''}>Disponible (Installation active)</option>
+                <option value="update_required" ${st === 'update_required' ? 'selected' : ''}>Mise à jour requise (Installation bloquée)</option>
+                <option value="unavailable" ${st === 'unavailable' ? 'selected' : ''}>Indisponible (Installation bloquée)</option>
               </select>
             </div>
           `;
@@ -2671,7 +2673,7 @@
       const ipaVal = (document.getElementById(`editIpa_${appId}`)?.value || '').trim();
 
       if (!nameVal || !ipaVal) {
-        feedback.textContent = "Le nom et l'URL directe .ipa sont requis.";
+        feedback.textContent = "Le nom et l'URL (.ipa ou manifest.plist) sont requis.";
         return;
       }
 
@@ -2747,9 +2749,9 @@
                 class="founder-select"
                 onchange="updateAppStatusAsStaff('${escapeAttr(app.id)}', this.value, 'founder')"
               >
-                <option value="available" ${st === 'available' ? 'selected' : ''}>Disponible (Téléchargement Safari actif)</option>
-                <option value="update_required" ${st === 'update_required' ? 'selected' : ''}>Mise à jour requise (Téléchargement bloqué)</option>
-                <option value="unavailable" ${st === 'unavailable' ? 'selected' : ''}>Indisponible (Téléchargement bloqué)</option>
+                <option value="available" ${st === 'available' ? 'selected' : ''}>Disponible (Installation active)</option>
+                <option value="update_required" ${st === 'update_required' ? 'selected' : ''}>Mise à jour requise (Installation bloquée)</option>
+                <option value="unavailable" ${st === 'unavailable' ? 'selected' : ''}>Indisponible (Installation bloquée)</option>
               </select>
               ${
                 isEditing
@@ -2783,7 +2785,7 @@
                         <input class="auth-input" type="url" id="editIcon_${escapeAttr(app.id)}" value="${escapeAttr(app.icon_url || '')}" />
                       </div>
                       <div>
-                        <label class="auth-label" for="editIpa_${escapeAttr(app.id)}">Direct IPA URL (.ipa)</label>
+                        <label class="auth-label" for="editIpa_${escapeAttr(app.id)}">Direct IPA URL (.ipa) ou manifest.plist URL</label>
                         <input class="auth-input" type="text" id="editIpa_${escapeAttr(app.id)}" value="${escapeAttr(app.ipa_url || '')}" />
                       </div>
                       <div class="edit-app-actions">
@@ -2902,28 +2904,10 @@
       return (app.ipa_url || '').trim();
     }
 
-    function buildDirectDownloadUrl(sourceUrl) {
-      const rawUrl = (sourceUrl || '').trim();
-      if (!rawUrl) return '';
-
-      if (/^itms-services:/i.test(rawUrl)) {
-        try {
-          const parsed = new URL(rawUrl);
-          const embeddedUrl = parsed.searchParams.get('url');
-          if (embeddedUrl && /^https?:\/\//i.test(embeddedUrl) && !/\.plist(\?.*)?$/i.test(embeddedUrl)) {
-            return embeddedUrl.trim();
-          }
-        } catch (_) {
-          // Ignore malformed URL and fall back
-        }
-        return '';
-      }
-
-      if (/^https?:\/\//i.test(rawUrl)) {
-        return rawUrl;
-      }
-
-      return '';
+    function buildItmsServicesUrl(manifestHttpsUrl) {
+      const cleanManifestUrl = (manifestHttpsUrl || '').trim();
+      if (!/^https:\/\//i.test(cleanManifestUrl)) return '';
+      return `itms-services://?action=download-manifest&url=${encodeURIComponent(cleanManifestUrl)}`;
     }
 
     function startBrowserFileDownload(downloadUrl, appName) {
@@ -2960,21 +2944,33 @@
 
       const sourceUrl = resolveAppSourceUrl(app);
       if (!sourceUrl) {
-        alert("Aucun lien de téléchargement direct n'est défini pour cette application.");
+        alert("Aucun lien d'installation n'est défini pour cette application.");
         return;
       }
 
       if (isGithubUrl(sourceUrl)) {
         alert(
-          `Le lien enregistré pour ${app.name || 'cette application'} pointe encore vers GitHub. Remplace son URL dans Supabase (colonne ipa_url) ou dans DIRECT_INSTALL_OVERRIDES par un lien direct HTTPS (.ipa).`
+          `Le lien enregistré pour ${app.name || 'cette application'} pointe encore vers GitHub. Remplace son URL par un lien direct HTTPS (.ipa ou manifest.plist).`
         );
         return;
       }
 
-      const directDownloadUrl = buildDirectDownloadUrl(sourceUrl);
-      if (!directDownloadUrl) {
+      let launchAction = null;
+
+      if (/^itms-services:/i.test(sourceUrl)) {
+        launchAction = { type: 'itms', url: sourceUrl };
+      } else if (/^https:\/\/[^\s?#]+\.plist(\?.*)?$/i.test(sourceUrl)) {
+        const itmsUrl = buildItmsServicesUrl(sourceUrl);
+        if (itmsUrl) {
+          launchAction = { type: 'itms', url: itmsUrl };
+        }
+      } else if (/^https?:\/\//i.test(sourceUrl)) {
+        launchAction = { type: 'file', url: sourceUrl };
+      }
+
+      if (!launchAction) {
         alert(
-          `Le lien de ${app.name || 'cette application'} doit être une URL directe HTTPS vers le fichier .ipa (sans itms-services:// ni .plist).`
+          `Le lien de ${app.name || 'cette application'} doit être une URL HTTPS vers un fichier .ipa ou manifest.plist.`
         );
         return;
       }
@@ -2988,7 +2984,11 @@
         .update({ downloads: nextDownloads })
         .eq('id', app.id);
 
-      startBrowserFileDownload(directDownloadUrl, app.name);
+      if (launchAction.type === 'itms') {
+        window.location.href = launchAction.url;
+      } else {
+        startBrowserFileDownload(launchAction.url, app.name);
+      }
     }
 
     function formatDownloadCount(count) {
