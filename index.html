@@ -2307,8 +2307,8 @@
           </div>
 
           <div>
-            <label class="auth-label" for="newAppManifestUrl">Lien OTA (manifest.plist HTTPS - optionnel)</label>
-            <input class="auth-input" type="text" id="newAppManifestUrl" placeholder="https://...r2.dev/manifest.plist" />
+            <label class="auth-label" for="newAppManifestUrl">Lien OTA (manifest.plist HTTPS ou itms-services:// - optionnel)</label>
+            <input class="auth-input" type="text" id="newAppManifestUrl" placeholder="https://...r2.dev/manifest.plist ou itms-services://..." />
           </div>
 
           <div>
@@ -4167,7 +4167,8 @@
       }
 
       const existing = appsData.find((a) => String(a.id) === String(appId)) || {};
-      const chosenUrl = ipaVal || manifestVal || normalizeHttpsUrl(existing.ipa_url || '');
+      const otaTarget = manifestVal ? (buildItmsServicesUrl(manifestVal) || manifestVal) : '';
+      const chosenUrl = otaTarget || ipaVal || normalizeHttpsUrl(existing.ipa_url || '');
 
       if (!chosenUrl) {
         feedback.textContent = 'Renseigne un lien .IPA ou un lien OTA.';
@@ -4189,12 +4190,25 @@
       if ('direct_ipa_url' in existing) updatePayload.direct_ipa_url = ipaVal || null;
       if ('manifest_url' in existing) updatePayload.manifest_url = manifestVal || null;
 
-      const { data: updatedRow, error } = await supabaseClient
+      let { data: updatedRow, error } = await supabaseClient
         .from('applications')
         .update(updatePayload)
         .eq('id', appId)
         .select('*')
         .single();
+
+      if (error && /updated_at/i.test(error.message || '')) {
+        const retryPayload = { ...updatePayload };
+        delete retryPayload.updated_at;
+        const retryRes = await supabaseClient
+          .from('applications')
+          .update(retryPayload)
+          .eq('id', appId)
+          .select('*')
+          .single();
+        updatedRow = retryRes.data;
+        error = retryRes.error;
+      }
 
       if (error) {
         feedback.textContent = `Erreur Supabase : ${error.message}`;
@@ -4208,8 +4222,8 @@
               ...(updatedRow || updatePayload),
               file_size: updatedRow?.file_size ?? sizeVal,
               ipa_url: updatedRow?.ipa_url ?? chosenUrl,
-              direct_ipa_url: ipaVal || item.direct_ipa_url || null,
-              manifest_url: manifestVal || item.manifest_url || null
+              direct_ipa_url: ipaVal || (isDirectIpaFileUrl(updatedRow?.ipa_url) ? updatedRow.ipa_url : null),
+              manifest_url: manifestVal || (isOtaOrManifestUrl(updatedRow?.ipa_url) ? updatedRow.ipa_url : null)
             }
           : item
       );
@@ -4313,7 +4327,7 @@
                         <input class="auth-input" type="url" id="editIcon_${escapeAttr(app.id)}" value="${escapeAttr(app.icon_url || '')}" />
                       </div>
                       <div>
-                        <label class="auth-label" for="editManifest_${escapeAttr(app.id)}">Lien OTA (manifest.plist URL)</label>
+                        <label class="auth-label" for="editManifest_${escapeAttr(app.id)}">Lien OTA (manifest.plist URL ou itms-services://)</label>
                         <input class="auth-input" type="text" id="editManifest_${escapeAttr(app.id)}" value="${escapeAttr(links.otaUrl || '')}" />
                       </div>
                       <div>
@@ -4468,6 +4482,11 @@
       );
     }
 
+    function isOtaOrManifestUrl(url) {
+      const clean = String(url || '').trim();
+      return /^itms-services:/i.test(clean) || isManifestUrl(clean);
+    }
+
     function isDirectIpaFileUrl(url) {
       const clean = String(url || '').trim().toLowerCase();
       return /\.ipa(\?.*)?$/i.test(clean);
@@ -4504,10 +4523,8 @@
         otaUrl = DIRECT_INSTALL_OVERRIDES[appKey].trim();
       } else if (manifestFieldUrl) {
         otaUrl = buildItmsServicesUrl(manifestFieldUrl);
-      } else if (/^itms-services:/i.test(primaryUrl)) {
-        otaUrl = primaryUrl;
-      } else if (/^https:\/\//i.test(primaryUrl) && isManifestUrl(primaryUrl)) {
-        otaUrl = buildItmsServicesUrl(primaryUrl);
+      } else if (isOtaOrManifestUrl(primaryUrl)) {
+        otaUrl = buildItmsServicesUrl(primaryUrl) || primaryUrl;
       }
 
       if (secondaryIpaUrl && isDirectIpaFileUrl(secondaryIpaUrl)) {
@@ -5090,6 +5107,7 @@
         return;
       }
 
+      const otaTarget = manifestUrl ? (buildItmsServicesUrl(manifestUrl) || manifestUrl) : '';
       const payload = {
         name: appName,
         slug: generateSlug(appName),
@@ -5099,7 +5117,7 @@
         version: versionVal,
         file_size: fileSizeVal,
         icon_url: document.getElementById('newAppIcon').value.trim() || null,
-        ipa_url: directIpaUrl || manifestUrl,
+        ipa_url: otaTarget || directIpaUrl,
         is_vip: false,
         is_published: true
       };
