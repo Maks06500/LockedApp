@@ -4186,7 +4186,6 @@
       const sizeVal = (document.getElementById(`editSize_${appId}`)?.value || '').trim() || null;
       const iconVal = (document.getElementById(`editIcon_${appId}`)?.value || '').trim() || null;
 
-      // Conserve la valeur exacte saisie par l'utilisateur sans tronquer ni modifier l'URL OTA
       const manifestRawInput = sanitizeRawLinkPreservingAll(document.getElementById(`editManifest_${appId}`)?.value || '');
       const ipaRawInput = sanitizeRawLinkPreservingAll(document.getElementById(`editIpa_${appId}`)?.value || '');
 
@@ -4512,7 +4511,7 @@
     function isManifestUrl(url) {
       const clean = String(url || '').trim().toLowerCase();
       return (
-        /\.plist(\?|%20|\s|\.xml|$)/i.test(clean) ||
+        /\.plist(\?|%20|\s|\.xml|\.txt|$)/i.test(clean) ||
         clean.includes('manifest.plist') ||
         clean.includes('download-manifest')
       );
@@ -4533,7 +4532,7 @@
       if (!clean) return '';
 
       if (/^itms-services:/i.test(clean)) {
-        return clean;
+        return clean.replace(/^itms-services:/i, 'itms-services:');
       }
 
       const normalizedHttps = normalizeHttpsUrl(clean);
@@ -4637,7 +4636,11 @@
     function launchItmsServicesForce(itmsUrl) {
       const finalItms = normalizeItmsServicesUrl(itmsUrl);
       if (!finalItms) return;
-      window.location.href = finalItms;
+      try {
+        window.location.assign(finalItms);
+      } catch (_) {
+        window.location.href = finalItms;
+      }
     }
 
     function startBrowserFileDownload(downloadUrl, appName) {
@@ -4673,25 +4676,27 @@
     }
 
     function handleOtaAnchorClick(id, event) {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
       const app = appsData.find((a) => String(a.id) === String(id));
-      if (!app) return true;
+      if (!app) return false;
 
       const status = app.status || 'available';
       const meta = getAppStatusMeta(status);
       if (!meta.canDownload) {
-        if (event) event.preventDefault();
         alert(meta.blockMessage);
         return false;
       }
 
       const links = resolveAppInstallLinks(app);
-      if (!links.otaUrl) {
-        if (event) event.preventDefault();
-        return false;
-      }
+      const cleanOta = normalizeItmsServicesUrl(links.otaUrl);
+      if (!cleanOta) return false;
 
       recordAppDownloadAsync(app);
-      return true;
+      launchItmsServicesForce(cleanOta);
+      return false;
     }
 
     async function triggerAppInstall(id, mode = 'auto', event) {
@@ -4821,11 +4826,11 @@
           } else if (hasBoth) {
             installButtonsHtml = `
               <div class="app-install-choices">
-                <a
+                <button
                   class="install-pill ota-btn"
-                  href="${escapeAttr(links.otaUrl)}"
+                  type="button"
                   onclick="return handleOtaAnchorClick('${escapeAttr(app.id)}', event)"
-                >${escapeHtml(t.installOtaBtn)}</a>
+                >${escapeHtml(t.installOtaBtn)}</button>
                 <button
                   class="install-pill ipa-btn"
                   type="button"
@@ -4836,11 +4841,11 @@
           } else if (links.otaUrl) {
             installButtonsHtml = `
               <div class="app-install-choices single-choice">
-                <a
+                <button
                   class="install-pill ota-btn"
-                  href="${escapeAttr(links.otaUrl)}"
+                  type="button"
                   onclick="return handleOtaAnchorClick('${escapeAttr(app.id)}', event)"
-                >${escapeHtml(t.installOtaBtn)}</a>
+                >${escapeHtml(t.installOtaBtn)}</button>
               </div>
             `;
           } else {
