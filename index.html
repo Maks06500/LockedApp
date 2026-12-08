@@ -1870,9 +1870,10 @@
     ];
     const CAROUSEL_INTERVAL_MS = 3800;
 
-    // Lien itms-services:// OTA configuré pour Osign sur LockedApps
+    // Force l'URL HTTPS du manifest.plist pour Osign afin de générer le lien itms-services://
+    const OSIGN_MANIFEST_HTTPS_URL = 'https://pub-8a6b6935e5cb445393df311d83f022c0.r2.dev/manifest.plist';
     const DIRECT_INSTALL_OVERRIDES = {
-      'osign': 'itms-services://?action=download-manifest&url=https%3A%2F%2Fpub-8a6b6935e5cb445393df311d83f022c0.r2.dev%2Fmanifest.plist'
+      'osign': OSIGN_MANIFEST_HTTPS_URL
     };
 
     const SIGNING_GUIDES = {
@@ -2896,18 +2897,47 @@
       );
     }
 
+    function normalizeHttpsUrl(rawUrl) {
+      const clean = String(rawUrl || '').trim();
+      if (!clean) return '';
+      if (/^https?:\/\//i.test(clean)) return clean;
+      if (/^[a-z0-9.-]+\.[a-z]{2,}\//i.test(clean)) {
+        return `https://${clean}`;
+      }
+      return clean;
+    }
+
     function resolveAppSourceUrl(app) {
       const appKey = String(app.name || '').trim().toLowerCase();
       if (DIRECT_INSTALL_OVERRIDES[appKey]) {
-        return DIRECT_INSTALL_OVERRIDES[appKey].trim();
+        return normalizeHttpsUrl(DIRECT_INSTALL_OVERRIDES[appKey]);
       }
-      return (app.ipa_url || '').trim();
+      return normalizeHttpsUrl(app.ipa_url || '');
     }
 
     function buildItmsServicesUrl(manifestHttpsUrl) {
-      const cleanManifestUrl = (manifestHttpsUrl || '').trim();
+      const cleanManifestUrl = normalizeHttpsUrl(manifestHttpsUrl);
       if (!/^https:\/\//i.test(cleanManifestUrl)) return '';
       return `itms-services://?action=download-manifest&url=${encodeURIComponent(cleanManifestUrl)}`;
+    }
+
+    function launchItmsServicesForce(itmsUrl) {
+      try {
+        const tempLink = document.createElement('a');
+        tempLink.href = itmsUrl;
+        tempLink.rel = 'noopener noreferrer';
+        document.body.appendChild(tempLink);
+        tempLink.click();
+        document.body.removeChild(tempLink);
+      } catch (_) {}
+
+      setTimeout(() => {
+        try {
+          window.location.assign(itmsUrl);
+        } catch (_) {
+          window.location.href = itmsUrl;
+        }
+      }, 60);
     }
 
     function startBrowserFileDownload(downloadUrl, appName) {
@@ -2930,7 +2960,10 @@
     }
 
     async function triggerAppInstall(id, event) {
-      if (event) event.stopPropagation();
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
       const app = appsData.find((a) => String(a.id) === String(id));
       if (!app) return;
 
@@ -2955,12 +2988,14 @@
         return;
       }
 
+      const appKey = String(app.name || '').trim().toLowerCase();
       let launchAction = null;
 
       if (/^itms-services:/i.test(sourceUrl)) {
         launchAction = { type: 'itms', url: sourceUrl };
-      } else if (/^https:\/\/[^\s?#]+\.plist(\?.*)?$/i.test(sourceUrl)) {
-        const itmsUrl = buildItmsServicesUrl(sourceUrl);
+      } else if (/^https:\/\/[^\s?#]+\.plist(\?.*)?$/i.test(sourceUrl) || appKey === 'osign') {
+        const manifestTarget = appKey === 'osign' ? OSIGN_MANIFEST_HTTPS_URL : sourceUrl;
+        const itmsUrl = buildItmsServicesUrl(manifestTarget);
         if (itmsUrl) {
           launchAction = { type: 'itms', url: itmsUrl };
         }
@@ -2975,6 +3010,12 @@
         return;
       }
 
+      if (launchAction.type === 'itms') {
+        launchItmsServicesForce(launchAction.url);
+      } else {
+        startBrowserFileDownload(launchAction.url, app.name);
+      }
+
       const nextDownloads = Number(app.downloads || 0) + 1;
       app.downloads = nextDownloads;
       renderAppsList();
@@ -2983,12 +3024,6 @@
         .from('applications')
         .update({ downloads: nextDownloads })
         .eq('id', app.id);
-
-      if (launchAction.type === 'itms') {
-        window.location.href = launchAction.url;
-      } else {
-        startBrowserFileDownload(launchAction.url, app.name);
-      }
     }
 
     function formatDownloadCount(count) {
