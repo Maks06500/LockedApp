@@ -1311,13 +1311,13 @@
     }
 
     .ticket-badge.open {
-      background: rgba(245, 158, 11, 0.18);
-      color: #fbbf24;
-    }
-
-    .ticket-badge.answered {
       background: rgba(34, 197, 94, 0.18);
       color: #4ade80;
+    }
+
+    .ticket-badge.closed {
+      background: rgba(239, 68, 68, 0.18);
+      color: #f87171;
     }
 
     .ticket-meta {
@@ -1332,30 +1332,170 @@
       line-height: 1.4;
     }
 
-    .ticket-reply-box {
-      margin-top: 8px;
-      padding: 9px 10px;
-      border-radius: 10px;
-      background: rgba(91, 108, 255, 0.12);
-      border-left: 3px solid var(--primary);
-      font-size: 12px;
-      color: #dbe3ff;
+    /* Styles Assistance PlayStation en direct */
+    .ps-chat-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #0d111b;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
     }
 
-    .staff-reply-form {
+    .ps-live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #4ade80;
+    }
+
+    .ps-live-indicator.closed {
+      color: #f87171;
+    }
+
+    .ps-live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .ps-ticket-code {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .ps-chat-messages {
+      max-height: 270px;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      margin-top: 9px;
+      gap: 9px;
+      padding: 12px;
+      border-radius: 16px;
+      background: #0b0f18;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
     }
 
-    .btn-send-reply {
+    .ps-msg {
+      max-width: 85%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .ps-msg.member {
       align-self: flex-end;
-      padding: 7px 13px;
-      border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .ps-msg.staff {
+      align-self: flex-start;
+      background: #1a2136;
+      border: 1px solid rgba(142, 160, 255, 0.25);
+      color: #eef2ff;
+      border-bottom-left-radius: 4px;
+    }
+
+    .ps-msg-meta {
+      font-size: 10px;
+      opacity: 0.78;
+      margin-bottom: 3px;
+      font-weight: 700;
+    }
+
+    .ps-composer-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .ps-composer-input {
+      flex: 1;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #0d111b;
+      color: var(--text-main);
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .ps-composer-input:focus {
+      border-color: var(--primary);
+    }
+
+    .ps-send-btn {
+      padding: 11px 15px;
+      border-radius: 12px;
       border: none;
       background: var(--primary);
       color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .ps-closed-banner {
+      padding: 12px;
+      border-radius: 13px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      font-size: 12.5px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .staff-ticket-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-open-ticket-chat {
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(91, 108, 255, 0.45);
+      background: rgba(91, 108, 255, 0.18);
+      color: #a5b4fc;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-close-ticket {
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.16);
+      color: #f87171;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-reopen-ticket {
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
@@ -1479,7 +1619,7 @@
     <footer class="site-footer">
       <div class="footer-actions">
         <button class="contact-footer-btn" id="openContactStaffBtn" type="button">
-          &#9993; Contact Staff
+          &#9993; Live Support Staff
         </button>
         <a
           class="discord-footer-btn"
@@ -1514,18 +1654,19 @@
     </div>
   </div>
 
+  <!-- Modal Assistance PlayStation en direct (Côté Membre) -->
   <div class="sheet-backdrop" id="contactModal">
-    <div class="sheet" onclick="event.stopPropagation()" style="max-height: 88vh; overflow-y: auto;">
+    <div class="sheet" onclick="event.stopPropagation()" style="max-height: 90vh; overflow-y: auto;">
       <div class="sheet-handle"></div>
-      <h3>Contact Staff</h3>
-      <div class="sheet-subtitle">Envoie un message à l'équipe LockedApps ou consulte les réponses reçues.</div>
+      <h3>Assistance en direct</h3>
+      <div class="sheet-subtitle">Discussion continue avec le staff jusqu'à clôture du ticket.</div>
 
       <div id="contactRequireAuthView" style="display: none;">
         <div class="status-option">
           <span class="status-dot" style="background: var(--primary);"></span>
           <div>
             <strong>Connexion requise</strong>
-            <p>Connecte-toi à ton compte membre pour contacter le staff et recevoir une réponse.</p>
+            <p>Connecte-toi à ton compte membre pour ouvrir ou reprendre ta discussion en direct avec le staff.</p>
           </div>
         </div>
         <div class="sheet-footer">
@@ -1535,28 +1676,61 @@
       </div>
 
       <div id="contactMemberView" style="display: none;">
-        <form id="contactStaffForm" class="auth-form">
-          <div>
-            <label class="auth-label" for="ticketSubject">Sujet</label>
-            <input class="auth-input" type="text" id="ticketSubject" required placeholder="Ex: Problème de téléchargement / Demande d'app" />
+        <!-- Formulaire d'ouverture quand aucun ticket actif -->
+        <div id="psStartTicketBox">
+          <form id="contactStaffForm" class="auth-form">
+            <div>
+              <label class="auth-label" for="ticketSubject">Sujet de la discussion</label>
+              <input class="auth-input" type="text" id="ticketSubject" required placeholder="Ex: Problème d'installation / Question certificat" />
+            </div>
+
+            <div>
+              <label class="auth-label" for="ticketMessage">Premier message</label>
+              <textarea class="auth-textarea" id="ticketMessage" required placeholder="Décris ton besoin pour démarrer le chat en direct..."></textarea>
+            </div>
+
+            <p class="auth-feedback" id="contactFeedback"></p>
+
+            <div class="sheet-footer">
+              <button class="sheet-btn secondary" id="closeContactModalBtn" type="button">Close</button>
+              <button class="sheet-btn primary" type="submit">Démarrer le chat</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Discussion persistante en direct -->
+        <div id="psActiveChatBox" style="display: none;">
+          <div class="ps-chat-header-bar">
+            <span class="ps-live-indicator" id="memberChatStatusLabel">
+              <span class="ps-live-dot"></span>
+              En ligne · Ticket actif
+            </span>
+            <span class="ps-ticket-code" id="memberTicketCodeLabel"></span>
           </div>
 
-          <div>
-            <label class="auth-label" for="ticketMessage">Message</label>
-            <textarea class="auth-textarea" id="ticketMessage" required placeholder="Décris ta demande clairement..."></textarea>
+          <div class="ps-chat-messages" id="memberChatMessages"></div>
+
+          <div class="ps-closed-banner" id="memberTicketClosedBanner" style="display: none;">
+            Cette discussion a été clôturée par le staff. Tu peux ouvrir un nouveau ticket si tu as besoin d'aide.
           </div>
 
-          <p class="auth-feedback" id="contactFeedback"></p>
+          <form id="memberLiveReplyForm" class="ps-composer-row">
+            <input
+              type="text"
+              class="ps-composer-input"
+              id="memberLiveReplyInput"
+              placeholder="Écris un message au staff..."
+              autocomplete="off"
+            />
+            <button type="submit" class="ps-send-btn" id="memberLiveSendBtn">Envoyer</button>
+          </form>
 
-          <div class="sheet-footer">
-            <button class="sheet-btn secondary" id="closeContactModalBtn" type="button">Close</button>
-            <button class="sheet-btn primary" type="submit">Envoyer</button>
+          <p class="auth-feedback" id="memberChatFeedback" style="margin-top: 8px;"></p>
+
+          <div class="sheet-footer" id="memberChatFooterActions">
+            <button class="sheet-btn secondary" id="closeMemberChatBtn" type="button">Fermer la fenêtre</button>
+            <button class="sheet-btn primary" id="startNewTicketBtn" type="button" style="display: none;">Nouveau ticket</button>
           </div>
-        </form>
-
-        <div style="margin-top: 18px;">
-          <div class="auth-label" style="font-weight: 700; color: var(--text-main);">Mes messages envoyés</div>
-          <div class="tickets-list" id="memberTicketsList"></div>
         </div>
       </div>
     </div>
@@ -1615,7 +1789,7 @@
             id="openStaffInboxBtn"
             type="button"
             style="width: 100%; background: #0284c7;"
-          >&#9993; Staff Inbox (Répondre aux membres)</button>
+          >&#9993; Staff Live Chat (Discussions &amp; Clôture)</button>
         </div>
 
         <div id="adminStatusActionWrap" style="display: none; margin-top: 10px;">
@@ -1651,7 +1825,7 @@
       <div class="sheet-subtitle">Change uniquement le statut de disponibilité des applications.</div>
 
       <div class="admin-scope-note">
-        Accès Admin limité : modification des statuts d'apps et réponse aux messages dans la Staff Inbox.
+        Accès Admin limité : modification des statuts d'apps et réponse aux discussions dans le Staff Live Chat.
       </div>
 
       <div>
@@ -1672,14 +1846,47 @@
     </div>
   </div>
 
+  <!-- Staff Live Chat Modal (Liste des tickets + Discussion en direct + Clôture) -->
   <div class="sheet-backdrop" id="staffInboxModal">
-    <div class="sheet" onclick="event.stopPropagation()" style="max-height: 88vh; overflow-y: auto;">
+    <div class="sheet" onclick="event.stopPropagation()" style="max-height: 90vh; overflow-y: auto;">
       <div class="sheet-handle"></div>
-      <h3>&#9993; Staff Inbox</h3>
-      <div class="sheet-subtitle">Réponds aux messages des membres (Admin &amp; Fondateur).</div>
+      <h3>&#9993; Staff Live Chat</h3>
+      <div class="sheet-subtitle">Discute en direct avec les membres et clôture les tickets quand c'est résolu.</div>
 
-      <div class="tickets-list" id="staffInboxList"></div>
-      <p class="auth-feedback" id="staffInboxFeedback"></p>
+      <div id="staffTicketsListView">
+        <div class="tickets-list" id="staffInboxList"></div>
+      </div>
+
+      <div id="staffActiveThreadView" style="display: none;">
+        <div class="ps-chat-header-bar">
+          <span class="ps-live-indicator" id="staffThreadStatusBadge">
+            <span class="ps-live-dot"></span>
+            Ouvert
+          </span>
+          <span class="ps-ticket-code" id="staffThreadTitleLabel"></span>
+        </div>
+
+        <div class="ps-chat-messages" id="staffThreadMessages"></div>
+
+        <form id="staffLiveReplyForm" class="ps-composer-row" style="margin-bottom: 10px;">
+          <input
+            type="text"
+            class="ps-composer-input"
+            id="staffLiveReplyInput"
+            placeholder="Répondre au membre en direct..."
+            autocomplete="off"
+          />
+          <button type="submit" class="ps-send-btn">Envoyer</button>
+        </form>
+
+        <div class="staff-ticket-actions">
+          <button type="button" class="btn-edit-app" id="backToTicketsListBtn">&larr; Tous les tickets</button>
+          <button type="button" class="btn-close-ticket" id="staffCloseTicketBtn">Clôturer la discussion</button>
+          <button type="button" class="btn-reopen-ticket" id="staffReopenTicketBtn" style="display: none;">Rouvrir le ticket</button>
+        </div>
+      </div>
+
+      <p class="auth-feedback" id="staffInboxFeedback" style="margin-top: 8px;"></p>
 
       <div class="sheet-footer" style="grid-template-columns: 1fr;">
         <button class="sheet-btn secondary" id="closeStaffInboxBtn" type="button">Close</button>
@@ -1767,7 +1974,7 @@
 
       <div id="founderAdminsView" style="display: none;">
         <div class="admin-scope-note">
-          Les admins ajoutés par adresse e-mail peuvent uniquement modifier les statuts des applications et répondre aux messages dans la Staff Inbox.
+          Les admins ajoutés par adresse e-mail peuvent uniquement modifier les statuts des applications et répondre aux discussions dans le Staff Live Chat.
         </div>
 
         <form id="addAdminByEmailForm" class="auth-form">
@@ -2242,7 +2449,7 @@
         } else if (isAdmin) {
           btnLabel.textContent = `🛡 ${name}`;
           btn.classList.add('admin');
-          roleTextEl.textContent = 'Statut : 🛡 Admin (Statuts apps & Réponses messages)';
+          roleTextEl.textContent = 'Statut : 🛡 Admin (Statuts apps & Live Chat)';
           adminStatusWrap.style.display = 'block';
           staffInboxWrap.style.display = 'block';
         } else {
@@ -2273,80 +2480,202 @@
       renderAccountUI();
     }
 
-    function openContactModal() {
+    /* ============================================================
+       ASSISTANCE PLAYSTATION EN DIRECT (PERSISTANT + REALTIME + CLÔTURE)
+       ============================================================ */
+    let activeMemberTicket = null;
+    let activeStaffTicket = null;
+    let liveChatChannel = null;
+
+    function getMemberTicketStorageKey() {
+      return currentUser ? `ps_ticket_${currentUser.id}` : 'ps_ticket_guest';
+    }
+
+    function generateTicketCode() {
+      return `PS-${Math.floor(1000 + Math.random() * 9000)}`;
+    }
+
+    function subscribeLiveChatRealtime() {
+      if (liveChatChannel) {
+        supabaseClient.removeChannel(liveChatChannel);
+        liveChatChannel = null;
+      }
+
+      liveChatChannel = supabaseClient
+        .channel('lockedapps-ps-live-support')
+        .on(
+          'postgres_changes',
+          { event: 'INSERT', schema: 'public', table: 'support_messages' },
+          async (payload) => {
+            const newMsg = payload.new;
+            if (!newMsg) return;
+
+            if (activeMemberTicket && String(newMsg.ticket_id) === String(activeMemberTicket.id)) {
+              await loadMemberMessages(activeMemberTicket.id);
+            }
+
+            if (activeStaffTicket && String(newMsg.ticket_id) === String(activeStaffTicket.id)) {
+              await loadStaffThreadMessages(activeStaffTicket.id);
+            }
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: 'UPDATE', schema: 'public', table: 'support_tickets' },
+          async (payload) => {
+            const updatedTicket = payload.new;
+            if (!updatedTicket) return;
+
+            if (activeMemberTicket && String(updatedTicket.id) === String(activeMemberTicket.id)) {
+              activeMemberTicket = updatedTicket;
+              renderMemberChatState();
+            }
+
+            if (activeStaffTicket && String(updatedTicket.id) === String(activeStaffTicket.id)) {
+              activeStaffTicket = updatedTicket;
+              renderStaffThreadState();
+            }
+
+            if (isCurrentUserStaff() && document.getElementById('staffInboxModal').classList.contains('open')) {
+              await fetchStaffTicketsList();
+            }
+          }
+        )
+        .subscribe();
+    }
+
+    async function openContactModal() {
       document.getElementById('contactFeedback').textContent = '';
       document.getElementById('contactFeedback').classList.remove('ok');
+      document.getElementById('memberChatFeedback').textContent = '';
 
       if (!currentUser) {
         document.getElementById('contactRequireAuthView').style.display = 'block';
         document.getElementById('contactMemberView').style.display = 'none';
-      } else {
-        document.getElementById('contactRequireAuthView').style.display = 'none';
-        document.getElementById('contactMemberView').style.display = 'block';
-        fetchMemberTickets();
+        document.getElementById('contactModal').classList.add('open');
+        return;
       }
 
+      document.getElementById('contactRequireAuthView').style.display = 'none';
+      document.getElementById('contactMemberView').style.display = 'block';
       document.getElementById('contactModal').classList.add('open');
+
+      subscribeLiveChatRealtime();
+      await restoreMemberActiveTicket();
     }
 
-    async function fetchMemberTickets() {
+    async function restoreMemberActiveTicket() {
       if (!currentUser) return;
-      const listEl = document.getElementById('memberTicketsList');
-      listEl.innerHTML = `<div class="empty-card">Chargement de tes messages...</div>`;
+      const savedId = localStorage.getItem(getMemberTicketStorageKey());
 
+      let ticket = null;
+      if (savedId) {
+        const { data } = await supabaseClient
+          .from('support_tickets')
+          .select('*')
+          .eq('id', savedId)
+          .single();
+        ticket = data || null;
+      }
+
+      if (!ticket) {
+        const { data: userTickets } = await supabaseClient
+          .from('support_tickets')
+          .select('*')
+          .eq('member_id', currentUser.id)
+          .order('created_at', { ascending: false })
+          .limit(1);
+        ticket = (userTickets || [])[0] || null;
+      }
+
+      if (ticket) {
+        localStorage.setItem(getMemberTicketStorageKey(), ticket.id);
+        activeMemberTicket = ticket;
+        renderMemberChatState();
+        await loadMemberMessages(ticket.id);
+      } else {
+        activeMemberTicket = null;
+        document.getElementById('psStartTicketBox').style.display = 'block';
+        document.getElementById('psActiveChatBox').style.display = 'none';
+      }
+    }
+
+    function renderMemberChatState() {
+      if (!activeMemberTicket) return;
+      document.getElementById('psStartTicketBox').style.display = 'none';
+      document.getElementById('psActiveChatBox').style.display = 'block';
+
+      const isClosed = activeMemberTicket.status === 'closed';
+      const statusBadge = document.getElementById('memberChatStatusLabel');
+      const closedBanner = document.getElementById('memberTicketClosedBanner');
+      const replyForm = document.getElementById('memberLiveReplyForm');
+      const newTicketBtn = document.getElementById('startNewTicketBtn');
+
+      document.getElementById('memberTicketCodeLabel').textContent =
+        `${activeMemberTicket.ticket_code || 'TICKET'} · ${activeMemberTicket.subject || 'Support'}`;
+
+      if (isClosed) {
+        statusBadge.classList.add('closed');
+        statusBadge.innerHTML = `<span class="ps-live-dot"></span> Clôturé par le staff`;
+        closedBanner.style.display = 'block';
+        replyForm.style.display = 'none';
+        newTicketBtn.style.display = 'block';
+      } else {
+        statusBadge.classList.remove('closed');
+        statusBadge.innerHTML = `<span class="ps-live-dot"></span> En ligne · Discussion ouverte`;
+        closedBanner.style.display = 'none';
+        replyForm.style.display = 'flex';
+        newTicketBtn.style.display = 'none';
+      }
+    }
+
+    async function loadMemberMessages(ticketId) {
+      const box = document.getElementById('memberChatMessages');
       const { data, error } = await supabaseClient
-        .from('staff_messages')
+        .from('support_messages')
         .select('*')
-        .eq('user_id', currentUser.id)
-        .order('created_at', { ascending: false });
+        .eq('ticket_id', ticketId)
+        .order('created_at', { ascending: true });
 
       if (error) {
-        listEl.innerHTML = `<div class="empty-card">Erreur : ${escapeHtml(error.message)}</div>`;
+        box.innerHTML = `<div class="empty-card">Erreur : ${escapeHtml(error.message)}</div>`;
         return;
       }
 
-      const tickets = data || [];
-      if (!tickets.length) {
-        listEl.innerHTML = `<div class="empty-card">Aucun message envoyé pour le moment.</div>`;
+      const msgs = data || [];
+      if (!msgs.length) {
+        box.innerHTML = `<div class="empty-card">Aucun message dans cette discussion.</div>`;
         return;
       }
 
-      listEl.innerHTML = tickets
-        .map((t) => {
-          const isAnswered = Boolean(t.staff_reply) || t.status === 'answered';
+      box.innerHTML = msgs
+        .map((m) => {
+          const roleClass = m.sender_role === 'staff' ? 'staff' : 'member';
           return `
-            <div class="ticket-card">
-              <div class="ticket-top">
-                <span class="ticket-subject">${escapeHtml(t.subject)}</span>
-                <span class="ticket-badge ${isAnswered ? 'answered' : 'open'}">
-                  ${isAnswered ? 'Répondu' : 'En attente'}
-                </span>
-              </div>
-              <div class="ticket-meta">${escapeHtml(new Date(t.created_at).toLocaleString('fr-FR'))}</div>
-              <div class="ticket-body">${escapeHtml(t.message)}</div>
-              ${
-                t.staff_reply
-                  ? `<div class="ticket-reply-box">
-                       <strong>Réponse du staff (${escapeHtml(t.replied_by || 'Staff')}) :</strong><br/>
-                       ${escapeHtml(t.staff_reply)}
-                     </div>`
-                  : ''
-              }
+            <div class="ps-msg ${roleClass}">
+              <div class="ps-msg-meta">${escapeHtml(m.sender_name || (m.sender_role === 'staff' ? 'Staff' : 'Moi'))}</div>
+              <div>${escapeHtml(m.content)}</div>
             </div>
           `;
         })
         .join('');
+
+      box.scrollTop = box.scrollHeight;
     }
 
-    async function fetchStaffInbox() {
+    async function fetchStaffTicketsList() {
       if (!isCurrentUserStaff()) return;
+      document.getElementById('staffTicketsListView').style.display = 'block';
+      document.getElementById('staffActiveThreadView').style.display = 'none';
+      activeStaffTicket = null;
+
       const listEl = document.getElementById('staffInboxList');
-      listEl.innerHTML = `<div class="empty-card">Chargement des messages des membres...</div>`;
+      listEl.innerHTML = `<div class="empty-card">Chargement des discussions en direct...</div>`;
 
       const { data, error } = await supabaseClient
-        .from('staff_messages')
+        .from('support_tickets')
         .select('*')
-        .order('created_at', { ascending: false });
+        .order('updated_at', { ascending: false });
 
       if (error) {
         listEl.innerHTML = `<div class="empty-card">Erreur : ${escapeHtml(error.message)}</div>`;
@@ -2355,35 +2684,43 @@
 
       const tickets = data || [];
       if (!tickets.length) {
-        listEl.innerHTML = `<div class="empty-card">Aucun message de membre.</div>`;
+        listEl.innerHTML = `<div class="empty-card">Aucune discussion ouverte pour le moment.</div>`;
         return;
       }
 
       listEl.innerHTML = tickets
         .map((t) => {
-          const isAnswered = Boolean(t.staff_reply) || t.status === 'answered';
-          const senderLabel = t.sender_username || t.sender_email || 'Membre';
+          const isClosed = t.status === 'closed';
           return `
             <div class="ticket-card">
               <div class="ticket-top">
-                <span class="ticket-subject">${escapeHtml(t.subject)}</span>
-                <span class="ticket-badge ${isAnswered ? 'answered' : 'open'}">
-                  ${isAnswered ? 'Répondu' : 'À traiter'}
+                <span class="ticket-subject">${escapeHtml(t.subject || 'Assistance en direct')}</span>
+                <span class="ticket-badge ${isClosed ? 'closed' : 'open'}">
+                  ${isClosed ? 'Clôturé' : 'En ligne'}
                 </span>
               </div>
-              <div class="ticket-meta">De : ${escapeHtml(senderLabel)} · ${escapeHtml(new Date(t.created_at).toLocaleString('fr-FR'))}</div>
-              <div class="ticket-body">${escapeHtml(t.message)}</div>
-              <div class="staff-reply-form">
-                <textarea
-                  class="auth-textarea"
-                  id="replyInput_${escapeAttr(t.id)}"
-                  placeholder="Écris ta réponse de staff..."
-                >${escapeHtml(t.staff_reply || '')}</textarea>
+              <div class="ticket-meta">
+                ${escapeHtml(t.ticket_code || '')} · Membre : ${escapeHtml(t.member_name || 'Membre')}
+              </div>
+              <div class="staff-ticket-actions">
                 <button
-                  class="btn-send-reply"
                   type="button"
-                  onclick="sendStaffReply('${escapeAttr(t.id)}')"
-                >Envoyer la réponse</button>
+                  class="btn-open-ticket-chat"
+                  onclick="openStaffThread('${escapeAttr(t.id)}')"
+                >Ouvrir le chat</button>
+                ${
+                  !isClosed
+                    ? `<button
+                         type="button"
+                         class="btn-close-ticket"
+                         onclick="setTicketClosedStatus('${escapeAttr(t.id)}', 'closed')"
+                       >Clôturer</button>`
+                    : `<button
+                         type="button"
+                         class="btn-reopen-ticket"
+                         onclick="setTicketClosedStatus('${escapeAttr(t.id)}', 'open')"
+                       >Rouvrir</button>`
+                }
               </div>
             </div>
           `;
@@ -2391,32 +2728,97 @@
         .join('');
     }
 
-    async function sendStaffReply(ticketId) {
+    async function openStaffThread(ticketId) {
+      if (!isCurrentUserStaff()) return;
+      const { data: ticket, error } = await supabaseClient
+        .from('support_tickets')
+        .select('*')
+        .eq('id', ticketId)
+        .single();
+
+      if (error || !ticket) return;
+
+      activeStaffTicket = ticket;
+      document.getElementById('staffTicketsListView').style.display = 'none';
+      document.getElementById('staffActiveThreadView').style.display = 'block';
+      document.getElementById('staffInboxFeedback').textContent = '';
+
+      renderStaffThreadState();
+      await loadStaffThreadMessages(ticket.id);
+    }
+
+    function renderStaffThreadState() {
+      if (!activeStaffTicket) return;
+      const isClosed = activeStaffTicket.status === 'closed';
+      const badge = document.getElementById('staffThreadStatusBadge');
+      const closeBtn = document.getElementById('staffCloseTicketBtn');
+      const reopenBtn = document.getElementById('staffReopenTicketBtn');
+
+      document.getElementById('staffThreadTitleLabel').textContent =
+        `${activeStaffTicket.ticket_code || ''} · ${activeStaffTicket.member_name || 'Membre'}`;
+
+      if (isClosed) {
+        badge.classList.add('closed');
+        badge.innerHTML = `<span class="ps-live-dot"></span> Clôturé`;
+        closeBtn.style.display = 'none';
+        reopenBtn.style.display = 'inline-block';
+      } else {
+        badge.classList.remove('closed');
+        badge.innerHTML = `<span class="ps-live-dot"></span> En ligne`;
+        closeBtn.style.display = 'inline-block';
+        reopenBtn.style.display = 'none';
+      }
+    }
+
+    async function loadStaffThreadMessages(ticketId) {
+      const box = document.getElementById('staffThreadMessages');
+      const { data, error } = await supabaseClient
+        .from('support_messages')
+        .select('*')
+        .eq('ticket_id', ticketId)
+        .order('created_at', { ascending: true });
+
+      if (error) {
+        box.innerHTML = `<div class="empty-card">Erreur : ${escapeHtml(error.message)}</div>`;
+        return;
+      }
+
+      const msgs = data || [];
+      if (!msgs.length) {
+        box.innerHTML = `<div class="empty-card">Aucun message dans ce ticket.</div>`;
+        return;
+      }
+
+      box.innerHTML = msgs
+        .map((m) => {
+          const roleClass = m.sender_role === 'staff' ? 'member' : 'staff';
+          return `
+            <div class="ps-msg ${roleClass}">
+              <div class="ps-msg-meta">${escapeHtml(m.sender_name || m.sender_role)}</div>
+              <div>${escapeHtml(m.content)}</div>
+            </div>
+          `;
+        })
+        .join('');
+
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function setTicketClosedStatus(ticketId, nextStatus) {
       if (!isCurrentUserStaff()) return;
       const feedback = document.getElementById('staffInboxFeedback');
       feedback.classList.remove('ok');
+      feedback.textContent = nextStatus === 'closed' ? 'Clôture de la discussion...' : 'Réouverture du ticket...';
 
-      const inputEl = document.getElementById(`replyInput_${ticketId}`);
-      const replyText = (inputEl?.value || '').trim();
-      if (!replyText) {
-        feedback.textContent = 'Écris une réponse avant d’envoyer.';
-        return;
-      }
-
-      const staffRoleLabel = isCurrentUserFounder() ? '♛ Fondateur' : '🛡 Admin';
-      const staffName = currentProfile?.username || currentUser?.email || staffRoleLabel;
-
-      feedback.textContent = 'Envoi de la réponse...';
-
-      const { error } = await supabaseClient
-        .from('staff_messages')
+      const { data: updated, error } = await supabaseClient
+        .from('support_tickets')
         .update({
-          staff_reply: replyText,
-          status: 'answered',
-          replied_by: `${staffName} (${staffRoleLabel})`,
-          replied_at: new Date().toISOString()
+          status: nextStatus,
+          updated_at: new Date().toISOString()
         })
-        .eq('id', ticketId);
+        .eq('id', ticketId)
+        .select('*')
+        .single();
 
       if (error) {
         feedback.textContent = error.message;
@@ -2424,8 +2826,19 @@
       }
 
       feedback.classList.add('ok');
-      feedback.textContent = 'Réponse enregistrée !';
-      await fetchStaffInbox();
+      feedback.textContent = nextStatus === 'closed' ? 'Discussion clôturée !' : 'Discussion rouverte !';
+
+      if (activeStaffTicket && String(activeStaffTicket.id) === String(ticketId)) {
+        activeStaffTicket = updated;
+        renderStaffThreadState();
+      }
+      if (activeMemberTicket && String(activeMemberTicket.id) === String(ticketId)) {
+        activeMemberTicket = updated;
+        renderMemberChatState();
+      }
+      if (document.getElementById('staffTicketsListView').style.display !== 'none') {
+        await fetchStaffTicketsList();
+      }
     }
 
     function renderAdminStatusList() {
@@ -2560,7 +2973,7 @@
               <div class="founder-manage-top">
                 <div class="founder-manage-info">
                   <strong>🛡 ${escapeHtml(emailLabel)}</strong>
-                  <span>${adm.is_founder ? 'Fondateur' : 'Admin (Statuts & Messages)'}${escapeHtml(pseudoLabel)}</span>
+                  <span>${adm.is_founder ? 'Fondateur' : 'Admin (Statuts & Live Chat)'}${escapeHtml(pseudoLabel)}</span>
                 </div>
                 ${
                   canDemote
@@ -3159,8 +3572,12 @@
       tab.addEventListener('click', () => renderSigningGuide(tab.dataset.signer));
     });
 
+    /* Événements Live Support Membre */
     document.getElementById('openContactStaffBtn').addEventListener('click', openContactModal);
     document.getElementById('closeContactModalBtn').addEventListener('click', () => {
+      document.getElementById('contactModal').classList.remove('open');
+    });
+    document.getElementById('closeMemberChatBtn').addEventListener('click', () => {
       document.getElementById('contactModal').classList.remove('open');
     });
     document.getElementById('closeContactAuthBtn').addEventListener('click', () => {
@@ -3180,45 +3597,165 @@
 
       const feedback = document.getElementById('contactFeedback');
       feedback.classList.remove('ok');
-      feedback.textContent = 'Envoi en cours...';
+      feedback.textContent = 'Ouverture de la discussion en direct...';
 
       const subject = document.getElementById('ticketSubject').value.trim();
-      const message = document.getElementById('ticketMessage').value.trim();
+      const firstMessage = document.getElementById('ticketMessage').value.trim();
+      const memberName = currentProfile?.username || currentUser.email || 'Membre';
 
-      const { error } = await supabaseClient.from('staff_messages').insert([
-        {
-          user_id: currentUser.id,
-          sender_email: currentUser.email,
-          sender_username: currentProfile?.username || currentUser.email,
-          subject,
-          message,
-          status: 'open'
-        }
-      ]);
+      const { data: ticket, error: ticketError } = await supabaseClient
+        .from('support_tickets')
+        .insert([
+          {
+            ticket_code: generateTicketCode(),
+            member_id: currentUser.id,
+            member_name: memberName,
+            subject,
+            status: 'open'
+          }
+        ])
+        .select('*')
+        .single();
+
+      if (ticketError || !ticket) {
+        feedback.textContent = ticketError?.message || 'Erreur lors de la création du ticket.';
+        return;
+      }
+
+      const { error: msgError } = await supabaseClient
+        .from('support_messages')
+        .insert([
+          {
+            ticket_id: ticket.id,
+            sender_role: 'member',
+            sender_name: memberName,
+            content: firstMessage
+          }
+        ]);
+
+      if (msgError) {
+        feedback.textContent = msgError.message;
+        return;
+      }
+
+      localStorage.setItem(getMemberTicketStorageKey(), ticket.id);
+      activeMemberTicket = ticket;
+      document.getElementById('contactStaffForm').reset();
+      feedback.textContent = '';
+
+      renderMemberChatState();
+      await loadMemberMessages(ticket.id);
+    });
+
+    document.getElementById('memberLiveReplyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser || !activeMemberTicket || activeMemberTicket.status === 'closed') return;
+
+      const input = document.getElementById('memberLiveReplyInput');
+      const feedback = document.getElementById('memberChatFeedback');
+      feedback.classList.remove('ok');
+
+      const content = input.value.trim();
+      if (!content) return;
+
+      const memberName = currentProfile?.username || currentUser.email || 'Membre';
+      input.value = '';
+
+      const { error } = await supabaseClient
+        .from('support_messages')
+        .insert([
+          {
+            ticket_id: activeMemberTicket.id,
+            sender_role: 'member',
+            sender_name: memberName,
+            content
+          }
+        ]);
 
       if (error) {
         feedback.textContent = error.message;
         return;
       }
 
-      feedback.classList.add('ok');
-      feedback.textContent = 'Message envoyé au staff !';
-      document.getElementById('contactStaffForm').reset();
-      await fetchMemberTickets();
+      await supabaseClient
+        .from('support_tickets')
+        .update({ updated_at: new Date().toISOString() })
+        .eq('id', activeMemberTicket.id);
+
+      await loadMemberMessages(activeMemberTicket.id);
     });
 
+    document.getElementById('startNewTicketBtn').addEventListener('click', () => {
+      localStorage.removeItem(getMemberTicketStorageKey());
+      activeMemberTicket = null;
+      document.getElementById('psActiveChatBox').style.display = 'none';
+      document.getElementById('psStartTicketBox').style.display = 'block';
+    });
+
+    /* Événements Staff Live Chat */
     document.getElementById('openStaffInboxBtn').addEventListener('click', async () => {
       if (!isCurrentUserStaff()) return;
       document.getElementById('authModal').classList.remove('open');
       document.getElementById('staffInboxFeedback').textContent = '';
       document.getElementById('staffInboxModal').classList.add('open');
-      await fetchStaffInbox();
+      subscribeLiveChatRealtime();
+      await fetchStaffTicketsList();
     });
     document.getElementById('closeStaffInboxBtn').addEventListener('click', () => {
       document.getElementById('staffInboxModal').classList.remove('open');
     });
     document.getElementById('staffInboxModal').addEventListener('click', () => {
       document.getElementById('staffInboxModal').classList.remove('open');
+    });
+    document.getElementById('backToTicketsListBtn').addEventListener('click', fetchStaffTicketsList);
+
+    document.getElementById('staffLiveReplyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isCurrentUserStaff() || !activeStaffTicket) return;
+
+      const input = document.getElementById('staffLiveReplyInput');
+      const feedback = document.getElementById('staffInboxFeedback');
+      feedback.classList.remove('ok');
+
+      const content = input.value.trim();
+      if (!content) return;
+
+      const staffRoleLabel = isCurrentUserFounder() ? '♛ Founder' : '🛡 Admin';
+      const staffName = currentProfile?.username || currentUser?.email || 'Staff';
+      input.value = '';
+
+      const { error } = await supabaseClient
+        .from('support_messages')
+        .insert([
+          {
+            ticket_id: activeStaffTicket.id,
+            sender_role: 'staff',
+            sender_name: `${staffName} (${staffRoleLabel})`,
+            content
+          }
+        ]);
+
+      if (error) {
+        feedback.textContent = error.message;
+        return;
+      }
+
+      await supabaseClient
+        .from('support_tickets')
+        .update({ updated_at: new Date().toISOString() })
+        .eq('id', activeStaffTicket.id);
+
+      await loadStaffThreadMessages(activeStaffTicket.id);
+    });
+
+    document.getElementById('staffCloseTicketBtn').addEventListener('click', async () => {
+      if (!activeStaffTicket) return;
+      await setTicketClosedStatus(activeStaffTicket.id, 'closed');
+    });
+
+    document.getElementById('staffReopenTicketBtn').addEventListener('click', async () => {
+      if (!activeStaffTicket) return;
+      await setTicketClosedStatus(activeStaffTicket.id, 'open');
     });
 
     document.getElementById('openAdminStatusBtn').addEventListener('click', () => {
@@ -3357,6 +3894,7 @@
 
     document.getElementById('logoutBtn').addEventListener('click', async () => {
       await supabaseClient.auth.signOut();
+      activeMemberTicket = null;
       await loadUserSession();
     });
 
