@@ -1870,10 +1870,10 @@
     ];
     const CAROUSEL_INTERVAL_MS = 3800;
 
-    // Force l'URL HTTPS du manifest.plist pour Osign afin de générer le lien itms-services://
-    const OSIGN_MANIFEST_HTTPS_URL = 'https://pub-8a6b6935e5cb445393df311d83f022c0.r2.dev/manifest.plist';
+    // Lien itms-services:// direct vers le manifest.plist pour Osign
+    const OSIGN_ITMS_LINK = 'itms-services://?action=download-manifest&url=https%3A%2F%2Fpub-8a6b6935e5cb445393df311d83f022c0.r2.dev%2Fmanifest.plist';
     const DIRECT_INSTALL_OVERRIDES = {
-      'osign': OSIGN_MANIFEST_HTTPS_URL
+      'osign': OSIGN_ITMS_LINK
     };
 
     const SIGNING_GUIDES = {
@@ -2909,8 +2909,11 @@
 
     function resolveAppSourceUrl(app) {
       const appKey = String(app.name || '').trim().toLowerCase();
+      if (appKey === 'osign') {
+        return OSIGN_ITMS_LINK;
+      }
       if (DIRECT_INSTALL_OVERRIDES[appKey]) {
-        return normalizeHttpsUrl(DIRECT_INSTALL_OVERRIDES[appKey]);
+        return DIRECT_INSTALL_OVERRIDES[appKey].trim();
       }
       return normalizeHttpsUrl(app.ipa_url || '');
     }
@@ -2975,6 +2978,19 @@
         return;
       }
 
+      const appKey = String(app.name || '').trim().toLowerCase();
+      if (appKey === 'osign') {
+        launchItmsServicesForce(OSIGN_ITMS_LINK);
+        const nextDownloads = Number(app.downloads || 0) + 1;
+        app.downloads = nextDownloads;
+        renderAppsList();
+        await supabaseClient
+          .from('applications')
+          .update({ downloads: nextDownloads })
+          .eq('id', app.id);
+        return;
+      }
+
       const sourceUrl = resolveAppSourceUrl(app);
       if (!sourceUrl) {
         alert("Aucun lien d'installation n'est défini pour cette application.");
@@ -2988,14 +3004,12 @@
         return;
       }
 
-      const appKey = String(app.name || '').trim().toLowerCase();
       let launchAction = null;
 
       if (/^itms-services:/i.test(sourceUrl)) {
         launchAction = { type: 'itms', url: sourceUrl };
-      } else if (/^https:\/\/[^\s?#]+\.plist(\?.*)?$/i.test(sourceUrl) || appKey === 'osign') {
-        const manifestTarget = appKey === 'osign' ? OSIGN_MANIFEST_HTTPS_URL : sourceUrl;
-        const itmsUrl = buildItmsServicesUrl(manifestTarget);
+      } else if (/^https:\/\/[^\s?#]+\.plist(\?.*)?$/i.test(sourceUrl)) {
+        const itmsUrl = buildItmsServicesUrl(sourceUrl);
         if (itmsUrl) {
           launchAction = { type: 'itms', url: itmsUrl };
         }
