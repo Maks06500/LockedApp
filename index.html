@@ -881,27 +881,67 @@
       font-size: 14px;
     }
 
+    /* Footer avec sélecteur de langue FR / EN / RU et lien Discord style référence */
     .site-footer {
-      margin-top: 26px;
-      padding-top: 16px;
+      margin-top: 28px;
+      padding-top: 20px;
       border-top: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
+    }
+
+    .lang-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lang-heading {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .lang-segmented {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 5px;
+      border-radius: 18px;
+      background: #101522;
+      border: 1px solid var(--border);
+    }
+
+    .lang-option-btn {
+      padding: 10px 8px;
+      border-radius: 13px;
+      border: none;
+      background: transparent;
+      color: #b5bdd9;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .lang-option-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 14px var(--primary-glow);
     }
 
     .footer-actions {
       width: 100%;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    @media (max-width: 520px) {
-      .footer-actions {
-        grid-template-columns: 1fr;
-      }
     }
 
     .contact-footer-btn {
@@ -927,32 +967,46 @@
       color: #ffffff;
     }
 
-    .discord-footer-btn {
+    .footer-bottom-meta {
       width: 100%;
-      display: inline-flex;
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 13px 16px;
-      border-radius: 15px;
-      border: 1px solid rgba(114, 137, 218, 0.45);
-      background: #5865f2;
-      color: #ffffff;
-      font-size: 14px;
+      gap: 14px;
+      padding-top: 4px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .footer-brand-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #a5b0cf;
+      font-weight: 600;
+    }
+
+    .discord-inline-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #4ea1ff;
       font-weight: 700;
       text-decoration: none;
-      cursor: pointer;
-      transition: all 0.18s ease;
+      transition: opacity 0.18s ease;
     }
 
-    .discord-footer-btn:hover {
-      background: #4752c4;
-      border-color: #4752c4;
+    .discord-inline-link:hover {
+      opacity: 0.85;
+      text-decoration: underline;
     }
 
-    .footer-copy {
-      font-size: 12px;
-      color: var(--text-muted);
+    .discord-inline-link svg {
+      width: 15px;
+      height: 15px;
+      color: #5865f2;
+      flex-shrink: 0;
     }
 
     .sheet-backdrop {
@@ -1524,7 +1578,7 @@
         </div>
         <div class="brand-titles">
           <h1>LockedApps</h1>
-          <p>Free &amp; Open IPA Hub</p>
+          <p id="brandSubtitle">Free &amp; Open IPA Hub</p>
         </div>
       </div>
 
@@ -1536,7 +1590,7 @@
         <button class="server-pill" id="serverStatusBtn" data-status="online" type="button">
           <span class="server-icon-ring" id="serverPillIcon">✓</span>
           <span class="server-text">
-            <small>SERVER</small>
+            <small id="serverSmallLabel">SERVER</small>
             <strong id="serverPillLabel">Online</strong>
           </span>
         </button>
@@ -1561,8 +1615,8 @@
           </svg>
         </div>
         <div class="pwa-copy">
-          <strong>Add LockedApps to Home Screen</strong>
-          <span>Open it like a real app.</span>
+          <strong id="pwaTitleText">Add LockedApps to Home Screen</strong>
+          <span id="pwaSubText">Open it like a real app.</span>
         </div>
       </div>
       <div class="pwa-actions">
@@ -1573,19 +1627,20 @@
 
     <div class="signing-guide-card">
       <div class="signing-guide-copy">
-        <strong>Guide : Signer &amp; installer l'IPA</strong>
-        <span>Esign, Scarlet ou autre signer après téléchargement Safari.</span>
+        <strong id="signingGuideTitle">Guide : Signer &amp; installer l'IPA</strong>
+        <span id="signingGuideSub">Esign, Scarlet ou autre signer après téléchargement Safari.</span>
       </div>
       <button class="btn-guide-open" id="openSigningGuideBtn" type="button">Voir le guide</button>
     </div>
 
     <div class="cert-shop-card">
       <div class="cert-shop-copy">
-        <strong>Besoin d'un certificat iOS ?</strong>
-        <span>Achète un certificat sur FlareStore pour signer tes IPA.</span>
+        <strong id="certShopTitle">Besoin d'un certificat iOS ?</strong>
+        <span id="certShopSub">Achète un certificat sur FlareStore pour signer tes IPA.</span>
       </div>
       <a
         class="btn-buy-cert"
+        id="buyCertBtn"
         href="https://flarestore.vip/fr/"
         target="_blank"
         rel="noopener noreferrer"
@@ -1608,7 +1663,7 @@
     </div>
 
     <div class="apps-header">
-      <h2>APPS</h2>
+      <h2 id="appsSectionTitle">APPS</h2>
       <span id="appsCount">0 apps</span>
     </div>
 
@@ -1617,20 +1672,42 @@
     </div>
 
     <footer class="site-footer">
+      <div class="lang-section">
+        <div class="lang-heading">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M2 12h20"></path>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <span id="langHeadingLabel">LANGUAGE</span>
+        </div>
+        <div class="lang-segmented" role="group" aria-label="Language switcher">
+          <button class="lang-option-btn active" data-lang="fr" type="button">Français</button>
+          <button class="lang-option-btn" data-lang="en" type="button">English</button>
+          <button class="lang-option-btn" data-lang="ru" type="button">Русский</button>
+        </div>
+      </div>
+
       <div class="footer-actions">
         <button class="contact-footer-btn" id="openContactStaffBtn" type="button">
-          &#9993; Live Support Staff
+          &#9993; <span id="liveSupportBtnText">Live Support Staff</span>
         </button>
+      </div>
+
+      <div class="footer-bottom-meta">
+        <span class="footer-brand-note">LockedApps · Open IPA Hub</span>
         <a
-          class="discord-footer-btn"
+          class="discord-inline-link"
           href="https://discord.gg/KWs588g9x"
           target="_blank"
           rel="noopener noreferrer"
         >
-          Rejoindre le Discord
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+          </svg>
+          <span>Discord · discord.gg/KWs588g9x</span>
         </a>
       </div>
-      <div class="footer-copy">LockedApps · Open IPA Hub</div>
     </footer>
   </div>
 
@@ -1676,7 +1753,6 @@
       </div>
 
       <div id="contactMemberView" style="display: none;">
-        <!-- Formulaire d'ouverture quand aucun ticket actif -->
         <div id="psStartTicketBox">
           <form id="contactStaffForm" class="auth-form">
             <div>
@@ -1698,7 +1774,6 @@
           </form>
         </div>
 
-        <!-- Discussion persistante en direct -->
         <div id="psActiveChatBox" style="display: none;">
           <div class="ps-chat-header-bar">
             <span class="ps-live-indicator" id="memberChatStatusLabel">
@@ -1846,7 +1921,6 @@
     </div>
   </div>
 
-  <!-- Staff Live Chat Modal (Liste des tickets + Discussion en direct + Clôture) -->
   <div class="sheet-backdrop" id="staffInboxModal">
     <div class="sheet" onclick="event.stopPropagation()" style="max-height: 90vh; overflow-y: auto;">
       <div class="sheet-handle"></div>
@@ -2049,6 +2123,107 @@
   </div>
 
   <script>
+    const I18N = {
+      fr: {
+        htmlLang: 'fr',
+        brandSubtitle: 'Free & Open IPA Hub',
+        serverSmall: 'SERVEUR',
+        pwaTitle: 'Ajouter LockedApps à l’écran d’accueil',
+        pwaSub: 'Ouvre-le comme une vraie app.',
+        howBtn: 'Comment ?',
+        signingGuideTitle: 'Guide : Signer & installer l’IPA',
+        signingGuideSub: 'Esign, Scarlet ou autre signer après téléchargement Safari.',
+        signingGuideBtn: 'Voir le guide',
+        certShopTitle: 'Besoin d’un certificat iOS ?',
+        certShopSub: 'Achète un certificat sur FlareStore pour signer tes IPA.',
+        buyCertBtn: 'Acheter un certificat',
+        searchPlaceholder: 'Rechercher des apps...',
+        filterAll: 'Tout',
+        filterFavorites: 'Favoris',
+        filterApp: 'App',
+        filterJeux: 'Jeux',
+        appsHeader: 'APPS',
+        langHeading: 'LANGUE',
+        liveSupportBtn: 'Assistance Staff en direct'
+      },
+      en: {
+        htmlLang: 'en',
+        brandSubtitle: 'Free & Open IPA Hub',
+        serverSmall: 'SERVER',
+        pwaTitle: 'Add LockedApps to Home Screen',
+        pwaSub: 'Open it like a real app.',
+        howBtn: 'How?',
+        signingGuideTitle: 'Guide: Sign & install IPA',
+        signingGuideSub: 'Esign, Scarlet or another signer after Safari download.',
+        signingGuideBtn: 'Open guide',
+        certShopTitle: 'Need an iOS certificate?',
+        certShopSub: 'Buy a certificate on FlareStore to sign your IPAs.',
+        buyCertBtn: 'Buy certificate',
+        searchPlaceholder: 'Search apps...',
+        filterAll: 'All',
+        filterFavorites: 'Favorites',
+        filterApp: 'App',
+        filterJeux: 'Jeux',
+        appsHeader: 'APPS',
+        langHeading: 'LANGUAGE',
+        liveSupportBtn: 'Live Support Staff'
+      },
+      ru: {
+        htmlLang: 'ru',
+        brandSubtitle: 'Free & Open IPA Hub',
+        serverSmall: 'СЕРВЕР',
+        pwaTitle: 'Добавить LockedApps на экран «Домой»',
+        pwaSub: 'Открывайте как обычное приложение.',
+        howBtn: 'Как?',
+        signingGuideTitle: 'Гайд: подпись и установка IPA',
+        signingGuideSub: 'Esign, Scarlet или другой сайнер после загрузки в Safari.',
+        signingGuideBtn: 'Открыть гайд',
+        certShopTitle: 'Нужен сертификат iOS?',
+        certShopSub: 'Купите сертификат на FlareStore для подписи IPA.',
+        buyCertBtn: 'Купить сертификат',
+        searchPlaceholder: 'Поиск приложений...',
+        filterAll: 'Все',
+        filterFavorites: 'Избранное',
+        filterApp: 'App',
+        filterJeux: 'Jeux',
+        appsHeader: 'ПРИЛОЖЕНИЯ',
+        langHeading: 'ЯЗЫК',
+        liveSupportBtn: 'Чат поддержки со стаффом'
+      }
+    };
+
+    let currentLang = localStorage.getItem('lockedapps_lang') || 'fr';
+
+    function applyLanguage(langKey) {
+      currentLang = I18N[langKey] ? langKey : 'fr';
+      localStorage.setItem('lockedapps_lang', currentLang);
+      const t = I18N[currentLang];
+
+      document.documentElement.lang = t.htmlLang;
+      document.getElementById('brandSubtitle').textContent = t.brandSubtitle;
+      document.getElementById('serverSmallLabel').textContent = t.serverSmall;
+      document.getElementById('pwaTitleText').textContent = t.pwaTitle;
+      document.getElementById('pwaSubText').textContent = t.pwaSub;
+      document.getElementById('howInstallBtn').textContent = t.howBtn;
+      document.getElementById('signingGuideTitle').textContent = t.signingGuideTitle;
+      document.getElementById('signingGuideSub').textContent = t.signingGuideSub;
+      document.getElementById('openSigningGuideBtn').textContent = t.signingGuideBtn;
+      document.getElementById('certShopTitle').textContent = t.certShopTitle;
+      document.getElementById('certShopSub').textContent = t.certShopSub;
+      document.getElementById('buyCertBtn').textContent = t.buyCertBtn;
+      document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+      document.getElementById('appsSectionTitle').textContent = t.appsHeader;
+      document.getElementById('langHeadingLabel').textContent = t.langHeading;
+      document.getElementById('liveSupportBtnText').textContent = t.liveSupportBtn;
+
+      document.querySelectorAll('.lang-option-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.lang === currentLang);
+      });
+
+      buildCategoryButtons();
+      renderAppsList();
+    }
+
     const SERVER_CONFIG = {
       status: 'online',
       certificateName: 'LockedApps Download Server',
@@ -3266,17 +3441,21 @@
     }
 
     function buildCategoryButtons() {
-      const fixedCategories = ['App', 'Jeux'];
+      const t = I18N[currentLang] || I18N.fr;
+      const fixedCategories = [
+        { value: 'App', label: t.filterApp },
+        { value: 'Jeux', label: t.filterJeux }
+      ];
       const pillsRow = document.getElementById('pillsRow');
 
       pillsRow.innerHTML = `
-        <button class="pill-btn ${currentFilter === 'all' ? 'active' : ''}" data-filter="all" type="button">All</button>
-        <button class="pill-btn ${currentFilter === 'favorites' ? 'active' : ''}" data-filter="favorites" type="button">&#9733; Favorites</button>
+        <button class="pill-btn ${currentFilter === 'all' ? 'active' : ''}" data-filter="all" type="button">${escapeHtml(t.filterAll)}</button>
+        <button class="pill-btn ${currentFilter === 'favorites' ? 'active' : ''}" data-filter="favorites" type="button">&#9733; ${escapeHtml(t.filterFavorites)}</button>
         ${fixedCategories
           .map(
             (cat) => `
-              <button class="pill-btn ${currentFilter.toLowerCase() === cat.toLowerCase() ? 'active' : ''}" data-filter="${escapeAttr(cat)}" type="button">
-                ${escapeHtml(cat)}
+              <button class="pill-btn ${currentFilter.toLowerCase() === cat.value.toLowerCase() ? 'active' : ''}" data-filter="${escapeAttr(cat.value)}" type="button">
+                ${escapeHtml(cat.label)}
               </button>
             `
           )
@@ -3557,6 +3736,10 @@
     function escapeAttr(v) {
       return escapeHtml(v).replace(/'/g, '&#39;');
     }
+
+    document.querySelectorAll('.lang-option-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+    });
 
     document.getElementById('openSigningGuideBtn').addEventListener('click', () => {
       renderSigningGuide('esign');
@@ -3940,6 +4123,7 @@
     initCarousel();
     loadUserSession();
     fetchApps();
+    applyLanguage(currentLang);
     setInterval(renderServerStatus, SERVER_CONFIG.autoCheckEveryMs);
   </script>
 </body>
