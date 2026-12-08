@@ -237,6 +237,96 @@
       color: #cbd5e1;
     }
 
+    /* Bannière d'annonce dynamique */
+    .announcement-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(91, 108, 255, 0.4);
+      background: linear-gradient(135deg, rgba(91, 108, 255, 0.16), rgba(19, 24, 38, 0.96));
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .announcement-banner.visible {
+      display: flex;
+    }
+
+    .announcement-banner[data-type="warning"] {
+      border-color: rgba(245, 158, 11, 0.48);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(28, 21, 10, 0.96));
+    }
+
+    .announcement-banner[data-type="success"] {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.16), rgba(12, 27, 19, 0.96));
+    }
+
+    .announcement-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .announcement-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: rgba(91, 108, 255, 0.25);
+      color: #c7d2fe;
+      flex-shrink: 0;
+    }
+
+    .announcement-banner[data-type="warning"] .announcement-badge {
+      background: rgba(245, 158, 11, 0.25);
+      color: #fcd34d;
+    }
+
+    .announcement-banner[data-type="success"] .announcement-badge {
+      background: rgba(34, 197, 94, 0.24);
+      color: #86efac;
+    }
+
+    .announcement-text {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.38;
+      word-break: break-word;
+    }
+
+    .announcement-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .announcement-cta {
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.18s ease;
+    }
+
+    .announcement-cta:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
     .carousel-section {
       width: 100%;
       max-width: 100%;
@@ -1742,6 +1832,25 @@
       </div>
     </header>
 
+    <!-- Bannière d'annonce dynamique -->
+    <div class="announcement-banner" id="announcementBanner" data-type="info" role="region" aria-label="Annonce">
+      <div class="announcement-left">
+        <span class="announcement-badge" id="announcementBadge">INFO</span>
+        <p class="announcement-text" id="announcementText"></p>
+      </div>
+      <div class="announcement-actions">
+        <a
+          class="announcement-cta"
+          id="announcementLink"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          style="display: none;"
+        ></a>
+        <button class="btn-dismiss" id="dismissAnnouncementBtn" type="button" aria-label="Fermer">&times;</button>
+      </div>
+    </div>
+
     <section class="carousel-section" aria-label="Bannières IPA">
       <div class="carousel-viewport" id="carouselViewport">
         <div class="carousel-track" id="carouselTrack"></div>
@@ -1816,7 +1925,6 @@
       <div class="empty-card" id="initialLoadingCard">Chargement des applications...</div>
     </div>
 
-    <!-- Aide intégrée sur le site -->
     <section class="integrated-help-section" aria-label="Aide installation iOS">
       <div class="integrated-help-header">
         <h3 id="integratedHelpTitle">Aide &amp; dépannage installation iOS</h3>
@@ -2057,7 +2165,7 @@
             id="openFounderModalBtn"
             type="button"
             style="width: 100%; background: linear-gradient(90deg, #a855f7, #ec4899);"
-          >♛ Founder Panel (Apps, Statuts &amp; Admins)</button>
+          >♛ Founder Panel (Apps, Statuts, Annonce &amp; Admins)</button>
         </div>
 
         <div class="sheet-footer">
@@ -2147,11 +2255,12 @@
     <div class="sheet" onclick="event.stopPropagation()" style="max-height: 88vh; overflow-y: auto;">
       <div class="sheet-handle"></div>
       <h3 class="founder-gradient-text">♛ Founder Manager</h3>
-      <div class="sheet-subtitle">Ajoute, modifie ou supprime des apps, gère les statuts et les admins.</div>
+      <div class="sheet-subtitle">Ajoute, modifie ou supprime des apps, gère les statuts, l'annonce et les admins.</div>
 
-      <div class="founder-tabs-grid">
+      <div class="founder-tabs-grid" style="grid-template-columns: repeat(2, 1fr);">
         <button class="auth-tab active" id="tabFounderAdd" type="button">Add App</button>
         <button class="auth-tab" id="tabFounderRemove" type="button">Edit &amp; Status</button>
+        <button class="auth-tab" id="tabFounderAnnouncement" type="button">Annonce</button>
         <button class="auth-tab" id="tabFounderAdmins" type="button">Admins</button>
       </div>
 
@@ -2234,6 +2343,63 @@
         <div class="sheet-footer" style="grid-template-columns: 1fr;">
           <button class="sheet-btn secondary" id="closeFounderModalBtn2" type="button">Close</button>
         </div>
+      </div>
+
+      <div id="founderAnnouncementView" style="display: none;">
+        <form id="announcementForm" class="auth-form">
+          <div>
+            <label class="auth-label" for="announcementActiveSelect">État de la bannière</label>
+            <select class="founder-select" id="announcementActiveSelect">
+              <option value="false">Désactivée (masquée)</option>
+              <option value="true">Active (affichée sur le site)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="auth-label" for="announcementTypeSelect">Style d'annonce</label>
+            <select class="founder-select" id="announcementTypeSelect">
+              <option value="info">Info (Bleu)</option>
+              <option value="warning">Alerte / Maintenance (Ambre)</option>
+              <option value="success">Nouveauté / OK (Vert)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="auth-label" for="announcementMessageInput">Message de la bannière</label>
+            <textarea
+              class="auth-textarea"
+              id="announcementMessageInput"
+              placeholder="Ex: Nouvelle version de Last Day On Earth disponible !"
+            ></textarea>
+          </div>
+
+          <div>
+            <label class="auth-label" for="announcementLinkLabelInput">Texte du bouton optionnel</label>
+            <input
+              class="auth-input"
+              type="text"
+              id="announcementLinkLabelInput"
+              placeholder="Ex: Rejoindre Discord"
+            />
+          </div>
+
+          <div>
+            <label class="auth-label" for="announcementLinkUrlInput">Lien du bouton optionnel (https://...)</label>
+            <input
+              class="auth-input"
+              type="text"
+              id="announcementLinkUrlInput"
+              placeholder="https://discord.gg/KWs588g9x"
+            />
+          </div>
+
+          <p class="auth-feedback" id="announcementFeedback"></p>
+
+          <div class="sheet-footer">
+            <button class="sheet-btn secondary" id="closeFounderModalBtn4" type="button">Close</button>
+            <button class="sheet-btn primary" type="submit">Enregistrer</button>
+          </div>
+        </form>
       </div>
 
       <div id="founderAdminsView" style="display: none;">
@@ -2919,6 +3085,131 @@
     const SUPABASE_URL = 'https://sjazanczqeewrwixgskz.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_smmeWKyx6zjcFLI4i8Cm-w_VbkQ8L6l';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // Gestion de la bannière d'annonce dynamique
+    let announcementData = null;
+
+    function getAnnouncementDismissKey(item) {
+      return `lockedapps_ann_dismissed_${item?.id || 1}_${item?.updated_at || item?.message || ''}`;
+    }
+
+    function renderAnnouncementBanner() {
+      const banner = document.getElementById('announcementBanner');
+      const badge = document.getElementById('announcementBadge');
+      const textEl = document.getElementById('announcementText');
+      const linkEl = document.getElementById('announcementLink');
+
+      if (!banner || !announcementData || !announcementData.is_active || !String(announcementData.message || '').trim()) {
+        banner?.classList.remove('visible');
+        return;
+      }
+
+      if (localStorage.getItem(getAnnouncementDismissKey(announcementData)) === '1') {
+        banner.classList.remove('visible');
+        return;
+      }
+
+      const type = ['info', 'warning', 'success'].includes(announcementData.type) ? announcementData.type : 'info';
+      banner.dataset.type = type;
+      badge.textContent = type === 'warning' ? 'ALERTE' : type === 'success' ? 'NOUVEAU' : 'INFO';
+      textEl.textContent = announcementData.message.trim();
+
+      const safeUrl = normalizeHttpsUrl(announcementData.link_url || '');
+      const linkLabel = String(announcementData.link_label || '').trim();
+      if (safeUrl && /^https?:\/\//i.test(safeUrl)) {
+        linkEl.href = safeUrl;
+        linkEl.textContent = linkLabel || 'Voir';
+        linkEl.style.display = 'inline-flex';
+      } else {
+        linkEl.style.display = 'none';
+      }
+
+      banner.classList.add('visible');
+    }
+
+    async function fetchAnnouncement() {
+      const { data, error } = await supabaseClient
+        .from('site_announcement')
+        .select('*')
+        .eq('id', 1)
+        .maybeSingle();
+
+      if (error) {
+        return;
+      }
+
+      announcementData = data || null;
+      renderAnnouncementBanner();
+    }
+
+    function populateAnnouncementForm() {
+      const activeSel = document.getElementById('announcementActiveSelect');
+      const typeSel = document.getElementById('announcementTypeSelect');
+      const msgInput = document.getElementById('announcementMessageInput');
+      const labelInput = document.getElementById('announcementLinkLabelInput');
+      const urlInput = document.getElementById('announcementLinkUrlInput');
+
+      activeSel.value = announcementData?.is_active ? 'true' : 'false';
+      typeSel.value = announcementData?.type || 'info';
+      msgInput.value = announcementData?.message || '';
+      labelInput.value = announcementData?.link_label || '';
+      urlInput.value = announcementData?.link_url || '';
+    }
+
+    document.getElementById('dismissAnnouncementBtn').addEventListener('click', () => {
+      if (announcementData) {
+        localStorage.setItem(getAnnouncementDismissKey(announcementData), '1');
+      }
+      document.getElementById('announcementBanner').classList.remove('visible');
+    });
+
+    document.getElementById('announcementForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isCurrentUserFounder()) return;
+
+      const feedback = document.getElementById('announcementFeedback');
+      feedback.classList.remove('ok');
+      feedback.textContent = '...';
+
+      const isActive = document.getElementById('announcementActiveSelect').value === 'true';
+      const type = document.getElementById('announcementTypeSelect').value || 'info';
+      const message = document.getElementById('announcementMessageInput').value.trim();
+      const linkLabel = document.getElementById('announcementLinkLabelInput').value.trim() || null;
+      const linkUrl = normalizeHttpsUrl(document.getElementById('announcementLinkUrlInput').value.trim()) || null;
+
+      if (isActive && !message) {
+        feedback.textContent = 'Saisis un message pour activer la bannière.';
+        return;
+      }
+
+      const payload = {
+        id: 1,
+        is_active: isActive,
+        type,
+        message,
+        link_label: linkLabel,
+        link_url: linkUrl,
+        updated_at: new Date().toISOString()
+      };
+
+      const { data: saved, error } = await supabaseClient
+        .from('site_announcement')
+        .upsert(payload, { onConflict: 'id' })
+        .select('*')
+        .single();
+
+      if (error) {
+        feedback.textContent = error.message;
+        return;
+      }
+
+      announcementData = saved || payload;
+      localStorage.removeItem(getAnnouncementDismissKey(announcementData));
+      renderAnnouncementBanner();
+
+      feedback.classList.add('ok');
+      feedback.textContent = 'Annonce mise à jour.';
+    });
 
     function getAppStatusMeta(status) {
       const t = tDict();
@@ -3718,17 +4009,21 @@
       }
       document.getElementById('tabFounderAdd').classList.toggle('active', mode === 'add');
       document.getElementById('tabFounderRemove').classList.toggle('active', mode === 'manage');
+      document.getElementById('tabFounderAnnouncement').classList.toggle('active', mode === 'announcement');
       document.getElementById('tabFounderAdmins').classList.toggle('active', mode === 'admins');
 
       document.getElementById('founderAddView').style.display = mode === 'add' ? 'block' : 'none';
       document.getElementById('founderRemoveView').style.display = mode === 'manage' ? 'block' : 'none';
+      document.getElementById('founderAnnouncementView').style.display = mode === 'announcement' ? 'block' : 'none';
       document.getElementById('founderAdminsView').style.display = mode === 'admins' ? 'block' : 'none';
 
       document.getElementById('founderFeedback').textContent = '';
       document.getElementById('founderRemoveFeedback').textContent = '';
+      document.getElementById('announcementFeedback').textContent = '';
       document.getElementById('founderAdminsFeedback').textContent = '';
 
       if (mode === 'manage') renderFounderManageList();
+      if (mode === 'announcement') populateAnnouncementForm();
       if (mode === 'admins') fetchFounderAdminsList();
     }
 
@@ -3853,7 +4148,6 @@
       renderFounderManageList();
     }
 
-    // Sauvegarde fiable de l'URL .IPA ou manifest.plist dans Supabase
     async function saveEditedAppAsFounder(appId) {
       if (!isCurrentUserFounder()) return;
       const feedback = document.getElementById('founderRemoveFeedback');
@@ -4744,9 +5038,10 @@
     document.getElementById('tabLogin').addEventListener('click', () => setAuthMode('login'));
     document.getElementById('tabRegister').addEventListener('click', () => setAuthMode('register'));
 
-    document.getElementById('openFounderModalBtn').addEventListener('click', () => {
+    document.getElementById('openFounderModalBtn').addEventListener('click', async () => {
       if (!isCurrentUserFounder()) return;
       document.getElementById('authModal').classList.remove('open');
+      await fetchAnnouncement();
       setFounderTab('add');
       document.getElementById('founderModal').classList.add('open');
     });
@@ -4759,11 +5054,15 @@
     document.getElementById('closeFounderModalBtn3').addEventListener('click', () => {
       document.getElementById('founderModal').classList.remove('open');
     });
+    document.getElementById('closeFounderModalBtn4').addEventListener('click', () => {
+      document.getElementById('founderModal').classList.remove('open');
+    });
     document.getElementById('founderModal').addEventListener('click', () => {
       document.getElementById('founderModal').classList.remove('open');
     });
     document.getElementById('tabFounderAdd').addEventListener('click', () => setFounderTab('add'));
     document.getElementById('tabFounderRemove').addEventListener('click', () => setFounderTab('manage'));
+    document.getElementById('tabFounderAnnouncement').addEventListener('click', () => setFounderTab('announcement'));
     document.getElementById('tabFounderAdmins').addEventListener('click', () => setFounderTab('admins'));
     document.getElementById('manageCatalogFilter').addEventListener('change', renderFounderManageList);
 
@@ -4877,6 +5176,7 @@
     document.getElementById('refreshServerBtn').addEventListener('click', () => {
       renderServerStatus();
       loadUserSession();
+      fetchAnnouncement();
       fetchApps();
     });
 
@@ -4901,6 +5201,7 @@
     renderSigningGuide('esign');
     initCarousel();
     loadUserSession();
+    fetchAnnouncement();
     fetchApps();
     applyLanguage(currentLang);
     setInterval(renderServerStatus, SERVER_CONFIG.autoCheckEveryMs);
