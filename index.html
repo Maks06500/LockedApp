@@ -4145,8 +4145,26 @@
       renderFounderManageList();
     }
 
-    function selectPersistedUrl(ipaVal, otaTarget, fallbackExistingUrl) {
-      return ipaVal || otaTarget || fallbackExistingUrl;
+    function encodeDualLinksForStorage(otaTarget, ipaVal) {
+      const cleanOta = String(otaTarget || '').trim();
+      const cleanIpa = String(ipaVal || '').trim();
+      if (cleanOta && cleanIpa) {
+        return `OTA:${cleanOta}|IPA:${cleanIpa}`;
+      }
+      return cleanIpa || cleanOta || '';
+    }
+
+    function parseDualLinksFromStorage(rawValue) {
+      const raw = String(rawValue || '').trim();
+      if (!raw) return { otaRaw: '', ipaRaw: '' };
+      const dualMatch = raw.match(/^OTA:([\s\S]*?)\|IPA:([\s\S]*)$/i);
+      if (dualMatch) {
+        return {
+          otaRaw: normalizeHttpsUrl(dualMatch[1].trim()),
+          ipaRaw: normalizeHttpsUrl(dualMatch[2].trim())
+        };
+      }
+      return { otaRaw: '', ipaRaw: '' };
     }
 
     async function saveEditedAppAsFounder(appId) {
@@ -4172,7 +4190,7 @@
 
       const existing = appsData.find((a) => String(a.id) === String(appId)) || {};
       const otaTarget = manifestVal ? (buildItmsServicesUrl(manifestVal) || manifestVal) : '';
-      const chosenUrl = selectPersistedUrl(ipaVal, otaTarget, normalizeHttpsUrl(existing.ipa_url || ''));
+      const chosenUrl = encodeDualLinksForStorage(otaTarget, ipaVal) || normalizeHttpsUrl(existing.ipa_url || '');
 
       if (!chosenUrl) {
         feedback.textContent = 'Renseigne un lien .IPA ou un lien OTA.';
@@ -4226,8 +4244,8 @@
               ...(updatedRow || updatePayload),
               file_size: updatedRow?.file_size ?? sizeVal,
               ipa_url: updatedRow?.ipa_url ?? chosenUrl,
-              direct_ipa_url: ipaVal || (isDirectIpaFileUrl(updatedRow?.ipa_url) ? updatedRow.ipa_url : null),
-              manifest_url: manifestVal || (isOtaOrManifestUrl(updatedRow?.ipa_url) ? updatedRow.ipa_url : null)
+              direct_ipa_url: ipaVal || null,
+              manifest_url: manifestVal || null
             }
           : item
       );
@@ -4506,7 +4524,8 @@
     function resolveAppInstallLinks(app) {
       const appKey = String(app.name || '').trim().toLowerCase();
       const known = KNOWN_APP_EXTRAS[appKey] || {};
-      const primaryUrl = normalizeHttpsUrl(app.ipa_url || '');
+      const parsedDual = parseDualLinksFromStorage(app.ipa_url || '');
+      const primaryUrl = parsedDual.otaRaw || parsedDual.ipaRaw ? '' : normalizeHttpsUrl(app.ipa_url || '');
       const manifestFieldUrl = normalizeHttpsUrl(app.manifest_url || '');
       const secondaryIpaUrl = normalizeHttpsUrl(app.direct_ipa_url || known.ipaUrl || '');
 
@@ -4516,7 +4535,9 @@
       if (appKey === 'osign') {
         otaUrl = OSIGN_ITMS_LINK;
       } else if (appKey === 'esign' || appKey === 'e-sign') {
-        if (/^itms-services:/i.test(primaryUrl)) {
+        if (parsedDual.otaRaw) {
+          otaUrl = buildItmsServicesUrl(parsedDual.otaRaw) || parsedDual.otaRaw;
+        } else if (/^itms-services:/i.test(primaryUrl)) {
           otaUrl = primaryUrl;
         } else if (primaryUrl && isManifestUrl(primaryUrl)) {
           otaUrl = buildItmsServicesUrl(primaryUrl) || ESIGN_ITMS_LINK;
@@ -4525,13 +4546,17 @@
         }
       } else if (DIRECT_INSTALL_OVERRIDES[appKey]) {
         otaUrl = DIRECT_INSTALL_OVERRIDES[appKey].trim();
+      } else if (parsedDual.otaRaw) {
+        otaUrl = buildItmsServicesUrl(parsedDual.otaRaw) || parsedDual.otaRaw;
       } else if (manifestFieldUrl) {
         otaUrl = buildItmsServicesUrl(manifestFieldUrl);
       } else if (isOtaOrManifestUrl(primaryUrl)) {
         otaUrl = buildItmsServicesUrl(primaryUrl) || primaryUrl;
       }
 
-      if (secondaryIpaUrl && isDirectIpaFileUrl(secondaryIpaUrl)) {
+      if (parsedDual.ipaRaw) {
+        ipaUrl = parsedDual.ipaRaw;
+      } else if (secondaryIpaUrl && isDirectIpaFileUrl(secondaryIpaUrl)) {
         ipaUrl = secondaryIpaUrl;
       } else if (primaryUrl && isDirectIpaFileUrl(primaryUrl)) {
         ipaUrl = primaryUrl;
@@ -5123,7 +5148,7 @@
         version: versionVal,
         file_size: fileSizeVal,
         icon_url: document.getElementById('newAppIcon').value.trim() || null,
-        ipa_url: selectPersistedUrl(directIpaUrl, otaTarget, ''),
+        ipa_url: encodeDualLinksForStorage(otaTarget, directIpaUrl),
         is_vip: false,
         is_published: true
       };
