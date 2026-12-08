@@ -237,7 +237,6 @@
       color: #cbd5e1;
     }
 
-    /* Bannière d'annonce dynamique */
     .announcement-banner {
       display: none;
       align-items: center;
@@ -911,12 +910,6 @@
       font-weight: 600;
     }
 
-    .app-tech-pill.bundle {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      color: #c4b5fd;
-      word-break: break-all;
-    }
-
     .app-meta-row {
       display: flex;
       align-items: center;
@@ -935,6 +928,18 @@
       text-transform: uppercase;
       background: rgba(255, 255, 255, 0.06);
       color: #a9b1cf;
+    }
+
+    .app-size-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
     }
 
     .app-dl-chip {
@@ -1616,12 +1621,6 @@
       margin-bottom: 6px;
     }
 
-    .ticket-body {
-      font-size: 12.5px;
-      color: #d6dcf0;
-      line-height: 1.4;
-    }
-
     .ps-chat-header-bar {
       display: flex;
       align-items: center;
@@ -1832,7 +1831,6 @@
       </div>
     </header>
 
-    <!-- Bannière d'annonce dynamique -->
     <div class="announcement-banner" id="announcementBanner" data-type="info" role="region" aria-label="Annonce">
       <div class="announcement-left">
         <span class="announcement-badge" id="announcementBadge">INFO</span>
@@ -1947,9 +1945,9 @@
         </details>
 
         <details class="help-faq-item">
-          <summary id="faq3Q">3. Où trouver la version et le Bundle ID d'une application ?</summary>
+          <summary id="faq3Q">3. Où trouver la version, le poids et la date d'une application ?</summary>
           <p id="faq3A">
-            Chaque fiche affiche directement sa <strong>version</strong>, sa <strong>date de mise à jour</strong> et son <strong>Bundle ID</strong> (ex. <code>zombie.survival.craft.z</code>) sous la description.
+            Chaque fiche affiche directement sa <strong>version</strong>, son <strong>poids</strong> (ex. <code>420 MB</code> ou <code>1.2 GB</code>) et sa <strong>date de mise à jour</strong> sous la description.
           </p>
         </details>
       </div>
@@ -2255,7 +2253,7 @@
     <div class="sheet" onclick="event.stopPropagation()" style="max-height: 88vh; overflow-y: auto;">
       <div class="sheet-handle"></div>
       <h3 class="founder-gradient-text">♛ Founder Manager</h3>
-      <div class="sheet-subtitle">Ajoute, modifie ou supprime des apps, gère les statuts, l'annonce et les admins.</div>
+      <div class="sheet-subtitle">Ajoute, modifie ou supprime des apps, gère les statuts, le poids, l'annonce et les admins.</div>
 
       <div class="founder-tabs-grid" style="grid-template-columns: repeat(2, 1fr);">
         <button class="auth-tab active" id="tabFounderAdd" type="button">Add App</button>
@@ -2299,8 +2297,8 @@
           </div>
 
           <div>
-            <label class="auth-label" for="newAppBundleId">Bundle ID (ex: zombie.survival.craft.z)</label>
-            <input class="auth-input" type="text" id="newAppBundleId" placeholder="Ex: zombie.survival.craft.z" />
+            <label class="auth-label" for="newAppSize">Poids / Taille (ex: 450 MB ou 1.2 GB)</label>
+            <input class="auth-input" type="text" id="newAppSize" placeholder="Ex: 450 MB ou 1.2 GB" />
           </div>
 
           <div>
@@ -2534,8 +2532,8 @@
         faq1A: '<strong>Installer (OTA)</strong> lance l’installation directe via Safari pour les apps configurées avec un <code>manifest.plist</code> signé. <strong>Télécharger .IPA</strong> enregistre le fichier <code>.ipa</code> dans l’app Fichiers pour le signer et l’installer avec <strong>Osign</strong> ou <strong>Esign</strong>.',
         faq2Q: '2. Erreur « Impossible d’installer » ou icône grise bloquée',
         faq2A: 'Supprime l’icône grise sur l’écran d’accueil, assure-toi d’utiliser <strong>Safari</strong>, puis télécharge le fichier <strong>.IPA</strong> pour l’installer avec <strong>Osign</strong> ou <strong>Esign</strong> muni de ton certificat actif.',
-        faq3Q: '3. Où trouver la version et le Bundle ID d’une application ?',
-        faq3A: 'Chaque fiche affiche directement sa <strong>version</strong>, sa <strong>date de mise à jour</strong> et son <strong>Bundle ID</strong> sous la description.',
+        faq3Q: '3. Où trouver la version, le poids et la date d’une application ?',
+        faq3A: 'Chaque fiche affiche directement sa <strong>version</strong>, son <strong>poids</strong> (ex. <code>420 MB</code> ou <code>1.2 GB</code>) et sa <strong>date de mise à jour</strong> sous la description.',
         appStatus: {
           available: {
             label: 'Disponible',
@@ -2636,8 +2634,8 @@
         faq1A: '<strong>Install (OTA)</strong> starts direct installation via Safari for apps configured with a signed <code>manifest.plist</code>. <strong>Download .IPA</strong> saves the <code>.ipa</code> file to Files so you can sign and install it with <strong>Osign</strong> or <strong>Esign</strong>.',
         faq2Q: '2. “Unable to Install” error or grey stuck icon',
         faq2A: 'Delete the grey icon on your Home Screen, make sure you use <strong>Safari</strong>, then download the <strong>.IPA</strong> file to install it via <strong>Osign</strong> or <strong>Esign</strong> with your active certificate.',
-        faq3Q: '3. Where can I find the app version and Bundle ID?',
-        faq3A: 'Each card displays its <strong>version</strong>, <strong>update date</strong>, and <strong>Bundle ID</strong> directly under the description.',
+        faq3Q: '3. Where can I find the version, size, and update date?',
+        faq3A: 'Each card displays its <strong>version</strong>, <strong>size</strong> (e.g. <code>420 MB</code> or <code>1.2 GB</code>), and <strong>update date</strong> directly under the description.',
         appStatus: {
           available: {
             label: 'Available',
@@ -2738,8 +2736,8 @@
         faq1A: '<strong>Установить (OTA)</strong> запускает прямую установку через Safari для приложений с подписанным <code>manifest.plist</code>. <strong>Скачать .IPA</strong> сохраняет файл <code>.ipa</code> в «Файлы» для подписи через <strong>Osign</strong> или <strong>Esign</strong>.',
         faq2Q: '2. Ошибка «Не удалось установить» или серая иконка',
         faq2A: 'Удалите серую иконку с экрана «Домой», откройте сайт в <strong>Safari</strong> и скачайте файл <strong>.IPA</strong> для установки через <strong>Osign</strong> или <strong>Esign</strong>.',
-        faq3Q: '3. Где посмотреть версию и Bundle ID приложения?',
-        faq3A: 'На каждой карточке под описанием указаны <strong>версия</strong>, <strong>дата обновления</strong> и <strong>Bundle ID</strong>.',
+        faq3Q: '3. Где посмотреть версию, вес и дату обновления?',
+        faq3A: 'На каждой карточке под описанием указаны <strong>версия</strong>, <strong>вес</strong> (напр. <code>420 MB</code> или <code>1.2 GB</code>) и <strong>дата обновления</strong>.',
         appStatus: {
           available: {
             label: 'Доступно',
@@ -2927,22 +2925,22 @@
     const KNOWN_APP_EXTRAS = {
       'last day on earth': {
         version: '1.54.2',
-        bundleId: 'zombie.survival.craft.z',
+        fileSize: '',
         ipaUrl: 'https://github.com/Maks06500/LockedApp/releases/download/1.54.2/Last.Day.On.Earth.Survival._1.54.2_1796701762.ipa'
       },
       'last day on earth: survival': {
         version: '1.54.2',
-        bundleId: 'zombie.survival.craft.z',
+        fileSize: '',
         ipaUrl: 'https://github.com/Maks06500/LockedApp/releases/download/1.54.2/Last.Day.On.Earth.Survival._1.54.2_1796701762.ipa'
       },
       'substance syndicate': {
         version: '10.1',
-        bundleId: 'com.Blingames.TheScheduleVProject',
+        fileSize: '',
         ipaUrl: 'https://github.com/Maks06500/LockedApp/releases/download/10.1/Substance.Syndicate.Tycoon.V._10.1_1796704170.ipa'
       },
       'substance syndicate tycoon v': {
         version: '10.1',
-        bundleId: 'com.Blingames.TheScheduleVProject',
+        fileSize: '',
         ipaUrl: 'https://github.com/Maks06500/LockedApp/releases/download/10.1/Substance.Syndicate.Tycoon.V._10.1_1796704170.ipa'
       }
     };
@@ -3086,7 +3084,6 @@
     const SUPABASE_ANON_KEY = 'sb_publishable_smmeWKyx6zjcFLI4i8Cm-w_VbkQ8L6l';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // Gestion de la bannière d'annonce dynamique
     let announcementData = null;
 
     function getAnnouncementDismissKey(item) {
@@ -4159,7 +4156,7 @@
       const catVal = document.getElementById(`editCat_${appId}`)?.value || 'App';
       const statusVal = document.getElementById(`editStatus_${appId}`)?.value || 'available';
       const versionVal = (document.getElementById(`editVersion_${appId}`)?.value || '').trim() || null;
-      const bundleVal = (document.getElementById(`editBundle_${appId}`)?.value || '').trim() || null;
+      const sizeVal = (document.getElementById(`editSize_${appId}`)?.value || '').trim() || null;
       const iconVal = (document.getElementById(`editIcon_${appId}`)?.value || '').trim() || null;
       const manifestVal = normalizeHttpsUrl((document.getElementById(`editManifest_${appId}`)?.value || '').trim());
       const ipaVal = normalizeHttpsUrl((document.getElementById(`editIpa_${appId}`)?.value || '').trim());
@@ -4188,7 +4185,7 @@
       };
 
       if ('version' in existing) updatePayload.version = versionVal;
-      if ('bundle_id' in existing) updatePayload.bundle_id = bundleVal;
+      if ('file_size' in existing) updatePayload.file_size = sizeVal;
       if ('direct_ipa_url' in existing) updatePayload.direct_ipa_url = ipaVal || null;
       if ('manifest_url' in existing) updatePayload.manifest_url = manifestVal || null;
 
@@ -4209,6 +4206,7 @@
           ? {
               ...item,
               ...(updatedRow || updatePayload),
+              file_size: updatedRow?.file_size ?? sizeVal,
               ipa_url: updatedRow?.ipa_url ?? chosenUrl,
               direct_ipa_url: ipaVal || item.direct_ipa_url || null,
               manifest_url: manifestVal || item.manifest_url || null
@@ -4252,7 +4250,7 @@
               <div class="founder-manage-top">
                 <div class="founder-manage-info">
                   <strong>${escapeHtml(app.name)}</strong>
-                  <span>${escapeHtml(getLocalizedCategoryLabel(app.category))} · ${escapeHtml(meta.label)} · ${dlCount}</span>
+                  <span>${escapeHtml(getLocalizedCategoryLabel(app.category))} · ${escapeHtml(meta.label)}${appMeta.fileSize ? ` · ${escapeHtml(appMeta.fileSize)}` : ''} · ${dlCount}</span>
                 </div>
                 <div class="founder-item-actions">
                   <button
@@ -4292,8 +4290,8 @@
                         <input class="auth-input" type="text" id="editVersion_${escapeAttr(app.id)}" value="${escapeAttr(appMeta.version || '')}" />
                       </div>
                       <div>
-                        <label class="auth-label" for="editBundle_${escapeAttr(app.id)}">Bundle ID</label>
-                        <input class="auth-input" type="text" id="editBundle_${escapeAttr(app.id)}" value="${escapeAttr(appMeta.bundleId || '')}" />
+                        <label class="auth-label" for="editSize_${escapeAttr(app.id)}">Poids / Taille (ex: 450 MB ou 1.2 GB)</label>
+                        <input class="auth-input" type="text" id="editSize_${escapeAttr(app.id)}" value="${escapeAttr(appMeta.fileSize || '')}" />
                       </div>
                       <div>
                         <label class="auth-label" for="editCat_${escapeAttr(app.id)}">Category</label>
@@ -4534,7 +4532,7 @@
         if (verMatch) version = verMatch[1];
       }
 
-      const bundleId = String(app.bundle_id || app.bundleId || known.bundleId || '').trim();
+      const fileSize = String(app.file_size || app.fileSize || known.fileSize || '').trim();
 
       let updatedDate = '';
       const rawDate = app.updated_at || app.created_at;
@@ -4548,7 +4546,7 @@
         }
       }
 
-      return { version, bundleId, updatedDate };
+      return { version, fileSize, updatedDate };
     }
 
     function launchItmsServicesForce(itmsUrl) {
@@ -4666,7 +4664,7 @@
           (app.name || '').toLowerCase().includes(q) ||
           (app.description || '').toLowerCase().includes(q) ||
           (app.category || '').toLowerCase().includes(q) ||
-          (appMeta.bundleId || '').toLowerCase().includes(q) ||
+          (appMeta.fileSize || '').toLowerCase().includes(q) ||
           (appMeta.version || '').toLowerCase().includes(q);
 
         return matchFilter && matchSearch;
@@ -4700,12 +4698,11 @@
           const catLabel = getLocalizedCategoryLabel(app.category);
           const descLabel = getLocalizedDescription(app.description);
 
-          const techMetaHtml = (appMeta.version || appMeta.bundleId || appMeta.updatedDate)
+          const techMetaHtml = (appMeta.version || appMeta.updatedDate)
             ? `
               <div class="app-tech-meta">
                 ${appMeta.version ? `<span class="app-tech-pill">v${escapeHtml(appMeta.version)}</span>` : ''}
                 ${appMeta.updatedDate ? `<span class="app-tech-pill">${escapeHtml(appMeta.updatedDate)}</span>` : ''}
-                ${appMeta.bundleId ? `<span class="app-tech-pill bundle">${escapeHtml(appMeta.bundleId)}</span>` : ''}
               </div>
             `
             : '';
@@ -4776,6 +4773,7 @@
                   ${techMetaHtml}
                   <div class="app-meta-row">
                     ${app.category ? `<span class="app-cat-chip">${escapeHtml(catLabel)}</span>` : ''}
+                    ${appMeta.fileSize ? `<span class="app-size-chip">${escapeHtml(appMeta.fileSize)}</span>` : ''}
                     <span class="app-dl-chip">&#8681; ${escapeHtml(formatDownloadCount(app.downloads))}</span>
                   </div>
                 </div>
@@ -5082,6 +5080,8 @@
       feedback.textContent = '...';
 
       const appName = document.getElementById('newAppName').value.trim();
+      const versionVal = document.getElementById('newAppVersion').value.trim() || null;
+      const fileSizeVal = document.getElementById('newAppSize').value.trim() || null;
       const manifestUrl = normalizeHttpsUrl(document.getElementById('newAppManifestUrl').value.trim());
       const directIpaUrl = normalizeHttpsUrl(document.getElementById('newAppIpaUrl').value.trim());
 
@@ -5096,6 +5096,8 @@
         description: document.getElementById('newAppDesc').value.trim(),
         category: document.getElementById('newAppCategory').value,
         status: document.getElementById('newAppStatus').value,
+        version: versionVal,
+        file_size: fileSizeVal,
         icon_url: document.getElementById('newAppIcon').value.trim() || null,
         ipa_url: directIpaUrl || manifestUrl,
         is_vip: false,
