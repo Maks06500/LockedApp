@@ -881,7 +881,6 @@
       font-size: 14px;
     }
 
-    /* Footer avec sélecteur de langue FR / EN / RU et lien Discord style référence */
     .site-footer {
       margin-top: 28px;
       padding-top: 20px;
@@ -1386,7 +1385,6 @@
       line-height: 1.4;
     }
 
-    /* Styles Assistance PlayStation en direct */
     .ps-chat-header-bar {
       display: flex;
       align-items: center;
@@ -1668,7 +1666,7 @@
     </div>
 
     <div class="apps-list" id="appsList">
-      <div class="empty-card">Chargement des applications...</div>
+      <div class="empty-card" id="initialLoadingCard">Chargement des applications...</div>
     </div>
 
     <footer class="site-footer">
@@ -1695,7 +1693,7 @@
       </div>
 
       <div class="footer-bottom-meta">
-        <span class="footer-brand-note">LockedApps · Open IPA Hub</span>
+        <span class="footer-brand-note" id="footerBrandNote">LockedApps · Open IPA Hub</span>
         <a
           class="discord-inline-link"
           href="https://discord.gg/KWs588g9x"
@@ -1714,8 +1712,8 @@
   <div class="sheet-backdrop" id="signingGuideModal">
     <div class="sheet" onclick="event.stopPropagation()" style="max-height: 88vh; overflow-y: auto;">
       <div class="sheet-handle"></div>
-      <h3>Signer &amp; installer un fichier IPA</h3>
-      <div class="sheet-subtitle">Installe directement via <strong>itms-services</strong> ou télécharge le fichier <strong>.ipa</strong> dans Safari.</div>
+      <h3 id="signingModalTitle">Signer &amp; installer un fichier IPA</h3>
+      <div class="sheet-subtitle" id="signingModalSub">Installe directement via <strong>itms-services</strong> ou télécharge le fichier <strong>.ipa</strong> dans Safari.</div>
 
       <div class="guide-signer-tabs">
         <button class="guide-tab active" id="guideTabEsign" data-signer="esign" type="button">Esign</button>
@@ -1731,19 +1729,18 @@
     </div>
   </div>
 
-  <!-- Modal Assistance PlayStation en direct (Côté Membre) -->
   <div class="sheet-backdrop" id="contactModal">
     <div class="sheet" onclick="event.stopPropagation()" style="max-height: 90vh; overflow-y: auto;">
       <div class="sheet-handle"></div>
-      <h3>Assistance en direct</h3>
-      <div class="sheet-subtitle">Discussion continue avec le staff jusqu'à clôture du ticket.</div>
+      <h3 id="contactModalTitle">Assistance en direct</h3>
+      <div class="sheet-subtitle" id="contactModalSub">Discussion continue avec le staff jusqu'à clôture du ticket.</div>
 
       <div id="contactRequireAuthView" style="display: none;">
         <div class="status-option">
           <span class="status-dot" style="background: var(--primary);"></span>
           <div>
-            <strong>Connexion requise</strong>
-            <p>Connecte-toi à ton compte membre pour ouvrir ou reprendre ta discussion en direct avec le staff.</p>
+            <strong id="contactReqTitle">Connexion requise</strong>
+            <p id="contactReqDesc">Connecte-toi à ton compte membre pour ouvrir ou reprendre ta discussion en direct avec le staff.</p>
           </div>
         </div>
         <div class="sheet-footer">
@@ -1756,12 +1753,12 @@
         <div id="psStartTicketBox">
           <form id="contactStaffForm" class="auth-form">
             <div>
-              <label class="auth-label" for="ticketSubject">Sujet de la discussion</label>
+              <label class="auth-label" for="ticketSubject" id="ticketSubjectLabel">Sujet de la discussion</label>
               <input class="auth-input" type="text" id="ticketSubject" required placeholder="Ex: Problème d'installation / Question certificat" />
             </div>
 
             <div>
-              <label class="auth-label" for="ticketMessage">Premier message</label>
+              <label class="auth-label" for="ticketMessage" id="ticketMessageLabel">Premier message</label>
               <textarea class="auth-textarea" id="ticketMessage" required placeholder="Décris ton besoin pour démarrer le chat en direct..."></textarea>
             </div>
 
@@ -1769,7 +1766,7 @@
 
             <div class="sheet-footer">
               <button class="sheet-btn secondary" id="closeContactModalBtn" type="button">Close</button>
-              <button class="sheet-btn primary" type="submit">Démarrer le chat</button>
+              <button class="sheet-btn primary" id="startChatSubmitBtn" type="submit">Démarrer le chat</button>
             </div>
           </form>
         </div>
@@ -1825,17 +1822,17 @@
 
         <form id="authForm" class="auth-form">
           <div id="usernameFieldWrap" style="display: none;">
-            <label class="auth-label" for="authUsername">Username</label>
+            <label class="auth-label" for="authUsername" id="authUsernameLabel">Username</label>
             <input class="auth-input" type="text" id="authUsername" placeholder="Ex: locked_user" />
           </div>
 
           <div>
-            <label class="auth-label" for="authEmail">Email</label>
+            <label class="auth-label" for="authEmail" id="authEmailLabel">Email</label>
             <input class="auth-input" type="email" id="authEmail" required placeholder="toi@exemple.com" />
           </div>
 
           <div>
-            <label class="auth-label" for="authPassword">Password</label>
+            <label class="auth-label" for="authPassword" id="authPasswordLabel">Password</label>
             <input class="auth-input" type="password" id="authPassword" required minlength="6" placeholder="••••••••" />
           </div>
 
@@ -2082,7 +2079,7 @@
   <div class="sheet-backdrop" id="serverModal">
     <div class="sheet" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
-      <h3>Server status</h3>
+      <h3 id="serverModalTitle">Server status</h3>
       <div class="sheet-subtitle" id="serverCertificateName">LockedApps Download Server</div>
 
       <div class="status-options" id="statusOptionsList"></div>
@@ -2098,21 +2095,21 @@
   <div class="sheet-backdrop" id="howModal">
     <div class="sheet" onclick="event.stopPropagation()">
       <div class="sheet-handle"></div>
-      <h3>Add to Home Screen</h3>
-      <div class="sheet-subtitle">Installe LockedApps comme une application iOS :</div>
+      <h3 id="howModalTitle">Add to Home Screen</h3>
+      <div class="sheet-subtitle" id="howModalSub">Installe LockedApps comme une application iOS :</div>
       <div class="status-options">
         <div class="status-option">
           <span class="status-dot" style="background: var(--primary);"></span>
           <div>
-            <strong>1. Ouvre dans Safari</strong>
-            <p>Assure-toi d'afficher le site sur Safari sur iPhone ou iPad.</p>
+            <strong id="howStep1Title">1. Ouvre dans Safari</strong>
+            <p id="howStep1Desc">Assure-toi d'afficher le site sur Safari sur iPhone ou iPad.</p>
           </div>
         </div>
         <div class="status-option">
           <span class="status-dot" style="background: var(--online);"></span>
           <div>
-            <strong>2. Appuie sur Partager</strong>
-            <p>Touche l'icône de partage en bas de l'écran, puis fais défiler jusqu'à « Sur l'écran d'accueil ».</p>
+            <strong id="howStep2Title">2. Appuie sur Partager</strong>
+            <p id="howStep2Desc">Touche l'icône de partage en bas de l'écran, puis fais défiler jusqu'à « Sur l'écran d'accueil ».</p>
           </div>
         </div>
       </div>
@@ -2127,13 +2124,34 @@
       fr: {
         htmlLang: 'fr',
         brandSubtitle: 'Free & Open IPA Hub',
+        accountBtn: 'Compte',
         serverSmall: 'SERVEUR',
+        serverLabels: {
+          online: 'En ligne',
+          partial: 'Partiel',
+          revoked: 'Révoqué',
+          offline: 'Hors ligne'
+        },
+        serverModalTitle: 'Statut du serveur',
+        closeBtn: 'Fermer',
+        refreshBtn: 'Actualiser',
+        gotItBtn: 'Compris',
+        lastCheckedPrefix: 'Dernière vérif.',
         pwaTitle: 'Ajouter LockedApps à l’écran d’accueil',
         pwaSub: 'Ouvre-le comme une vraie app.',
         howBtn: 'Comment ?',
+        howModalTitle: 'Ajouter à l’écran d’accueil',
+        howModalSub: 'Installe LockedApps comme une application iOS :',
+        howStep1Title: '1. Ouvre dans Safari',
+        howStep1Desc: 'Assure-toi d’afficher le site sur Safari sur iPhone ou iPad.',
+        howStep2Title: '2. Appuie sur Partager',
+        howStep2Desc: 'Touche l’icône de partage en bas de l’écran, puis fais défiler jusqu’à « Sur l’écran d’accueil ».',
         signingGuideTitle: 'Guide : Signer & installer l’IPA',
         signingGuideSub: 'Esign, Scarlet ou autre signer après téléchargement Safari.',
         signingGuideBtn: 'Voir le guide',
+        signingModalTitle: 'Signer & installer un fichier IPA',
+        signingModalSub: 'Installe directement via <strong>itms-services</strong> ou télécharge le fichier <strong>.ipa</strong> dans Safari.',
+        signerOtherTab: 'Autre signer',
         certShopTitle: 'Besoin d’un certificat iOS ?',
         certShopSub: 'Achète un certificat sur FlareStore pour signer tes IPA.',
         buyCertBtn: 'Acheter un certificat',
@@ -2143,19 +2161,89 @@
         filterApp: 'App',
         filterJeux: 'Jeux',
         appsHeader: 'APPS',
+        appsCountSingular: 'app',
+        appsCountPlural: 'apps',
+        loadingApps: 'Chargement des applications...',
+        emptyApps: 'Aucune application disponible.',
+        defaultAppDesc: 'Package IPA iOS',
+        dlSuffix: 'TL',
+        appStatus: {
+          available: {
+            label: 'Disponible',
+            buttonText: 'Installer',
+            blockMessage: "Installation désactivée : cette application n'est pas disponible pour le moment."
+          },
+          update_required: {
+            label: 'Mise à jour requise',
+            buttonText: 'MAJ requise',
+            blockMessage: 'Installation désactivée : une mise à jour de cette application est requise.'
+          },
+          unavailable: {
+            label: 'Indisponible',
+            buttonText: 'Indisponible',
+            blockMessage: 'Installation désactivée : cette application est actuellement indisponible.'
+          }
+        },
         langHeading: 'LANGUE',
-        liveSupportBtn: 'Assistance Staff en direct'
+        liveSupportBtn: 'Assistance Staff en direct',
+        footerBrandNote: 'LockedApps · Hub IPA Ouvert',
+        contactModalTitle: 'Assistance en direct',
+        contactModalSub: 'Discussion continue avec le staff jusqu’à clôture du ticket.',
+        contactReqTitle: 'Connexion requise',
+        contactReqDesc: 'Connecte-toi à ton compte membre pour ouvrir ou reprendre ta discussion en direct avec le staff.',
+        signInBtn: 'Connexion',
+        createAccountBtn: 'Créer un compte',
+        signOutBtn: 'Déconnexion',
+        ticketSubjectLabel: 'Sujet de la discussion',
+        ticketSubjectPlaceholder: 'Ex: Problème d’installation / Question certificat',
+        ticketMessageLabel: 'Premier message',
+        ticketMessagePlaceholder: 'Décris ton besoin pour démarrer le chat en direct...',
+        startChatBtn: 'Démarrer le chat',
+        chatReplyPlaceholder: 'Écris un message au staff...',
+        sendBtn: 'Envoyer',
+        closeWindowBtn: 'Fermer la fenêtre',
+        newTicketBtn: 'Nouveau ticket',
+        authSignInTitle: 'Connexion à LockedApps',
+        authSignInSub: 'Connecte-toi à ton compte.',
+        authRegisterTitle: 'Créer un compte',
+        authRegisterSub: 'Inscris-toi pour créer ton profil membre.',
+        authUsernameLabel: 'Pseudo',
+        authPasswordLabel: 'Mot de passe',
+        roleMember: 'Statut : Membre (Accès libre)',
+        roleAdmin: 'Statut : 🛡 Admin (Statuts apps & Live Chat)',
+        roleFounder: 'Statut : ♛ Fondateur (Accès complet & Admins)'
       },
       en: {
         htmlLang: 'en',
         brandSubtitle: 'Free & Open IPA Hub',
+        accountBtn: 'Account',
         serverSmall: 'SERVER',
+        serverLabels: {
+          online: 'Online',
+          partial: 'Partial',
+          revoked: 'Revoked',
+          offline: 'Offline'
+        },
+        serverModalTitle: 'Server status',
+        closeBtn: 'Close',
+        refreshBtn: 'Refresh',
+        gotItBtn: 'Got it',
+        lastCheckedPrefix: 'Last checked',
         pwaTitle: 'Add LockedApps to Home Screen',
         pwaSub: 'Open it like a real app.',
         howBtn: 'How?',
+        howModalTitle: 'Add to Home Screen',
+        howModalSub: 'Install LockedApps like an iOS app:',
+        howStep1Title: '1. Open in Safari',
+        howStep1Desc: 'Make sure you view the site in Safari on iPhone or iPad.',
+        howStep2Title: '2. Tap Share',
+        howStep2Desc: 'Tap the Share icon at the bottom of the screen, then scroll to “Add to Home Screen”.',
         signingGuideTitle: 'Guide: Sign & install IPA',
         signingGuideSub: 'Esign, Scarlet or another signer after Safari download.',
         signingGuideBtn: 'Open guide',
+        signingModalTitle: 'Sign & install an IPA file',
+        signingModalSub: 'Install directly via <strong>itms-services</strong> or download the <strong>.ipa</strong> file in Safari.',
+        signerOtherTab: 'Other signer',
         certShopTitle: 'Need an iOS certificate?',
         certShopSub: 'Buy a certificate on FlareStore to sign your IPAs.',
         buyCertBtn: 'Buy certificate',
@@ -2163,21 +2251,91 @@
         filterAll: 'All',
         filterFavorites: 'Favorites',
         filterApp: 'App',
-        filterJeux: 'Jeux',
+        filterJeux: 'Games',
         appsHeader: 'APPS',
+        appsCountSingular: 'app',
+        appsCountPlural: 'apps',
+        loadingApps: 'Loading applications...',
+        emptyApps: 'No applications available.',
+        defaultAppDesc: 'iOS IPA Package',
+        dlSuffix: 'DL',
+        appStatus: {
+          available: {
+            label: 'Available',
+            buttonText: 'Install',
+            blockMessage: 'Installation disabled: this app is not available right now.'
+          },
+          update_required: {
+            label: 'Update required',
+            buttonText: 'Update',
+            blockMessage: 'Installation disabled: an update is required for this app.'
+          },
+          unavailable: {
+            label: 'Unavailable',
+            buttonText: 'Unavailable',
+            blockMessage: 'Installation disabled: this app is currently unavailable.'
+          }
+        },
         langHeading: 'LANGUAGE',
-        liveSupportBtn: 'Live Support Staff'
+        liveSupportBtn: 'Live Support Staff',
+        footerBrandNote: 'LockedApps · Open IPA Hub',
+        contactModalTitle: 'Live Support',
+        contactModalSub: 'Ongoing discussion with staff until the ticket is closed.',
+        contactReqTitle: 'Sign in required',
+        contactReqDesc: 'Sign in to your member account to open or resume a live chat with staff.',
+        signInBtn: 'Sign In',
+        createAccountBtn: 'Create Account',
+        signOutBtn: 'Sign Out',
+        ticketSubjectLabel: 'Discussion subject',
+        ticketSubjectPlaceholder: 'Ex: Install issue / Certificate question',
+        ticketMessageLabel: 'First message',
+        ticketMessagePlaceholder: 'Describe what you need to start live chat...',
+        startChatBtn: 'Start chat',
+        chatReplyPlaceholder: 'Write a message to staff...',
+        sendBtn: 'Send',
+        closeWindowBtn: 'Close window',
+        newTicketBtn: 'New ticket',
+        authSignInTitle: 'Sign in to LockedApps',
+        authSignInSub: 'Sign in to your account.',
+        authRegisterTitle: 'Create an account',
+        authRegisterSub: 'Sign up to create your member profile.',
+        authUsernameLabel: 'Username',
+        authPasswordLabel: 'Password',
+        roleMember: 'Role: Member (Open access)',
+        roleAdmin: 'Role: 🛡 Admin (App statuses & Live Chat)',
+        roleFounder: 'Role: ♛ Founder (Full access & Admins)'
       },
       ru: {
         htmlLang: 'ru',
         brandSubtitle: 'Free & Open IPA Hub',
+        accountBtn: 'Аккаунт',
         serverSmall: 'СЕРВЕР',
+        serverLabels: {
+          online: 'Онлайн',
+          partial: 'Частично',
+          revoked: 'Отозван',
+          offline: 'Офлайн'
+        },
+        serverModalTitle: 'Статус сервера',
+        closeBtn: 'Закрыть',
+        refreshBtn: 'Обновить',
+        gotItBtn: 'Понятно',
+        lastCheckedPrefix: 'Проверено',
         pwaTitle: 'Добавить LockedApps на экран «Домой»',
         pwaSub: 'Открывайте как обычное приложение.',
         howBtn: 'Как?',
+        howModalTitle: 'Добавить на экран «Домой»',
+        howModalSub: 'Установите LockedApps как приложение iOS:',
+        howStep1Title: '1. Откройте в Safari',
+        howStep1Desc: 'Убедитесь, что сайт открыт в Safari на iPhone или iPad.',
+        howStep2Title: '2. Нажмите «Поделиться»',
+        howStep2Desc: 'Нажмите значок «Поделиться» внизу экрана и выберите «На экран „Домой“».',
         signingGuideTitle: 'Гайд: подпись и установка IPA',
         signingGuideSub: 'Esign, Scarlet или другой сайнер после загрузки в Safari.',
         signingGuideBtn: 'Открыть гайд',
+        signingModalTitle: 'Подпись и установка IPA-файла',
+        signingModalSub: 'Устанавливайте напрямую через <strong>itms-services</strong> или скачайте файл <strong>.ipa</strong> в Safari.',
+        signerOtherTab: 'Другой сайнер',
         certShopTitle: 'Нужен сертификат iOS?',
         certShopSub: 'Купите сертификат на FlareStore для подписи IPA.',
         buyCertBtn: 'Купить сертификат',
@@ -2185,19 +2343,72 @@
         filterAll: 'Все',
         filterFavorites: 'Избранное',
         filterApp: 'App',
-        filterJeux: 'Jeux',
+        filterJeux: 'Игры',
         appsHeader: 'ПРИЛОЖЕНИЯ',
+        appsCountSingular: 'приложение',
+        appsCountPlural: 'приложений',
+        loadingApps: 'Загрузка приложений...',
+        emptyApps: 'Нет доступных приложений.',
+        defaultAppDesc: 'Пакет iOS IPA',
+        dlSuffix: 'загр.',
+        appStatus: {
+          available: {
+            label: 'Доступно',
+            buttonText: 'Установить',
+            blockMessage: 'Установка отключена: это приложение сейчас недоступно.'
+          },
+          update_required: {
+            label: 'Нужно обновление',
+            buttonText: 'Обновить',
+            blockMessage: 'Установка отключена: для этого приложения требуется обновление.'
+          },
+          unavailable: {
+            label: 'Недоступно',
+            buttonText: 'Недоступно',
+            blockMessage: 'Установка отключена: это приложение временно недоступно.'
+          }
+        },
         langHeading: 'ЯЗЫК',
-        liveSupportBtn: 'Чат поддержки со стаффом'
+        liveSupportBtn: 'Чат поддержки со стаффом',
+        footerBrandNote: 'LockedApps · Открытый хаб IPA',
+        contactModalTitle: 'Поддержка в реальном времени',
+        contactModalSub: 'Непрерывный чат со стаффом до закрытия тикета.',
+        contactReqTitle: 'Требуется вход',
+        contactReqDesc: 'Войдите в аккаунт участника, чтобы открыть или продолжить чат со стаффом.',
+        signInBtn: 'Войти',
+        createAccountBtn: 'Создать аккаунт',
+        signOutBtn: 'Выйти',
+        ticketSubjectLabel: 'Тема обращения',
+        ticketSubjectPlaceholder: 'Напр.: Проблема с установкой / Вопрос по сертификату',
+        ticketMessageLabel: 'Первое сообщение',
+        ticketMessagePlaceholder: 'Опишите задачу, чтобы начать чат...',
+        startChatBtn: 'Начать чат',
+        chatReplyPlaceholder: 'Напишите сообщение стаффу...',
+        sendBtn: 'Отправить',
+        closeWindowBtn: 'Закрыть окно',
+        newTicketBtn: 'Новый тикет',
+        authSignInTitle: 'Вход в LockedApps',
+        authSignInSub: 'Войдите в свой аккаунт.',
+        authRegisterTitle: 'Создать аккаунт',
+        authRegisterSub: 'Зарегистрируйтесь для создания профиля участника.',
+        authUsernameLabel: 'Имя пользователя',
+        authPasswordLabel: 'Пароль',
+        roleMember: 'Роль: Участник (Открытый доступ)',
+        roleAdmin: 'Роль: 🛡 Админ (Статусы приложений и чат)',
+        roleFounder: 'Роль: ♛ Основатель (Полный доступ и админы)'
       }
     };
 
     let currentLang = localStorage.getItem('lockedapps_lang') || 'fr';
 
+    function tDict() {
+      return I18N[currentLang] || I18N.fr;
+    }
+
     function applyLanguage(langKey) {
       currentLang = I18N[langKey] ? langKey : 'fr';
       localStorage.setItem('lockedapps_lang', currentLang);
-      const t = I18N[currentLang];
+      const t = tDict();
 
       document.documentElement.lang = t.htmlLang;
       document.getElementById('brandSubtitle').textContent = t.brandSubtitle;
@@ -2215,11 +2426,62 @@
       document.getElementById('appsSectionTitle').textContent = t.appsHeader;
       document.getElementById('langHeadingLabel').textContent = t.langHeading;
       document.getElementById('liveSupportBtnText').textContent = t.liveSupportBtn;
+      document.getElementById('footerBrandNote').textContent = t.footerBrandNote;
+
+      const loadingCard = document.getElementById('initialLoadingCard');
+      if (loadingCard) loadingCard.textContent = t.loadingApps;
+
+      document.getElementById('serverModalTitle').textContent = t.serverModalTitle;
+      document.getElementById('closeServerModalBtn').textContent = t.closeBtn;
+      document.getElementById('refreshServerBtn').innerHTML = `&#8635; ${escapeHtml(t.refreshBtn)}`;
+
+      document.getElementById('howModalTitle').textContent = t.howModalTitle;
+      document.getElementById('howModalSub').textContent = t.howModalSub;
+      document.getElementById('howStep1Title').textContent = t.howStep1Title;
+      document.getElementById('howStep1Desc').textContent = t.howStep1Desc;
+      document.getElementById('howStep2Title').textContent = t.howStep2Title;
+      document.getElementById('howStep2Desc').textContent = t.howStep2Desc;
+      document.getElementById('closeHowModalBtn').textContent = t.gotItBtn;
+
+      document.getElementById('signingModalTitle').textContent = t.signingModalTitle;
+      document.getElementById('signingModalSub').innerHTML = t.signingModalSub;
+      document.getElementById('guideTabOther').textContent = t.signerOtherTab;
+      document.getElementById('closeSigningGuideBtn').textContent = t.gotItBtn;
+
+      document.getElementById('contactModalTitle').textContent = t.contactModalTitle;
+      document.getElementById('contactModalSub').textContent = t.contactModalSub;
+      document.getElementById('contactReqTitle').textContent = t.contactReqTitle;
+      document.getElementById('contactReqDesc').textContent = t.contactReqDesc;
+      document.getElementById('closeContactAuthBtn').textContent = t.closeBtn;
+      document.getElementById('goToLoginFromContactBtn').textContent = t.signInBtn;
+      document.getElementById('ticketSubjectLabel').textContent = t.ticketSubjectLabel;
+      document.getElementById('ticketSubject').placeholder = t.ticketSubjectPlaceholder;
+      document.getElementById('ticketMessageLabel').textContent = t.ticketMessageLabel;
+      document.getElementById('ticketMessage').placeholder = t.ticketMessagePlaceholder;
+      document.getElementById('closeContactModalBtn').textContent = t.closeBtn;
+      document.getElementById('startChatSubmitBtn').textContent = t.startChatBtn;
+      document.getElementById('memberLiveReplyInput').placeholder = t.chatReplyPlaceholder;
+      document.getElementById('memberLiveSendBtn').textContent = t.sendBtn;
+      document.getElementById('closeMemberChatBtn').textContent = t.closeWindowBtn;
+      document.getElementById('startNewTicketBtn').textContent = t.newTicketBtn;
+
+      document.getElementById('tabLogin').textContent = t.signInBtn;
+      document.getElementById('tabRegister').textContent = t.createAccountBtn;
+      document.getElementById('authUsernameLabel').textContent = t.authUsernameLabel;
+      document.getElementById('authPasswordLabel').textContent = t.authPasswordLabel;
+      document.getElementById('closeAuthModalBtn').textContent = t.closeBtn;
+      document.getElementById('closeAuthModalBtn2').textContent = t.closeBtn;
+      document.getElementById('logoutBtn').textContent = t.signOutBtn;
+      document.getElementById('submitAuthBtn').textContent = authMode === 'login' ? t.signInBtn : t.createAccountBtn;
 
       document.querySelectorAll('.lang-option-btn').forEach((btn) => {
         btn.classList.toggle('active', btn.dataset.lang === currentLang);
       });
 
+      const activeGuideTab = document.querySelector('.guide-tab.active');
+      renderSigningGuide(activeGuideTab ? activeGuideTab.dataset.signer : 'esign');
+      renderServerStatus();
+      renderAccountUI();
       buildCategoryButtons();
       renderAppsList();
     }
@@ -2252,159 +2514,255 @@
     ];
     const CAROUSEL_INTERVAL_MS = 3800;
 
-    // URL exacte du manifeste sur R2 et lien itms-services:// correspondant pour Osign
     const OSIGN_MANIFEST_URL = 'https://pub-8a6b6935e5cb445393df311d83f022c0.r2.dev/manifest.plist%20.xml';
     const OSIGN_ITMS_LINK = `itms-services://?action=download-manifest&url=${encodeURIComponent(OSIGN_MANIFEST_URL)}`;
     const DIRECT_INSTALL_OVERRIDES = {
       'osign': OSIGN_ITMS_LINK
     };
 
-    const SIGNING_GUIDES = {
-      esign: [
-        {
-          title: 'Installation directe ou téléchargement Safari',
-          desc: "Si l'app utilise un manifest.plist en HTTPS, Safari lance l'installation directe ; sinon il télécharge le fichier .ipa."
-        },
-        {
-          title: 'Importer dans Esign (si .ipa)',
-          desc: "Ouvre l'app Fichiers → Téléchargements, appuie longuement sur le fichier .ipa → Partager → Esign."
-        },
-        {
-          title: 'Approuver le certificat sur iPhone',
-          desc: "Si iOS le demande, ouvre Réglages → Général → Gestion de l'appareil et des VPN puis appuie sur Se fier."
-        }
-      ],
-      scarlet: [
-        {
-          title: 'Lancer depuis Safari',
-          desc: "Appuie sur Installer sur LockedApps dans Safari et accepte l'invite iOS."
-        },
-        {
-          title: 'Ou partager le .ipa téléchargé',
-          desc: "Si tu as téléchargé un fichier .ipa, ouvre Fichiers → Téléchargements et partage-le vers ton signer."
-        },
-        {
-          title: "Valider l'installation sur iPhone",
-          desc: "Vérifie l'icône sur l'écran d'accueil et active la confiance développeur dans Réglages si nécessaire."
-        }
-      ],
-      other: [
-        {
-          title: 'HTTPS obligatoire pour itms-services',
-          desc: "Pour l'installation directe via itms-services://, le manifest.plist et le fichier .ipa signé doivent tous deux être accessibles en HTTPS."
-        },
-        {
-          title: 'Passer par ton signer ou PC/Mac',
-          desc: 'Pour un fichier .ipa brut, utilise ton outil de signature préféré (Feather, TrollStore, AltStore, Sideloadly, etc.).'
-        },
-        {
-          title: 'Vérifier les réglages iOS',
-          desc: "Après installation, ouvre l'app depuis l'écran d'accueil et approuve le profil dans Réglages si demandé."
-        }
-      ]
+    const SIGNING_GUIDES_BY_LANG = {
+      fr: {
+        esign: [
+          {
+            title: 'Installation directe ou téléchargement Safari',
+            desc: "Si l'app utilise un manifest.plist en HTTPS, Safari lance l'installation directe ; sinon il télécharge le fichier .ipa."
+          },
+          {
+            title: 'Importer dans Esign (si .ipa)',
+            desc: "Ouvre l'app Fichiers → Téléchargements, appuie longuement sur le fichier .ipa → Partager → Esign."
+          },
+          {
+            title: 'Approuver le certificat sur iPhone',
+            desc: "Si iOS le demande, ouvre Réglages → Général → Gestion de l'appareil et des VPN puis appuie sur Se fier."
+          }
+        ],
+        scarlet: [
+          {
+            title: 'Lancer depuis Safari',
+            desc: "Appuie sur Installer sur LockedApps dans Safari et accepte l'invite iOS."
+          },
+          {
+            title: 'Ou partager le .ipa téléchargé',
+            desc: "Si tu as téléchargé un fichier .ipa, ouvre Fichiers → Téléchargements et partage-le vers ton signer."
+          },
+          {
+            title: "Valider l'installation sur iPhone",
+            desc: "Vérifie l'icône sur l'écran d'accueil et active la confiance développeur dans Réglages si nécessaire."
+          }
+        ],
+        other: [
+          {
+            title: 'HTTPS obligatoire pour itms-services',
+            desc: "Pour l'installation directe via itms-services://, le manifest.plist et le fichier .ipa signé doivent tous deux être accessibles en HTTPS."
+          },
+          {
+            title: 'Passer par ton signer ou PC/Mac',
+            desc: 'Pour un fichier .ipa brut, utilise ton outil de signature préféré (Feather, TrollStore, AltStore, Sideloadly, etc.).'
+          },
+          {
+            title: 'Vérifier les réglages iOS',
+            desc: "Après installation, ouvre l'app depuis l'écran d'accueil et approuve le profil dans Réglages si demandé."
+          }
+        ]
+      },
+      en: {
+        esign: [
+          {
+            title: 'Direct install or Safari download',
+            desc: 'If the app uses an HTTPS manifest.plist, Safari starts direct install; otherwise it downloads the .ipa file.'
+          },
+          {
+            title: 'Import into Esign (if .ipa)',
+            desc: 'Open Files → Downloads, long-press the .ipa file → Share → Esign.'
+          },
+          {
+            title: 'Trust certificate on iPhone',
+            desc: 'If prompted by iOS, open Settings → General → VPN & Device Management and tap Trust.'
+          }
+        ],
+        scarlet: [
+          {
+            title: 'Launch from Safari',
+            desc: 'Tap Install on LockedApps in Safari and confirm the iOS prompt.'
+          },
+          {
+            title: 'Or share the downloaded .ipa',
+            desc: 'If you downloaded an .ipa file, open Files → Downloads and share it to your signer.'
+          },
+          {
+            title: 'Confirm installation on iPhone',
+            desc: 'Check the icon on your Home Screen and trust the developer profile in Settings if needed.'
+          }
+        ],
+        other: [
+          {
+            title: 'HTTPS required for itms-services',
+            desc: 'For direct installation via itms-services://, both manifest.plist and the signed .ipa must be hosted over HTTPS.'
+          },
+          {
+            title: 'Use your signer or PC/Mac',
+            desc: 'For a raw .ipa file, use your preferred signing tool (Feather, TrollStore, AltStore, Sideloadly, etc.).'
+          },
+          {
+            title: 'Check iOS settings',
+            desc: 'After installation, open the app from the Home Screen and trust the profile in Settings if asked.'
+          }
+        ]
+      },
+      ru: {
+        esign: [
+          {
+            title: 'Прямая установка или загрузка в Safari',
+            desc: 'Если у приложения есть HTTPS manifest.plist, Safari запустит прямую установку; иначе скачает файл .ipa.'
+          },
+          {
+            title: 'Импорт в Esign (если .ipa)',
+            desc: 'Откройте «Файлы» → «Загрузки», зажмите файл .ipa → «Поделиться» → Esign.'
+          },
+          {
+            title: 'Доверие сертификату на iPhone',
+            desc: 'Если iOS запросит подтверждение, откройте «Настройки» → «Основные» → «VPN и управление устройством» и нажмите «Доверять».'
+          }
+        ],
+        scarlet: [
+          {
+            title: 'Запуск из Safari',
+            desc: 'Нажмите «Установить» на LockedApps в Safari и подтвердите установку на iPhone.'
+          },
+          {
+            title: 'Или отправьте скачанный .ipa',
+            desc: 'Если вы скачали файл .ipa, откройте «Файлы» → «Загрузки» и отправьте его в ваш сайнер.'
+          },
+          {
+            title: 'Проверка на экране «Домой»',
+            desc: 'Проверьте иконку на экране «Домой» и при необходимости доверьте профиль разработчика в настройках.'
+          }
+        ],
+        other: [
+          {
+            title: 'Для itms-services нужен HTTPS',
+            desc: 'Для прямой установки через itms-services:// и manifest.plist, и подписанный .ipa должны быть доступны по HTTPS.'
+          },
+          {
+            title: 'Используйте сайнер или ПК/Mac',
+            desc: 'Для обычного .ipa используйте удобный инструмент подписи (Feather, TrollStore, AltStore, Sideloadly и др.).'
+          },
+          {
+            title: 'Проверьте настройки iOS',
+            desc: 'После установки откройте приложение с экрана «Домой» и при запросе доверьте профиль в настройках.'
+          }
+        ]
+      }
     };
 
     const SUPABASE_URL = 'https://sjazanczqeewrwixgskz.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_smmeWKyx6zjcFLI4i8Cm-w_VbkQ8L6l';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const APP_STATUS_META = {
-      available: {
-        label: 'Disponible',
-        buttonText: 'Installer',
-        canDownload: true,
-        blockMessage: "Installation désactivée : cette application n'est pas disponible pour le moment."
-      },
-      update_required: {
-        label: 'Mise à jour requise',
-        buttonText: 'MAJ requise',
-        canDownload: false,
-        blockMessage: 'Installation désactivée : une mise à jour de cette application est requise.'
-      },
-      unavailable: {
-        label: 'Indisponible',
-        buttonText: 'Indisponible',
-        canDownload: false,
-        blockMessage: 'Installation désactivée : cette application est actuellement indisponible.'
-      }
-    };
-
     function getAppStatusMeta(status) {
-      return APP_STATUS_META[status] || APP_STATUS_META.available;
+      const t = tDict();
+      const map = t.appStatus || I18N.fr.appStatus;
+      const item = map[status] || map.available;
+      return {
+        label: item.label,
+        buttonText: item.buttonText,
+        canDownload: status === 'available' || !map[status],
+        blockMessage: item.blockMessage
+      };
     }
 
     const STATUS_DEFINITIONS = [
       {
         key: 'online',
-        label: 'Online',
         badgeIcon: '✓',
         color: '#22c55e',
-        desc: 'Everything works. Direct IPA installs and downloads are available.'
+        desc: {
+          fr: 'Tout fonctionne. Les installations et téléchargements IPA directs sont disponibles.',
+          en: 'Everything works. Direct IPA installs and downloads are available.',
+          ru: 'Всё работает. Прямая установка и загрузка IPA доступны.'
+        }
       },
       {
         key: 'partial',
-        label: 'Partial',
         badgeIcon: '!',
         color: '#f59e0b',
-        desc: 'Works for some users, down for others. If an install fails, try again later or on another network.'
+        desc: {
+          fr: 'Fonctionne pour certains utilisateurs. Réessaie plus tard ou sur un autre réseau en cas d’échec.',
+          en: 'Works for some users, down for others. If an install fails, try again later or on another network.',
+          ru: 'Работает не у всех. При ошибке попробуйте позже или смените сеть.'
+        }
       },
       {
         key: 'revoked',
-        label: 'Revoked',
         badgeIcon: '✕',
         color: '#ef4444',
-        desc: 'Installations are temporarily paused.'
+        desc: {
+          fr: 'Les installations sont temporairement suspendues.',
+          en: 'Installations are temporarily paused.',
+          ru: 'Установки временно приостановлены.'
+        }
       },
       {
         key: 'offline',
-        label: 'Offline',
         badgeIcon: '•',
         color: '#94a3b8',
-        desc: "You appear to be offline, or the server can't be reached."
+        desc: {
+          fr: 'Tu sembles hors ligne ou le serveur est injoignable.',
+          en: "You appear to be offline, or the server can't be reached.",
+          ru: 'Похоже, вы не в сети или сервер недоступен.'
+        }
       }
     ];
 
     function formatCheckedStamp() {
+      const t = tDict();
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, '0');
       const mm = String(now.getMinutes()).padStart(2, '0');
       const yyyy = now.getFullYear();
       const mo = String(now.getMonth() + 1).padStart(2, '0');
       const dd = String(now.getDate()).padStart(2, '0');
-      return `Last checked ${hh}:${mm} · ${yyyy}-${mo}-${dd}`;
+      return `${t.lastCheckedPrefix} ${hh}:${mm} · ${yyyy}-${mo}-${dd}`;
     }
 
     function renderServerStatus() {
+      const t = tDict();
       const currentKey = navigator.onLine ? SERVER_CONFIG.status : 'offline';
       const def = STATUS_DEFINITIONS.find((s) => s.key === currentKey) || STATUS_DEFINITIONS[0];
+      const localizedLabel = (t.serverLabels && t.serverLabels[def.key]) || def.key;
 
       const pill = document.getElementById('serverStatusBtn');
       pill.dataset.status = def.key;
       document.getElementById('serverPillIcon').textContent = def.badgeIcon;
-      document.getElementById('serverPillLabel').textContent = def.label;
+      document.getElementById('serverPillLabel').textContent = localizedLabel;
       document.getElementById('serverCertificateName').textContent = SERVER_CONFIG.certificateName;
       document.getElementById('serverLastChecked').textContent = formatCheckedStamp();
 
       document.getElementById('statusOptionsList').innerHTML = STATUS_DEFINITIONS.map(
-        (item) => `
-          <div class="status-option ${item.key === def.key ? 'current' : ''}">
-            <span class="status-dot" style="background: ${item.color};"></span>
-            <div>
-              <strong>${item.label}</strong>
-              <p>${item.desc}</p>
+        (item) => {
+          const itemLabel = (t.serverLabels && t.serverLabels[item.key]) || item.key;
+          const itemDesc = (item.desc && (item.desc[currentLang] || item.desc.fr)) || '';
+          return `
+            <div class="status-option ${item.key === def.key ? 'current' : ''}">
+              <span class="status-dot" style="background: ${item.color};"></span>
+              <div>
+                <strong>${escapeHtml(itemLabel)}</strong>
+                <p>${escapeHtml(itemDesc)}</p>
+              </div>
             </div>
-          </div>
-        `
+          `;
+        }
       ).join('');
     }
 
     function renderSigningGuide(signerKey) {
-      const activeKey = SIGNING_GUIDES[signerKey] ? signerKey : 'esign';
+      const activeKey = ['esign', 'scarlet', 'other'].includes(signerKey) ? signerKey : 'esign';
       document.querySelectorAll('.guide-tab').forEach((tab) => {
         tab.classList.toggle('active', tab.dataset.signer === activeKey);
       });
 
-      const steps = SIGNING_GUIDES[activeKey];
+      const langGuides = SIGNING_GUIDES_BY_LANG[currentLang] || SIGNING_GUIDES_BY_LANG.fr;
+      const steps = langGuides[activeKey] || langGuides.esign;
       document.getElementById('guideStepsContainer').innerHTML = steps
         .map(
           (step, idx) => `
@@ -2581,6 +2939,7 @@
     }
 
     function renderAccountUI() {
+      const t = tDict();
       const btn = document.getElementById('accountBtn');
       const btnLabel = document.getElementById('accountBtnLabel');
       const loggedOutView = document.getElementById('authLoggedOutView');
@@ -2604,8 +2963,8 @@
 
         loggedOutView.style.display = 'none';
         loggedInView.style.display = 'block';
-        document.getElementById('authModalTitle').textContent = 'My Account';
-        document.getElementById('authModalSub').textContent = 'Session active sur LockedApps';
+        document.getElementById('authModalTitle').textContent = t.accountBtn;
+        document.getElementById('authModalSub').textContent = 'LockedApps';
         document.getElementById('profileDisplayName').textContent = name;
         document.getElementById('profileEmailText').textContent = currentUser.email;
 
@@ -2617,47 +2976,43 @@
           btn.classList.add('founder');
           btnLabel.classList.add('founder-gradient-text');
           statusBox.classList.add('founder-card');
-          roleTextEl.textContent = 'Statut : ♛ Fondateur (Accès complet & Admins)';
+          roleTextEl.textContent = t.roleFounder;
           roleTextEl.classList.add('founder-gradient-text');
           founderWrap.style.display = 'block';
           staffInboxWrap.style.display = 'block';
         } else if (isAdmin) {
           btnLabel.textContent = `🛡 ${name}`;
           btn.classList.add('admin');
-          roleTextEl.textContent = 'Statut : 🛡 Admin (Statuts apps & Live Chat)';
+          roleTextEl.textContent = t.roleAdmin;
           adminStatusWrap.style.display = 'block';
           staffInboxWrap.style.display = 'block';
         } else {
           btnLabel.textContent = name;
-          roleTextEl.textContent = 'Statut : Membre (Accès libre)';
+          roleTextEl.textContent = t.roleMember;
         }
       } else {
-        btnLabel.textContent = 'Account';
+        btnLabel.textContent = t.accountBtn;
         loggedOutView.style.display = 'block';
         loggedInView.style.display = 'none';
         document.getElementById('authModalTitle').textContent =
-          authMode === 'login' ? 'Sign in to LockedApps' : 'Create an account';
+          authMode === 'login' ? t.authSignInTitle : t.authRegisterTitle;
         document.getElementById('authModalSub').textContent =
-          authMode === 'login'
-            ? 'Connecte-toi à ton compte.'
-            : 'Inscris-toi pour créer ton profil membre.';
+          authMode === 'login' ? t.authSignInSub : t.authRegisterSub;
       }
     }
 
     function setAuthMode(mode) {
+      const t = tDict();
       authMode = mode;
       document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
       document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
       document.getElementById('usernameFieldWrap').style.display = mode === 'register' ? 'block' : 'none';
-      document.getElementById('submitAuthBtn').textContent = mode === 'login' ? 'Sign In' : 'Sign Up';
+      document.getElementById('submitAuthBtn').textContent = mode === 'login' ? t.signInBtn : t.createAccountBtn;
       document.getElementById('authFeedback').textContent = '';
       document.getElementById('authFeedback').classList.remove('ok');
       renderAccountUI();
     }
 
-    /* ============================================================
-       ASSISTANCE PLAYSTATION EN DIRECT (PERSISTANT + REALTIME + CLÔTURE)
-       ============================================================ */
     let activeMemberTicket = null;
     let activeStaffTicket = null;
     let liveChatChannel = null;
@@ -2791,13 +3146,13 @@
 
       if (isClosed) {
         statusBadge.classList.add('closed');
-        statusBadge.innerHTML = `<span class="ps-live-dot"></span> Clôturé par le staff`;
+        statusBadge.innerHTML = `<span class="ps-live-dot"></span> Clôturé / Closed`;
         closedBanner.style.display = 'block';
         replyForm.style.display = 'none';
         newTicketBtn.style.display = 'block';
       } else {
         statusBadge.classList.remove('closed');
-        statusBadge.innerHTML = `<span class="ps-live-dot"></span> En ligne · Discussion ouverte`;
+        statusBadge.innerHTML = `<span class="ps-live-dot"></span> Live · Open`;
         closedBanner.style.display = 'none';
         replyForm.style.display = 'flex';
         newTicketBtn.style.display = 'none';
@@ -2813,13 +3168,13 @@
         .order('created_at', { ascending: true });
 
       if (error) {
-        box.innerHTML = `<div class="empty-card">Erreur : ${escapeHtml(error.message)}</div>`;
+        box.innerHTML = `<div class="empty-card">${escapeHtml(error.message)}</div>`;
         return;
       }
 
       const msgs = data || [];
       if (!msgs.length) {
-        box.innerHTML = `<div class="empty-card">Aucun message dans cette discussion.</div>`;
+        box.innerHTML = `<div class="empty-card">—</div>`;
         return;
       }
 
@@ -2828,7 +3183,7 @@
           const roleClass = m.sender_role === 'staff' ? 'staff' : 'member';
           return `
             <div class="ps-msg ${roleClass}">
-              <div class="ps-msg-meta">${escapeHtml(m.sender_name || (m.sender_role === 'staff' ? 'Staff' : 'Moi'))}</div>
+              <div class="ps-msg-meta">${escapeHtml(m.sender_name || (m.sender_role === 'staff' ? 'Staff' : 'Me'))}</div>
               <div>${escapeHtml(m.content)}</div>
             </div>
           `;
@@ -2845,7 +3200,7 @@
       activeStaffTicket = null;
 
       const listEl = document.getElementById('staffInboxList');
-      listEl.innerHTML = `<div class="empty-card">Chargement des discussions en direct...</div>`;
+      listEl.innerHTML = `<div class="empty-card">...</div>`;
 
       const { data, error } = await supabaseClient
         .from('support_tickets')
@@ -2853,13 +3208,13 @@
         .order('updated_at', { ascending: false });
 
       if (error) {
-        listEl.innerHTML = `<div class="empty-card">Erreur : ${escapeHtml(error.message)}</div>`;
+        listEl.innerHTML = `<div class="empty-card">${escapeHtml(error.message)}</div>`;
         return;
       }
 
       const tickets = data || [];
       if (!tickets.length) {
-        listEl.innerHTML = `<div class="empty-card">Aucune discussion ouverte pour le moment.</div>`;
+        listEl.innerHTML = `<div class="empty-card">—</div>`;
         return;
       }
 
@@ -2869,32 +3224,32 @@
           return `
             <div class="ticket-card">
               <div class="ticket-top">
-                <span class="ticket-subject">${escapeHtml(t.subject || 'Assistance en direct')}</span>
+                <span class="ticket-subject">${escapeHtml(t.subject || 'Support')}</span>
                 <span class="ticket-badge ${isClosed ? 'closed' : 'open'}">
-                  ${isClosed ? 'Clôturé' : 'En ligne'}
+                  ${isClosed ? 'Closed' : 'Open'}
                 </span>
               </div>
               <div class="ticket-meta">
-                ${escapeHtml(t.ticket_code || '')} · Membre : ${escapeHtml(t.member_name || 'Membre')}
+                ${escapeHtml(t.ticket_code || '')} · ${escapeHtml(t.member_name || 'Member')}
               </div>
               <div class="staff-ticket-actions">
                 <button
                   type="button"
                   class="btn-open-ticket-chat"
                   onclick="openStaffThread('${escapeAttr(t.id)}')"
-                >Ouvrir le chat</button>
+                >Open chat</button>
                 ${
                   !isClosed
                     ? `<button
                          type="button"
                          class="btn-close-ticket"
                          onclick="setTicketClosedStatus('${escapeAttr(t.id)}', 'closed')"
-                       >Clôturer</button>`
+                       >Close</button>`
                     : `<button
                          type="button"
                          class="btn-reopen-ticket"
                          onclick="setTicketClosedStatus('${escapeAttr(t.id)}', 'open')"
-                       >Rouvrir</button>`
+                       >Reopen</button>`
                 }
               </div>
             </div>
@@ -2930,16 +3285,16 @@
       const reopenBtn = document.getElementById('staffReopenTicketBtn');
 
       document.getElementById('staffThreadTitleLabel').textContent =
-        `${activeStaffTicket.ticket_code || ''} · ${activeStaffTicket.member_name || 'Membre'}`;
+        `${activeStaffTicket.ticket_code || ''} · ${activeStaffTicket.member_name || 'Member'}`;
 
       if (isClosed) {
         badge.classList.add('closed');
-        badge.innerHTML = `<span class="ps-live-dot"></span> Clôturé`;
+        badge.innerHTML = `<span class="ps-live-dot"></span> Closed`;
         closeBtn.style.display = 'none';
         reopenBtn.style.display = 'inline-block';
       } else {
         badge.classList.remove('closed');
-        badge.innerHTML = `<span class="ps-live-dot"></span> En ligne`;
+        badge.innerHTML = `<span class="ps-live-dot"></span> Open`;
         closeBtn.style.display = 'inline-block';
         reopenBtn.style.display = 'none';
       }
@@ -2954,13 +3309,13 @@
         .order('created_at', { ascending: true });
 
       if (error) {
-        box.innerHTML = `<div class="empty-card">Erreur : ${escapeHtml(error.message)}</div>`;
+        box.innerHTML = `<div class="empty-card">${escapeHtml(error.message)}</div>`;
         return;
       }
 
       const msgs = data || [];
       if (!msgs.length) {
-        box.innerHTML = `<div class="empty-card">Aucun message dans ce ticket.</div>`;
+        box.innerHTML = `<div class="empty-card">—</div>`;
         return;
       }
 
@@ -2983,7 +3338,7 @@
       if (!isCurrentUserStaff()) return;
       const feedback = document.getElementById('staffInboxFeedback');
       feedback.classList.remove('ok');
-      feedback.textContent = nextStatus === 'closed' ? 'Clôture de la discussion...' : 'Réouverture du ticket...';
+      feedback.textContent = '...';
 
       const { data: updated, error } = await supabaseClient
         .from('support_tickets')
@@ -3001,7 +3356,7 @@
       }
 
       feedback.classList.add('ok');
-      feedback.textContent = nextStatus === 'closed' ? 'Discussion clôturée !' : 'Discussion rouverte !';
+      feedback.textContent = 'OK';
 
       if (activeStaffTicket && String(activeStaffTicket.id) === String(ticketId)) {
         activeStaffTicket = updated;
@@ -3027,7 +3382,7 @@
       });
 
       if (!items.length) {
-        listEl.innerHTML = `<div class="empty-card">Aucune application dans ce catalogue.</div>`;
+        listEl.innerHTML = `<div class="empty-card">${escapeHtml(tDict().emptyApps)}</div>`;
         return;
       }
 
@@ -3040,16 +3395,16 @@
               <div class="founder-manage-top">
                 <div class="founder-manage-info">
                   <strong>${escapeHtml(app.name)}</strong>
-                  <span>${escapeHtml(app.category || 'App')} · Actuel : ${escapeHtml(meta.label)}</span>
+                  <span>${escapeHtml(getLocalizedCategoryLabel(app.category))} · ${escapeHtml(meta.label)}</span>
                 </div>
               </div>
               <select
                 class="founder-select"
                 onchange="updateAppStatusAsStaff('${escapeAttr(app.id)}', this.value, 'admin')"
               >
-                <option value="available" ${st === 'available' ? 'selected' : ''}>Disponible (Installation active)</option>
-                <option value="update_required" ${st === 'update_required' ? 'selected' : ''}>Mise à jour requise (Installation bloquée)</option>
-                <option value="unavailable" ${st === 'unavailable' ? 'selected' : ''}>Indisponible (Installation bloquée)</option>
+                <option value="available" ${st === 'available' ? 'selected' : ''}>${escapeHtml(getAppStatusMeta('available').label)}</option>
+                <option value="update_required" ${st === 'update_required' ? 'selected' : ''}>${escapeHtml(getAppStatusMeta('update_required').label)}</option>
+                <option value="unavailable" ${st === 'unavailable' ? 'selected' : ''}>${escapeHtml(getAppStatusMeta('unavailable').label)}</option>
               </select>
             </div>
           `;
@@ -3062,7 +3417,7 @@
       const feedbackId = source === 'admin' ? 'adminStatusFeedback' : 'founderRemoveFeedback';
       const feedback = document.getElementById(feedbackId);
       feedback.classList.remove('ok');
-      feedback.textContent = 'Mise à jour du statut...';
+      feedback.textContent = '...';
 
       const { error } = await supabaseClient
         .from('applications')
@@ -3076,7 +3431,7 @@
 
       const meta = getAppStatusMeta(newStatus);
       feedback.classList.add('ok');
-      feedback.textContent = `Statut mis à jour : ${meta.label}.`;
+      feedback.textContent = `${meta.label}`;
       await fetchApps();
       if (source === 'admin') {
         renderAdminStatusList();
@@ -3119,7 +3474,7 @@
     async function fetchFounderAdminsList() {
       if (!isCurrentUserFounder()) return;
       const listEl = document.getElementById('founderAdminsList');
-      listEl.innerHTML = `<div class="empty-card">Chargement des admins...</div>`;
+      listEl.innerHTML = `<div class="empty-card">...</div>`;
 
       const { data, error } = await supabaseClient
         .from('profiles')
@@ -3128,19 +3483,19 @@
         .order('email', { ascending: true });
 
       if (error) {
-        listEl.innerHTML = `<div class="empty-card">Erreur : ${escapeHtml(error.message)}</div>`;
+        listEl.innerHTML = `<div class="empty-card">${escapeHtml(error.message)}</div>`;
         return;
       }
 
       const admins = data || [];
       if (!admins.length) {
-        listEl.innerHTML = `<div class="empty-card">Aucun admin actif pour le moment.</div>`;
+        listEl.innerHTML = `<div class="empty-card">—</div>`;
         return;
       }
 
       listEl.innerHTML = admins
         .map((adm) => {
-          const emailLabel = adm.email || 'Email non renseigné';
+          const emailLabel = adm.email || '—';
           const pseudoLabel = adm.username ? ` · ${adm.username}` : '';
           const canDemote = !adm.is_founder;
           return `
@@ -3148,7 +3503,7 @@
               <div class="founder-manage-top">
                 <div class="founder-manage-info">
                   <strong>🛡 ${escapeHtml(emailLabel)}</strong>
-                  <span>${adm.is_founder ? 'Fondateur' : 'Admin (Statuts & Live Chat)'}${escapeHtml(pseudoLabel)}</span>
+                  <span>${adm.is_founder ? 'Founder' : 'Admin'}${escapeHtml(pseudoLabel)}</span>
                 </div>
                 ${
                   canDemote
@@ -3156,7 +3511,7 @@
                          class="btn-remove-app"
                          type="button"
                          onclick="revokeAdminRole('${escapeAttr(adm.id)}')"
-                       >Retirer</button>`
+                       >Remove</button>`
                     : ''
                 }
               </div>
@@ -3172,12 +3527,7 @@
       feedback.classList.remove('ok');
 
       const cleanEmail = String(rawEmail || '').trim().toLowerCase();
-      if (!cleanEmail) {
-        feedback.textContent = 'Entre une adresse e-mail valide.';
-        return;
-      }
-
-      feedback.textContent = 'Recherche du compte par adresse e-mail...';
+      if (!cleanEmail) return;
 
       const { data: matches, error: findError } = await supabaseClient
         .from('profiles')
@@ -3191,14 +3541,7 @@
 
       const targetProfile = (matches || [])[0];
       if (!targetProfile) {
-        feedback.textContent = `Aucun compte trouvé avec l'adresse e-mail "${cleanEmail}".`;
-        return;
-      }
-
-      if (targetProfile.is_admin) {
-        feedback.classList.add('ok');
-        feedback.textContent = `${targetProfile.email || cleanEmail} est déjà admin.`;
-        await fetchFounderAdminsList();
+        feedback.textContent = cleanEmail;
         return;
       }
 
@@ -3213,7 +3556,7 @@
       }
 
       feedback.classList.add('ok');
-      feedback.textContent = `${targetProfile.email || cleanEmail} est maintenant admin !`;
+      feedback.textContent = 'OK';
       document.getElementById('addAdminByEmailForm').reset();
       await fetchFounderAdminsList();
     }
@@ -3222,7 +3565,6 @@
       if (!isCurrentUserFounder()) return;
       const feedback = document.getElementById('founderAdminsFeedback');
       feedback.classList.remove('ok');
-      feedback.textContent = 'Retrait du rôle admin...';
 
       const { error } = await supabaseClient
         .from('profiles')
@@ -3235,7 +3577,7 @@
       }
 
       feedback.classList.add('ok');
-      feedback.textContent = 'Rôle admin retiré.';
+      feedback.textContent = 'OK';
       await fetchFounderAdminsList();
     }
 
@@ -3262,12 +3604,7 @@
       const iconVal = (document.getElementById(`editIcon_${appId}`)?.value || '').trim() || null;
       const ipaVal = (document.getElementById(`editIpa_${appId}`)?.value || '').trim();
 
-      if (!nameVal || !ipaVal) {
-        feedback.textContent = "Le nom et l'URL (.ipa ou manifest.plist) sont requis.";
-        return;
-      }
-
-      feedback.textContent = "Enregistrement des modifications...";
+      if (!nameVal || !ipaVal) return;
 
       const { error } = await supabaseClient
         .from('applications')
@@ -3288,7 +3625,7 @@
 
       editingAppId = null;
       feedback.classList.add('ok');
-      feedback.textContent = 'Application mise à jour !';
+      feedback.textContent = 'OK';
       await fetchApps();
       renderFounderManageList();
     }
@@ -3304,7 +3641,7 @@
       });
 
       if (!items.length) {
-        listEl.innerHTML = `<div class="empty-card">Aucune application dans ce catalogue.</div>`;
+        listEl.innerHTML = `<div class="empty-card">${escapeHtml(tDict().emptyApps)}</div>`;
         return;
       }
 
@@ -3320,7 +3657,7 @@
               <div class="founder-manage-top">
                 <div class="founder-manage-info">
                   <strong>${escapeHtml(app.name)}</strong>
-                  <span>${escapeHtml(app.category || 'App')} · ${escapeHtml(meta.label)} · ${dlCount} DL</span>
+                  <span>${escapeHtml(getLocalizedCategoryLabel(app.category))} · ${escapeHtml(meta.label)} · ${dlCount}</span>
                 </div>
                 <div class="founder-item-actions">
                   <button
@@ -3339,16 +3676,16 @@
                 class="founder-select"
                 onchange="updateAppStatusAsStaff('${escapeAttr(app.id)}', this.value, 'founder')"
               >
-                <option value="available" ${st === 'available' ? 'selected' : ''}>Disponible (Installation active)</option>
-                <option value="update_required" ${st === 'update_required' ? 'selected' : ''}>Mise à jour requise (Installation bloquée)</option>
-                <option value="unavailable" ${st === 'unavailable' ? 'selected' : ''}>Indisponible (Installation bloquée)</option>
+                <option value="available" ${st === 'available' ? 'selected' : ''}>${escapeHtml(getAppStatusMeta('available').label)}</option>
+                <option value="update_required" ${st === 'update_required' ? 'selected' : ''}>${escapeHtml(getAppStatusMeta('update_required').label)}</option>
+                <option value="unavailable" ${st === 'unavailable' ? 'selected' : ''}>${escapeHtml(getAppStatusMeta('unavailable').label)}</option>
               </select>
               ${
                 isEditing
                   ? `
                     <div class="edit-app-box">
                       <div>
-                        <label class="auth-label" for="editName_${escapeAttr(app.id)}">Nom</label>
+                        <label class="auth-label" for="editName_${escapeAttr(app.id)}">Name</label>
                         <input class="auth-input" type="text" id="editName_${escapeAttr(app.id)}" value="${escapeAttr(app.name || '')}" />
                       </div>
                       <div>
@@ -3356,18 +3693,18 @@
                         <input class="auth-input" type="text" id="editDesc_${escapeAttr(app.id)}" value="${escapeAttr(app.description || '')}" />
                       </div>
                       <div>
-                        <label class="auth-label" for="editCat_${escapeAttr(app.id)}">Catégorie</label>
+                        <label class="auth-label" for="editCat_${escapeAttr(app.id)}">Category</label>
                         <select class="founder-select" id="editCat_${escapeAttr(app.id)}">
                           <option value="App" ${(app.category || '').toLowerCase() === 'app' ? 'selected' : ''}>App</option>
                           <option value="Jeux" ${(app.category || '').toLowerCase() === 'jeux' ? 'selected' : ''}>Jeux</option>
                         </select>
                       </div>
                       <div>
-                        <label class="auth-label" for="editStatus_${escapeAttr(app.id)}">Statut</label>
+                        <label class="auth-label" for="editStatus_${escapeAttr(app.id)}">Status</label>
                         <select class="founder-select" id="editStatus_${escapeAttr(app.id)}">
-                          <option value="available" ${st === 'available' ? 'selected' : ''}>Disponible</option>
-                          <option value="update_required" ${st === 'update_required' ? 'selected' : ''}>Mise à jour requise</option>
-                          <option value="unavailable" ${st === 'unavailable' ? 'selected' : ''}>Indisponible</option>
+                          <option value="available" ${st === 'available' ? 'selected' : ''}>${escapeHtml(getAppStatusMeta('available').label)}</option>
+                          <option value="update_required" ${st === 'update_required' ? 'selected' : ''}>${escapeHtml(getAppStatusMeta('update_required').label)}</option>
+                          <option value="unavailable" ${st === 'unavailable' ? 'selected' : ''}>${escapeHtml(getAppStatusMeta('unavailable').label)}</option>
                         </select>
                       </div>
                       <div>
@@ -3375,12 +3712,12 @@
                         <input class="auth-input" type="url" id="editIcon_${escapeAttr(app.id)}" value="${escapeAttr(app.icon_url || '')}" />
                       </div>
                       <div>
-                        <label class="auth-label" for="editIpa_${escapeAttr(app.id)}">Direct IPA URL (.ipa) ou manifest.plist URL</label>
+                        <label class="auth-label" for="editIpa_${escapeAttr(app.id)}">Direct IPA / manifest.plist URL</label>
                         <input class="auth-input" type="text" id="editIpa_${escapeAttr(app.id)}" value="${escapeAttr(app.ipa_url || '')}" />
                       </div>
                       <div class="edit-app-actions">
-                        <button class="btn-cancel-edit" type="button" onclick="cancelEditAppAsFounder()">Annuler</button>
-                        <button class="btn-save-edit" type="button" onclick="saveEditedAppAsFounder('${escapeAttr(app.id)}')">Enregistrer</button>
+                        <button class="btn-cancel-edit" type="button" onclick="cancelEditAppAsFounder()">${escapeHtml(tDict().closeBtn)}</button>
+                        <button class="btn-save-edit" type="button" onclick="saveEditedAppAsFounder('${escapeAttr(app.id)}')">OK</button>
                       </div>
                     </div>
                   `
@@ -3396,7 +3733,6 @@
       if (!isCurrentUserFounder()) return;
       const feedback = document.getElementById('founderRemoveFeedback');
       feedback.classList.remove('ok');
-      feedback.textContent = 'Suppression...';
 
       const { error } = await supabaseClient
         .from('applications')
@@ -3412,7 +3748,7 @@
         editingAppId = null;
       }
       feedback.classList.add('ok');
-      feedback.textContent = 'Application retirée.';
+      feedback.textContent = 'OK';
       await fetchApps();
       renderFounderManageList();
     }
@@ -3431,7 +3767,7 @@
         .order('created_at', { ascending: false });
 
       if (error) {
-        listEl.innerHTML = `<div class="empty-card">Erreur de chargement : ${escapeHtml(error.message)}</div>`;
+        listEl.innerHTML = `<div class="empty-card">${escapeHtml(error.message)}</div>`;
         return;
       }
 
@@ -3440,8 +3776,32 @@
       renderAppsList();
     }
 
+    function getLocalizedCategoryLabel(rawCat) {
+      const t = tDict();
+      const lower = String(rawCat || '').trim().toLowerCase();
+      if (lower === 'jeux' || lower === 'games') return t.filterJeux;
+      if (lower === 'app' || lower === 'apps') return t.filterApp;
+      return rawCat || t.filterApp;
+    }
+
+    function getLocalizedDescription(rawDesc) {
+      const t = tDict();
+      const clean = String(rawDesc || '').trim();
+      const genericDefaultPhrases = [
+        'ios ipa package',
+        'package ipa ios',
+        'courte description',
+        'short description',
+        'no description'
+      ];
+      if (!clean || genericDefaultPhrases.includes(clean.toLowerCase())) {
+        return t.defaultAppDesc;
+      }
+      return clean;
+    }
+
     function buildCategoryButtons() {
-      const t = I18N[currentLang] || I18N.fr;
+      const t = tDict();
       const fixedCategories = [
         { value: 'App', label: t.filterApp },
         { value: 'Jeux', label: t.filterJeux }
@@ -3585,17 +3945,8 @@
       }
 
       const sourceUrl = resolveAppSourceUrl(app);
-      if (!sourceUrl) {
-        alert("Aucun lien d'installation n'est défini pour cette application.");
-        return;
-      }
-
-      if (isGithubUrl(sourceUrl)) {
-        alert(
-          `Le lien enregistré pour ${app.name || 'cette application'} pointe encore vers GitHub. Remplace son URL par un lien direct HTTPS (.ipa ou manifest.plist).`
-        );
-        return;
-      }
+      if (!sourceUrl) return;
+      if (isGithubUrl(sourceUrl)) return;
 
       let launchAction = null;
 
@@ -3610,12 +3961,7 @@
         launchAction = { type: 'file', url: sourceUrl };
       }
 
-      if (!launchAction) {
-        alert(
-          `Le lien de ${app.name || 'cette application'} doit être une URL HTTPS vers un fichier .ipa ou manifest.plist.`
-        );
-        return;
-      }
+      if (!launchAction) return;
 
       if (launchAction.type === 'itms') {
         launchItmsServicesForce(launchAction.url);
@@ -3634,14 +3980,14 @@
     }
 
     function formatDownloadCount(count) {
+      const t = tDict();
       const n = Number(count || 0);
-      if (n >= 1000) {
-        return `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k DL`;
-      }
-      return `${n} DL`;
+      const val = n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, '')}k` : `${n}`;
+      return `${val} ${t.dlSuffix}`;
     }
 
     function renderAppsList() {
+      const t = tDict();
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
       const filtered = appsData.filter((app) => {
         const appName = (app.name || '').trim().toLowerCase();
@@ -3669,11 +4015,12 @@
         return matchFilter && matchSearch;
       });
 
-      document.getElementById('appsCount').textContent = `${filtered.length} app${filtered.length > 1 ? 's' : ''}`;
+      const word = filtered.length === 1 ? t.appsCountSingular : t.appsCountPlural;
+      document.getElementById('appsCount').textContent = `${filtered.length} ${word}`;
       const listEl = document.getElementById('appsList');
 
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="empty-card">Aucune application disponible.</div>`;
+        listEl.innerHTML = `<div class="empty-card">${escapeHtml(t.emptyApps)}</div>`;
         return;
       }
 
@@ -3688,6 +4035,8 @@
               : st === 'unavailable'
               ? 'install-pill unavailable'
               : 'install-pill';
+          const catLabel = getLocalizedCategoryLabel(app.category);
+          const descLabel = getLocalizedDescription(app.description);
 
           return `
             <div class="app-row" onclick="triggerAppInstall('${escapeAttr(app.id)}', event)">
@@ -3702,16 +4051,16 @@
                   <span class="app-name-text">${escapeHtml(app.name)}</span>
                   <span class="app-status-badge ${escapeAttr(st)}">${escapeHtml(meta.label)}</span>
                 </div>
-                <div class="app-sub">${escapeHtml(app.description || 'iOS IPA Package')}</div>
+                <div class="app-sub">${escapeHtml(descLabel)}</div>
                 <div class="app-meta-row">
-                  ${app.category ? `<span class="app-cat-chip">${escapeHtml(app.category)}</span>` : ''}
+                  ${app.category ? `<span class="app-cat-chip">${escapeHtml(catLabel)}</span>` : ''}
                   <span class="app-dl-chip">&#8681; ${escapeHtml(formatDownloadCount(app.downloads))}</span>
                 </div>
               </div>
               <button
                 class="fav-btn ${isFav ? 'active' : ''}"
                 type="button"
-                aria-label="Favori"
+                aria-label="${escapeAttr(t.filterFavorites)}"
                 onclick="toggleFavorite('${escapeAttr(app.id)}', event)"
               >&#9733;</button>
               <button
@@ -3755,7 +4104,6 @@
       tab.addEventListener('click', () => renderSigningGuide(tab.dataset.signer));
     });
 
-    /* Événements Live Support Membre */
     document.getElementById('openContactStaffBtn').addEventListener('click', openContactModal);
     document.getElementById('closeContactModalBtn').addEventListener('click', () => {
       document.getElementById('contactModal').classList.remove('open');
@@ -3780,11 +4128,11 @@
 
       const feedback = document.getElementById('contactFeedback');
       feedback.classList.remove('ok');
-      feedback.textContent = 'Ouverture de la discussion en direct...';
+      feedback.textContent = '...';
 
       const subject = document.getElementById('ticketSubject').value.trim();
       const firstMessage = document.getElementById('ticketMessage').value.trim();
-      const memberName = currentProfile?.username || currentUser.email || 'Membre';
+      const memberName = currentProfile?.username || currentUser.email || 'Member';
 
       const { data: ticket, error: ticketError } = await supabaseClient
         .from('support_tickets')
@@ -3801,7 +4149,7 @@
         .single();
 
       if (ticketError || !ticket) {
-        feedback.textContent = ticketError?.message || 'Erreur lors de la création du ticket.';
+        feedback.textContent = ticketError?.message || 'Error';
         return;
       }
 
@@ -3841,7 +4189,7 @@
       const content = input.value.trim();
       if (!content) return;
 
-      const memberName = currentProfile?.username || currentUser.email || 'Membre';
+      const memberName = currentProfile?.username || currentUser.email || 'Member';
       input.value = '';
 
       const { error } = await supabaseClient
@@ -3875,7 +4223,6 @@
       document.getElementById('psStartTicketBox').style.display = 'block';
     });
 
-    /* Événements Staff Live Chat */
     document.getElementById('openStaffInboxBtn').addEventListener('click', async () => {
       if (!isCurrentUserStaff()) return;
       document.getElementById('authModal').classList.remove('open');
@@ -4008,7 +4355,7 @@
 
       const feedback = document.getElementById('founderFeedback');
       feedback.classList.remove('ok');
-      feedback.textContent = 'Ajout en cours...';
+      feedback.textContent = '...';
 
       const appName = document.getElementById('newAppName').value.trim();
 
@@ -4031,7 +4378,7 @@
       }
 
       feedback.classList.add('ok');
-      feedback.textContent = `Ajoutée dans ${payload.category} !`;
+      feedback.textContent = 'OK';
       document.getElementById('addAppForm').reset();
       await fetchApps();
     });
@@ -4040,7 +4387,7 @@
       e.preventDefault();
       const feedback = document.getElementById('authFeedback');
       feedback.classList.remove('ok');
-      feedback.textContent = 'Patiente...';
+      feedback.textContent = '...';
 
       const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPassword').value;
@@ -4058,7 +4405,7 @@
         }
         if (!data.session) {
           feedback.classList.add('ok');
-          feedback.textContent = 'Compte créé ! Vérifie ta boîte mail pour confirmer ton adresse.';
+          feedback.textContent = 'OK';
           return;
         }
       } else {
@@ -4070,7 +4417,7 @@
       }
 
       feedback.classList.add('ok');
-      feedback.textContent = 'Connexion réussie !';
+      feedback.textContent = 'OK';
       await loadUserSession();
       setTimeout(() => document.getElementById('authModal').classList.remove('open'), 450);
     });
